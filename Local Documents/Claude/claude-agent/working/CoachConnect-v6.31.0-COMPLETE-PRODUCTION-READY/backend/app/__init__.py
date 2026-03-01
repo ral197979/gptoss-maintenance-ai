@@ -1,5 +1,8 @@
 """
-CoachConnect - Flask Application Factory
+Marketplace Template - Flask Application Factory
+Version: 1.0.0
+
+Production-ready Flask application with all standard middleware and configurations.
 """
 
 from flask import Flask, jsonify, request
@@ -43,8 +46,14 @@ def create_app(config_name='development'):
         )
     
     # ===== CONFIGURATION =====
-    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
-    app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY', 'jwt-secret-key-change-in-production')
+    is_production = config_name == 'production' or os.getenv('FLASK_ENV') == 'production'
+
+    secret_key = os.getenv('SECRET_KEY')
+    jwt_secret = os.getenv('JWT_SECRET_KEY')
+    if is_production and (not secret_key or not jwt_secret):
+        raise RuntimeError('SECRET_KEY and JWT_SECRET_KEY must be set in production')
+    app.config['SECRET_KEY'] = secret_key or 'dev-only-secret-key'
+    app.config['JWT_SECRET_KEY'] = jwt_secret or 'dev-only-jwt-secret'
     app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)
     app.config['JWT_REFRESH_TOKEN_EXPIRES'] = timedelta(days=30)
     
@@ -93,9 +102,14 @@ def create_app(config_name='development'):
     jwt.init_app(app)
     migrate.init_app(app, db)
     limiter.init_app(app)
+    allowed_origins = os.getenv('ALLOWED_ORIGINS', '')
+    if is_production and (not allowed_origins or allowed_origins == '*'):
+        app.logger.warning('ALLOWED_ORIGINS not set — defaulting to localhost only')
+        allowed_origins = 'http://localhost:3000'
+    origins = allowed_origins.split(',') if allowed_origins else ['*']
     CORS(app, resources={
         r"/api/*": {
-            "origins": os.getenv('ALLOWED_ORIGINS', '*').split(','),
+            "origins": origins,
             "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
             "allow_headers": ["Content-Type", "Authorization"]
         }
@@ -212,8 +226,7 @@ def create_app(config_name='development'):
             'status': 'healthy',
             'marketplace': marketplace_config.marketplace_name,
             'type': marketplace_config.marketplace_type.value,
-            'version': '1.0.0',
-            'name': 'CoachConnect'
+            'version': '1.0.0-rc'
         })
     
     # ===== MARKETPLACE INFO =====
@@ -225,7 +238,7 @@ def create_app(config_name='development'):
     # ===== ERROR HANDLERS =====
     @app.errorhandler(400)
     def bad_request(error):
-        return jsonify({'error': 'Bad request', 'message': str(error)}), 400
+        return jsonify({'error': 'Bad request', 'message': 'The request was malformed'}), 400
     
     @app.errorhandler(401)
     def unauthorized(error):
@@ -251,13 +264,13 @@ def create_app(config_name='development'):
     # ===== REQUEST LOGGING =====
     @app.before_request
     def log_request():
-        """Log incoming requests"""
-        app.logger.info(f'{request.method} {request.path} - {request.remote_addr}')
-    
+        """Log incoming requests at DEBUG level to avoid production noise"""
+        app.logger.debug(f'{request.method} {request.path} - {request.remote_addr}')
+
     @app.after_request
     def log_response(response):
-        """Log responses"""
-        app.logger.info(f'Response: {response.status_code}')
+        """Log responses at DEBUG level"""
+        app.logger.debug(f'Response: {response.status_code}')
         return response
     
     # ===== JWT HANDLERS =====
