@@ -47,6 +47,7 @@ const VerifyEmailPage = () => {
           navigate('/login');
         }, 5000);
       } catch (err) {
+        console.error('Error verifying email:', err);
         setError(err.response?.data?.message || 'Failed to verify email. The link may have expired.');
       } finally {
         setVerifying(false);
@@ -70,6 +71,7 @@ const VerifyEmailPage = () => {
         setResent(false);
       }, 5000);
     } catch (err) {
+      console.error('Error resending verification:', err);
       alert(err.response?.data?.message || 'Failed to resend verification email');
     } finally {
       setResending(false);

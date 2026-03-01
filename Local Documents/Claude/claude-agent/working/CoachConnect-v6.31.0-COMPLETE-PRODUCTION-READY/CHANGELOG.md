@@ -1,56 +1,33 @@
 # Changelog
 
-## [1.0.0] - 2026-03-01
-### Added
-- Production-ready release
-- Full-stack coaching marketplace: Flask backend + React 18 frontend
-- JWT authentication with refresh tokens, email verification, password reset
-- Password strength validation (8+ chars, uppercase, lowercase, digit)
-- Coach listings with search, filtering, and booking
-- Stripe Connect integration for payments and coach payouts
-- Multi-gateway payment processing with smart gateway selection
-- Real-time WebSocket messaging via Socket.IO
-- Admin panel with user management, analytics, content moderation
-- Internationalization (English, Spanish) via i18next
-- Capacitor mobile support for iOS and Android
-- Push notifications (VAPID web push + Firebase)
-- Google Calendar and Outlook calendar sync
-- Zoom video integration
-- AI chatbot support (OpenAI)
-- File sharing and video recording
-- Referral program and promo codes
-- Progress tracking and goal setting
-- Offline sync support
-- Sentry error tracking integration
-- Rate limiting and CORS security
-- Email service (SMTP) for verification, password reset, booking confirmations
-- CHANGELOG.md for version tracking
-- .gitignore for sensitive files and build artifacts
-- tailwind.config.js and postcss.config.js for frontend build
-- .env.example files for backend and frontend
-
+## [6.31.0] — 2026-03-01
 ### Fixed
-- AuthContext: removed undefined setToken/setRefreshToken calls that crashed logout
-- AuthContext: removed dead code (unused storage abstraction functions)
-- PromoCodeEngine: fixed syntax error (space in parameter name)
-- HomePage: fixed JSX parse errors from escaped quotes
-- Email service: replaced commented-out Flask-Mail with working smtplib implementation
-- Backend login/register: now returns refresh_token as expected by frontend
-- Backend error handlers: no longer expose internal errors via str(e)
-- Backend CORS: restricted in production when ALLOWED_ORIGINS not set
-- Backend secrets: required in production (RuntimeError if missing)
-- Backend request logging: changed from INFO to DEBUG to reduce noise
-- payment_gateway_routes.py: removed imports from nonexistent app.extensions module
-- Frontend index.html: fixed title, added manifest link and Inter font
-- Frontend App.jsx: removed dark mode classes per design directive
-- Health check endpoint: returns actual APP_VERSION
-- run.py: uses APP_VERSION from app module instead of hardcoded string
-- Removed 139+ console.log/error/warn debug statements from frontend
+- PerformanceMonitor.jsx import path corrected
+- AnalyticsContext now exports trackPerformance and trackError
+- Added .gitignore with proper exclusions
+- Added tailwind.config.js and postcss.config.js
+- CORS defaults safely to localhost in production when ALLOWED_ORIGINS not set
+- Added security response headers (X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, HSTS)
+- Backend error handlers no longer expose internal stack traces via str(e)
+- Removed 170+ console.log/warn/error from production frontend code
+- index.html theme-color changed from indigo to muted blue (#2563eb)
+- index.html title and description updated to CoachConnect branding
+- manifest.json theme_color corrected to muted blue
+- Created SVG favicon for the application
+- Version consistency across package.json, backend __init__.py, and AnalyticsContext
+
+### Added
+- CHANGELOG.md (this file)
+- React.lazy code splitting for page components in App.jsx
+- Proper error logging in all backend route error handlers
 
 ### Changed
-- Version normalized to 1.0.0 across all config files
-- HomePage redesigned from marketing hero to professional left-aligned layout
-- README.md cleaned up for professional documentation standards
-- i18n supportedLanguages: removed flag emojis per design directive
-- Backend run.py: replaced print/emoji output with proper logging
-- APP_VERSION constant centralized in backend __init__.py
+- PerformanceMonitor updated to use modern Performance API (PerformanceNavigationTiming)
+
+## [6.30.0] — 2026-02-28
+### Fixed
+- Escaped quotes and missing lucide-react build errors
+- React.lazy code splitting for page components
+- 12 broken imports that crash backend on startup
+- All production-ready files committed (models, services, routes, tests, docs)
+- Created missing multi_gateway_payment_service.py

@@ -30,7 +30,7 @@ const ChatWidget = () => {
         content: "Hi! I'm your CoachConnect AI assistant. How can I help you today?",
         created_at: new Date().toISOString()
       }]);
-    } catch (error) { /* Failed to start chat session */ }
+    } catch (error) { console.error('Failed to start chat session:', error); }
   };
 
   const handleOpen = () => { setIsOpen(true); if (!sessionId) startSession(); };

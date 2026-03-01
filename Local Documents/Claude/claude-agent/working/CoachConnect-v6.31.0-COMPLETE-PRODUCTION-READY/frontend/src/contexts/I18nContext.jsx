@@ -27,7 +27,6 @@ export const I18nProvider = ({ children }) => {
           setLanguages(response.data.languages);
         }
       } catch (error) {
-        // Error handled silently
       }
     };
 
@@ -55,7 +54,6 @@ export const I18nProvider = ({ children }) => {
           document.documentElement.lang = currentLanguage;
         }
       } catch (error) {
-        // Error handled silently
       } finally {
         setLoading(false);
       }
@@ -108,7 +106,6 @@ export const I18nProvider = ({ children }) => {
         localStorage.setItem('preferredLanguage', languageCode);
       }
     } catch (error) {
-      // Error handled silently
     }
   };
 

@@ -174,7 +174,6 @@ const TransactionDetailPage = () => {
       // Navigate to messages with the other party
       navigate(`/messages`);
     } catch (err) {
-      // Error handled silently
     }
   };
 
@@ -368,7 +367,7 @@ const TransactionDetailPage = () => {
                 {isBuyer ? 'Coach (Seller)' : 'Client (Buyer)'}
               </p>
               <div className="flex items-center gap-3">
-                <img loading="lazy"
+                <img loading=\"lazy\"
                   src={transaction.other_party_avatar || '/default-avatar.png'}
                   alt={transaction.other_party_name}
                   className="w-10 h-10 rounded-full object-cover"

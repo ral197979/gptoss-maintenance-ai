@@ -100,7 +100,6 @@ const NotificationsPage = () => {
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (err) {
-      // Error handled silently
     }
   };
 

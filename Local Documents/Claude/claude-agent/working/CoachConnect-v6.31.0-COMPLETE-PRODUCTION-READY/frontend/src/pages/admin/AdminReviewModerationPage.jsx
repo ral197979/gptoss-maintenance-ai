@@ -26,7 +26,7 @@ const AdminReviewModerationPage = () => {
       });
       setReviews(response.data.reviews || []);
     } catch (error) {
-      // Error handled silently
+      console.error('Error loading reviews:', error);
     } finally {
       setIsLoading(false);
     }
@@ -42,6 +42,7 @@ const AdminReviewModerationPage = () => {
         setSelectedReview(null);
       }
     } catch (error) {
+      console.error('Error approving review:', error);
       alert('Failed to approve review');
     }
   };
@@ -62,6 +63,7 @@ const AdminReviewModerationPage = () => {
         setSelectedReview(null);
       }
     } catch (error) {
+      console.error('Error rejecting review:', error);
       alert('Failed to reject review');
     }
   };
@@ -78,6 +80,7 @@ const AdminReviewModerationPage = () => {
         setSelectedReview(null);
       }
     } catch (error) {
+      console.error('Error deleting review:', error);
       alert('Failed to delete review');
     }
   };

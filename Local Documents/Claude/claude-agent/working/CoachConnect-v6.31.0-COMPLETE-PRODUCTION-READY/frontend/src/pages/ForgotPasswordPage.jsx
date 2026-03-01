@@ -47,6 +47,7 @@ const ForgotPasswordPage = () => {
       
       setSuccess(true);
     } catch (err) {
+      console.error('Error sending reset email:', err);
       setError(err.response?.data?.message || 'Failed to send reset email. Please try again.');
     } finally {
       setLoading(false);

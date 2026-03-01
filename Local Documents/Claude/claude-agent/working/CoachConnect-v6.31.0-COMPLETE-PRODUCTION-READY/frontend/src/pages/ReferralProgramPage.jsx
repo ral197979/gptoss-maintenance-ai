@@ -37,7 +37,6 @@ const ReferralProgramPage = () => {
       const data = await referralAPI.getMyReferralCode();
       setReferralData(data);
     } catch (err) {
-      // Error handled silently
     } finally {
       setLoading(false);
     }
@@ -48,7 +47,6 @@ const ReferralProgramPage = () => {
       const data = await referralAPI.getMyReferrals();
       setReferrals(data.referrals);
     } catch (err) {
-      // Error handled silently
     }
   };
 
@@ -57,7 +55,6 @@ const ReferralProgramPage = () => {
       const data = await referralAPI.getMyRewards();
       setRewards(data);
     } catch (err) {
-      // Error handled silently
     }
   };
 

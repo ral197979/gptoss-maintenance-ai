@@ -22,7 +22,6 @@ export const TenantProvider = ({ children }) => {
       const response = await api.get('/api/tenants/current');
       setTenant(response.data.tenant);
     } catch (error) {
-      // Error handled silently
     } finally {
       setLoading(false);
     }

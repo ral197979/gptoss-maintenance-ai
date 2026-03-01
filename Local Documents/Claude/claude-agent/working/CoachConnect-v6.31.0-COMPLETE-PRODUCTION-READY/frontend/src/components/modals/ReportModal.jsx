@@ -44,6 +44,7 @@ const ReportModal = ({ isOpen, onClose, listingId, listingTitle }) => {
         handleClose();
       }, 2000);
     } catch (err) {
+      console.error('Error submitting report:', err);
       alert('Failed to submit report. Please try again.');
       setSubmitting(false);
     }

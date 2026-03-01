@@ -97,6 +97,7 @@ const ResetPasswordPage = () => {
         navigate('/login');
       }, 3000);
     } catch (err) {
+      console.error('Error resetting password:', err);
       setError(err.response?.data?.message || 'Failed to reset password. The link may have expired.');
     } finally {
       setLoading(false);

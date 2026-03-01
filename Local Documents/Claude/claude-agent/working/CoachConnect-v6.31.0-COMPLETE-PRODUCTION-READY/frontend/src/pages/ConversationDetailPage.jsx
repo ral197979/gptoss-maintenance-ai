@@ -58,6 +58,7 @@ const ConversationDetailPage = () => {
       // Mark as read
       await messageAPI.markAsRead(conversationId);
     } catch (err) {
+      console.error('Error loading messages:', err);
       setError(err.response?.data?.message || 'Failed to load messages');
     } finally {
       setLoading(false);
@@ -95,7 +96,7 @@ const ConversationDetailPage = () => {
         scrollToBottom();
         
         // Mark as read
-        messageAPI.markAsRead(conversationId).catch(() => {});
+        messageAPI.markAsRead(conversationId).catch(console.error);
       }
     };
 
@@ -173,6 +174,7 @@ const ConversationDetailPage = () => {
       // Focus input
       inputRef.current?.focus();
     } catch (err) {
+      console.error('Error sending message:', err);
       // Restore message on error
       setNewMessage(messageText);
       alert('Failed to send message. Please try again.');
@@ -296,7 +298,7 @@ const ConversationDetailPage = () => {
               </button>
               
               <div className="relative flex-shrink-0">
-                <img loading="lazy"
+                <img loading=\"lazy\"
                   src={conversation.other_user_avatar || '/default-avatar.png'}
                   alt={conversation.other_user_name}
                   className="w-10 h-10 rounded-full object-cover"

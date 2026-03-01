@@ -37,7 +37,7 @@ const AdminPromoCodesPage = () => {
       const codes = await promoCodeEngine.listPromoCodes();
       setPromoCodes(codes);
     } catch (error) {
-      // Error handled silently
+      console.error('Error loading promo codes:', error);
     } finally {
       setLoading(false);
     }

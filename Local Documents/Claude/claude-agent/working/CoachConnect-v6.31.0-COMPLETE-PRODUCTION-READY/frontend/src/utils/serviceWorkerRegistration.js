@@ -57,7 +57,6 @@ function registerValidSW(swUrl, config) {
       };
     })
     .catch((error) => {
-      // Error handled silently
     });
 }
 
@@ -95,7 +94,6 @@ export function unregister() {
         registration.unregister();
       })
       .catch((error) => {
-        // Error handled silently
       });
   }
 }

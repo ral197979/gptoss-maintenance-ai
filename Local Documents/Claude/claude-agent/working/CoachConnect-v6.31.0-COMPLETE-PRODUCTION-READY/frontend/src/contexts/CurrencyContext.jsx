@@ -26,7 +26,6 @@ export const CurrencyProvider = ({ children }) => {
           setCurrencies(response.data.currencies);
         }
       } catch (error) {
-        // Error handled silently
       }
     };
 
@@ -52,7 +51,6 @@ export const CurrencyProvider = ({ children }) => {
           }
         }
       } catch (error) {
-        // Error handled silently
       } finally {
         setLoading(false);
       }
@@ -123,7 +121,6 @@ export const CurrencyProvider = ({ children }) => {
         return response.data.formatted;
       }
     } catch (error) {
-      // Error handled silently
     }
 
     // Fallback formatting
@@ -156,7 +153,6 @@ export const CurrencyProvider = ({ children }) => {
         localStorage.setItem('preferredCurrency', currencyCode);
       }
     } catch (error) {
-      // Error handled silently
     }
   };
 

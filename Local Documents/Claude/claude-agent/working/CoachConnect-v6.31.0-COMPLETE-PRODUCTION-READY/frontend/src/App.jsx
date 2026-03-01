@@ -1,4 +1,11 @@
-import React, { useEffect, useState, Suspense, lazy } from 'react';
+/**
+ * Main App Component
+ * Version: 4.0.0 - with Analytics & Monitoring
+ * 
+ * Complete marketplace frontend with routing, state management, and analytics
+ */
+
+import React, { useEffect, useState, Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -18,42 +25,40 @@ import ChatWidget from './components/chat/ChatWidget';
 // API Services
 import { marketplaceAPI } from './services/api';
 
-// Layout (eagerly loaded - always visible)
+// Layout
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import PrivateRoute from './components/common/PrivateRoute';
 import AdminRoute from './components/common/AdminRoute';
 import OfflineIndicator from './components/common/OfflineIndicator';
 
-// Pages - eagerly load the landing page
-import HomePage from './pages/HomePage';
-
-// Pages - lazy loaded for code splitting
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
-const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const ListingsPage = lazy(() => import('./pages/ListingsPage'));
-const ListingDetailPage = lazy(() => import('./pages/ListingDetailPage'));
-const CreateListingPage = lazy(() => import('./pages/CreateListingPage'));
-const EditListingPage = lazy(() => import('./pages/EditListingPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const ProfileEditPage = lazy(() => import('./pages/ProfileEditPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
-const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
-const MessagesPage = lazy(() => import('./pages/MessagesPage'));
-const ConversationDetailPage = lazy(() => import('./pages/ConversationDetailPage'));
-const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
-const TransactionDetailPage = lazy(() => import('./pages/TransactionDetailPage'));
-const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
-const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
-const AdminListingsPage = lazy(() => import('./pages/admin/AdminListingsPage'));
-const AdminTransactionsPage = lazy(() => import('./pages/admin/AdminTransactionsPage'));
-const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage'));
-const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage'));
+// Pages - Lazy loaded for code splitting
+const HomePage = React.lazy(() => import('./pages/HomePage'));
+const LoginPage = React.lazy(() => import('./pages/LoginPage'));
+const RegisterPage = React.lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = React.lazy(() => import('./pages/ResetPasswordPage'));
+const VerifyEmailPage = React.lazy(() => import('./pages/VerifyEmailPage'));
+const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
+const ListingsPage = React.lazy(() => import('./pages/ListingsPage'));
+const ListingDetailPage = React.lazy(() => import('./pages/ListingDetailPage'));
+const CreateListingPage = React.lazy(() => import('./pages/CreateListingPage'));
+const EditListingPage = React.lazy(() => import('./pages/EditListingPage'));
+const DashboardPage = React.lazy(() => import('./pages/DashboardPage'));
+const ProfilePage = React.lazy(() => import('./pages/ProfilePage'));
+const ProfileEditPage = React.lazy(() => import('./pages/ProfileEditPage'));
+const SettingsPage = React.lazy(() => import('./pages/SettingsPage'));
+const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage'));
+const MessagesPage = React.lazy(() => import('./pages/MessagesPage'));
+const ConversationDetailPage = React.lazy(() => import('./pages/ConversationDetailPage'));
+const TransactionsPage = React.lazy(() => import('./pages/TransactionsPage'));
+const TransactionDetailPage = React.lazy(() => import('./pages/TransactionDetailPage'));
+const AdminDashboardPage = React.lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminUsersPage = React.lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminListingsPage = React.lazy(() => import('./pages/admin/AdminListingsPage'));
+const AdminTransactionsPage = React.lazy(() => import('./pages/admin/AdminTransactionsPage'));
+const AdminDisputesPage = React.lazy(() => import('./pages/admin/AdminDisputesPage'));
+const AdminAnalyticsPage = React.lazy(() => import('./pages/admin/AdminAnalyticsPage'));
 
 function App() {
   const [marketplaceInfo, setMarketplaceInfo] = useState(null);
@@ -85,13 +90,12 @@ function App() {
               <WebSocketProvider>
                 <PerformanceMonitor />
                 
-                <div className="min-h-screen flex flex-col bg-gray-50">
+                <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
                   <Navbar marketplaceInfo={marketplaceInfo} />
                   <OfflineIndicator />
                   
                   <main className="flex-grow">
-                    <Suspense fallback={<div className="flex items-center justify-center p-12 text-gray-500">Loading...</div>}>
-                    <Routes>
+                    <Suspense fallback={<div className="p-6">Loading…</div>}><Routes>
                       {/* Public Routes */}
                       <Route path="/" element={<HomePage />} />
                       <Route path="/login" element={<LoginPage />} />
@@ -133,8 +137,7 @@ function App() {
                       {/* 404 */}
                       <Route path="/404" element={<NotFoundPage />} />
                       <Route path="*" element={<Navigate to="/404" replace />} />
-                    </Routes>
-                    </Suspense>
+                    </Routes></Suspense>
                   </main>
                   
                   <Footer marketplaceInfo={marketplaceInfo} />

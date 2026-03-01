@@ -33,7 +33,7 @@ const CalendarSettingsPage = () => {
       const data = await calendarAPI.listConnections();
       setConnections(data.connections);
     } catch (err) {
-      // Error handled silently
+      console.error('Error loading connections:', err);
     } finally {
       setLoading(false);
     }
@@ -44,7 +44,7 @@ const CalendarSettingsPage = () => {
       const data = await calendarAPI.getSyncStatus();
       setSyncStatus(data);
     } catch (err) {
-      // Error handled silently
+      console.error('Error loading sync status:', err);
     }
   };
 
@@ -54,6 +54,7 @@ const CalendarSettingsPage = () => {
       const { authorization_url } = await calendarAPI.connectGoogle();
       window.location.href = authorization_url;
     } catch (err) {
+      console.error('Error connecting Google Calendar:', err);
       alert('Failed to connect Google Calendar');
       setConnecting(null);
     }
@@ -65,6 +66,7 @@ const CalendarSettingsPage = () => {
       const { authorization_url } = await calendarAPI.connectOutlook();
       window.location.href = authorization_url;
     } catch (err) {
+      console.error('Error connecting Outlook Calendar:', err);
       alert('Failed to connect Outlook Calendar');
       setConnecting(null);
     }
@@ -78,6 +80,7 @@ const CalendarSettingsPage = () => {
       loadConnections();
       loadSyncStatus();
     } catch (err) {
+      console.error('Error disconnecting calendar:', err);
       alert('Failed to disconnect calendar');
     }
   };
@@ -89,6 +92,7 @@ const CalendarSettingsPage = () => {
       });
       loadConnections();
     } catch (err) {
+      console.error('Error toggling sync:', err);
       alert('Failed to update sync settings');
     }
   };

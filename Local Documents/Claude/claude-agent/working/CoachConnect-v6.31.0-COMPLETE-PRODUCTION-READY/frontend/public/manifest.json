@@ -1,7 +1,7 @@
 {
   "name": "CoachConnect",
   "short_name": "CoachConnect",
-  "description": "Find and book coaching sessions from verified professionals",
+  "description": "Global Coaching Marketplace - Find your perfect coach",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -17,22 +17,27 @@
   ],
   "categories": [
     "education",
-    "lifestyle"
+    "lifestyle",
+    "sports",
+    "health"
   ],
   "shortcuts": [
     {
       "name": "Browse Coaches",
       "short_name": "Browse",
+      "description": "Find your perfect coach",
       "url": "/listings"
     },
     {
       "name": "Messages",
       "short_name": "Messages",
+      "description": "View your messages",
       "url": "/messages"
     },
     {
       "name": "Dashboard",
       "short_name": "Dashboard",
+      "description": "Your dashboard",
       "url": "/dashboard"
     }
   ]

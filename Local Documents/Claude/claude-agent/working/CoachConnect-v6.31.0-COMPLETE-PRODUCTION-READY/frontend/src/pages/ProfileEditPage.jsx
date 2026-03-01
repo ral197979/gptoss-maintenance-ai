@@ -224,7 +224,7 @@ const ProfileEditPage = () => {
             
             <div className="flex items-center gap-6">
               <div className="relative">
-                <img loading="lazy"
+                <img loading=\"lazy\"
                   src={avatarPreview || '/default-avatar.png'}
                   alt="Profile"
                   className="w-24 h-24 rounded-full object-cover border-2 border-gray-200"

@@ -60,7 +60,7 @@ const CoachCard = ({ coach }) => {
         <div className="flex items-start gap-4">
           {/* Avatar */}
           <div className="flex-shrink-0">
-            <img loading="lazy"
+            <img loading=\"lazy\"
               src={avatar_url || '/default-avatar.png'}
               alt={display_name}
               className="w-20 h-20 rounded-full object-cover border-2 border-gray-200"

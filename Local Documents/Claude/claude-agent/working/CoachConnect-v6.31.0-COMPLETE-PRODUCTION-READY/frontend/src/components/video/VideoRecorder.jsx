@@ -44,6 +44,7 @@ const VideoRecorder = ({ sessionId, onComplete }) => {
       }
       return mediaStream;
     } catch (err) {
+      console.error('Camera access error:', err);
       alert('Could not access camera. Please check permissions.');
       return null;
     }
@@ -61,6 +62,7 @@ const VideoRecorder = ({ sessionId, onComplete }) => {
       }
       return screenStream;
     } catch (err) {
+      console.error('Screen share error:', err);
       alert('Could not share screen. Please check permissions.');
       return null;
     }
@@ -154,6 +156,7 @@ const VideoRecorder = ({ sessionId, onComplete }) => {
       setRecordingTime(0);
       onComplete && onComplete(result.video);
     } catch (err) {
+      console.error('Upload error:', err);
       alert('Failed to upload video');
     } finally {
       setUploading(false);

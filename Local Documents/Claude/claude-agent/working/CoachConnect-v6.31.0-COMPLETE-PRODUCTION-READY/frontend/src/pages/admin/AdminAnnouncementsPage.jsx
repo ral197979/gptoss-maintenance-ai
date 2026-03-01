@@ -36,7 +36,7 @@ const AdminAnnouncementsPage = () => {
       const response = await api.get('/admin/announcements');
       setAnnouncements(response.data.announcements || []);
     } catch (error) {
-      // Error handled silently
+      console.error('Error loading announcements:', error);
     } finally {
       setLoading(false);
     }
@@ -55,6 +55,7 @@ const AdminAnnouncementsPage = () => {
         loadAnnouncements();
       }
     } catch (error) {
+      console.error('Error creating announcement:', error);
       alert(`Failed to create: ${error.response?.data?.error || error.message}`);
     }
   };
@@ -66,6 +67,7 @@ const AdminAnnouncementsPage = () => {
       });
       loadAnnouncements();
     } catch (error) {
+      console.error('Error toggling announcement:', error);
       alert('Failed to update status');
     }
   };
@@ -80,6 +82,7 @@ const AdminAnnouncementsPage = () => {
       alert('Announcement deleted!');
       loadAnnouncements();
     } catch (error) {
+      console.error('Error deleting announcement:', error);
       alert('Failed to delete');
     }
   };

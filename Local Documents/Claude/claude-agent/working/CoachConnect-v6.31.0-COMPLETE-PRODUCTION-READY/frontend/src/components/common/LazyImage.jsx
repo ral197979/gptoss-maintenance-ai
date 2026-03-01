@@ -67,13 +67,14 @@ const LazyImage = ({
       };
 
       img.onerror = () => {
+        console.error(`Failed to load image: ${src}`);
         setIsLoaded(true);
       };
     }
   }, [isInView, src, imageSrc, onLoad]);
 
   return (
-    <img loading="lazy"
+    <img loading=\"lazy\"
       ref={imgRef}
       src={imageSrc}
       alt={alt}

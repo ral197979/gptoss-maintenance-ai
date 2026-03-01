@@ -37,7 +37,7 @@ const PromoCodesPage = () => {
       setCodes(data.codes);
       setTotalPages(data.pages);
     } catch (err) {
-      // Error handled silently
+      console.error('Error loading promo codes:', err);
     } finally {
       setLoading(false);
     }
@@ -48,7 +48,7 @@ const PromoCodesPage = () => {
       const data = await promoAPI.getPromoStats();
       setStats(data);
     } catch (err) {
-      // Error handled silently
+      console.error('Error loading stats:', err);
     }
   };
 
@@ -60,6 +60,7 @@ const PromoCodesPage = () => {
       loadPromoCodes();
       loadStats();
     } catch (err) {
+      console.error('Error deleting code:', err);
       alert('Failed to delete promo code');
     }
   };
@@ -353,6 +354,7 @@ const CreatePromoCodeModal = ({ onClose, onSuccess }) => {
       await promoAPI.createPromoCode(data);
       onSuccess();
     } catch (err) {
+      console.error('Error creating promo code:', err);
       alert('Failed to create promo code: ' + (err.response?.data?.error || err.message));
     } finally {
       setSubmitting(false);

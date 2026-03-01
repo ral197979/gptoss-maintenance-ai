@@ -101,6 +101,7 @@ class PaymentGateway(db.Model):
     __table_args__ = (
         Index('idx_gateway_region_active', 'region', 'is_active'),
         Index('idx_gateway_priority', 'priority', 'is_active'),
+        {'extend_existing': True},
     )
     
     @hybrid_property
@@ -231,7 +232,7 @@ class GatewayTransaction(db.Model):
     three_ds_succeeded = Column(Boolean)
     
     # Metadata
-    metadata = Column(JSON, default={})
+    extra_data = Column('metadata', JSON, default={})
     description = Column(Text)
     
     # Timestamps
@@ -250,6 +251,7 @@ class GatewayTransaction(db.Model):
         Index('idx_transaction_status_gateway', 'status', 'gateway_id'),
         Index('idx_transaction_user_status', 'user_id', 'status'),
         Index('idx_transaction_created_at', 'created_at'),
+        {'extend_existing': True},
     )
     
     @hybrid_property
@@ -305,7 +307,7 @@ class GatewayTransaction(db.Model):
                 'required': self.three_ds_required,
                 'succeeded': self.three_ds_succeeded
             },
-            'metadata': self.metadata,
+            'metadata': self.extra_data,
             'description': self.description,
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat(),
@@ -316,6 +318,7 @@ class GatewayTransaction(db.Model):
 class UserPaymentPreference(db.Model):
     """User payment preferences and saved methods"""
     __tablename__ = 'user_payment_preferences'
+    __table_args__ = {'extend_existing': True}
     
     # Primary key
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

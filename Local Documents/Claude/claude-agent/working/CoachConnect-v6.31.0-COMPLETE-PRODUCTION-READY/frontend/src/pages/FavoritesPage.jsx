@@ -38,7 +38,6 @@ const FavoritesPage = () => {
       setFavorites(data.favorites);
       setTotalPages(data.pages);
     } catch (err) {
-      // Error handled silently
     } finally {
       setLoading(false);
     }
@@ -49,7 +48,6 @@ const FavoritesPage = () => {
       const data = await favoritesAPI.getFavoritesStats();
       setStats(data);
     } catch (err) {
-      // Error handled silently
     }
   };
 

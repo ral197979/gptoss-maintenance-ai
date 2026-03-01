@@ -65,11 +65,13 @@ const ListingDetailPage = () => {
           setIsFavorited(favoriteStatus.is_favorited);
         } catch (err) {
           // Not logged in or error checking - ignore
+          console.error('Error checking favorite status:', err);
         }
       }
       
       setLoading(false);
     } catch (err) {
+      console.error('Error loading listing:', err);
       setError(err.response?.data?.message || 'Failed to load listing');
       setLoading(false);
     }
@@ -84,7 +86,7 @@ const ListingDetailPage = () => {
         dialogTitle: 'Share Listing'
       });
     } catch (err) {
-      // Error handled silently
+      console.error('Error sharing:', err);
     }
   };
 
@@ -104,6 +106,7 @@ const ListingDetailPage = () => {
       const message = isFavorited ? 'Removed from favorites' : 'Added to favorites';
       toast.success(message);
     } catch (err) {
+      console.error('Error toggling favorite:', err);
       toast.error('Failed to update favorites. Please try again.');
     } finally {
       setFavoritesLoading(false);
@@ -204,7 +207,7 @@ const ListingDetailPage = () => {
           className="w-full h-64 bg-gray-200 cursor-pointer"
           onClick={() => setShowImageModal(true)}
         >
-          <img loading="lazy" 
+          <img loading=\"lazy\" 
             src={images[0]} 
             alt={listing.title}
             className="w-full h-full object-cover"
@@ -257,7 +260,7 @@ const ListingDetailPage = () => {
         {/* Coach Profile Card */}
         <div className="card">
           <div className="flex items-center gap-4">
-            <img loading="lazy" 
+            <img loading=\"lazy\" 
               src={listing.provider_avatar || '/default-avatar.png'}
               alt={listing.provider_name}
               className="w-16 h-16 rounded-full object-cover border-2 border-gray-200"
@@ -471,7 +474,7 @@ const ReviewCard = ({ review }) => {
   return (
     <div className="border-b border-gray-200 pb-4 last:border-0">
       <div className="flex items-start gap-3">
-        <img loading="lazy" 
+        <img loading=\"lazy\" 
           src={review.user_avatar || '/default-avatar.png'}
           alt={review.user_name}
           className="w-10 h-10 rounded-full object-cover"
@@ -571,7 +574,7 @@ const ImageModal = ({ images, currentIndex, onClose, onIndexChange }) => {
           <ChevronLeft className="w-8 h-8" />
         </button>
         
-        <img loading="lazy" 
+        <img loading=\"lazy\" 
           src={images[currentIndex]}
           alt="Listing"
           className="max-w-full max-h-full object-contain"

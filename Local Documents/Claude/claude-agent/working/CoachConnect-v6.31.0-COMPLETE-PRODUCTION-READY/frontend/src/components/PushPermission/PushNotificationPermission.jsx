@@ -28,7 +28,7 @@ const PushNotificationPermission = () => {
       const status = await pushNotificationService.getPermissionStatus();
       setPermissionStatus(status);
     } catch (err) {
-      // Error handled silently
+      console.error('Error checking permission:', err);
     }
   };
 
@@ -42,6 +42,7 @@ const PushNotificationPermission = () => {
       
       // Success - permission granted and tokens registered
     } catch (err) {
+      console.error('Permission request failed:', err);
       setError(err.message || 'Failed to enable notifications');
     } finally {
       setIsInitializing(false);

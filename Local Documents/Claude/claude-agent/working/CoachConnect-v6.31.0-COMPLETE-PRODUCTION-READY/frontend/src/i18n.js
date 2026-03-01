@@ -81,11 +81,13 @@ export const supportedLanguages = [
     code: 'en',
     name: 'English',
     nativeName: 'English',
+    flag: '🇺🇸'
   },
   {
     code: 'es',
     name: 'Spanish',
     nativeName: 'Español',
+    flag: '🇪🇸'
   }
 ];
 
@@ -108,7 +110,6 @@ export const changeLanguage = async (languageCode) => {
     
     return true;
   } catch (error) {
-    // Language change failed silently
     return false;
   }
 };

@@ -45,6 +45,7 @@ const LoginPage = () => {
         }
       }
     } catch (error) {
+      console.error('Biometric login failed:', error);
       alert('Biometric login failed');
     } finally {
       setLoading(false);

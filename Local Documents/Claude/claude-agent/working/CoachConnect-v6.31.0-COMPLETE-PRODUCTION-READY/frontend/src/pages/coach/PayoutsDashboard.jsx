@@ -42,7 +42,7 @@ const PayoutsDashboard = () => {
         setPayouts(payoutsData.payouts);
       }
     } catch (err) {
-      // Error handled silently
+      console.error('Error loading data:', err);
     } finally {
       setLoading(false);
     }
@@ -55,6 +55,7 @@ const PayoutsDashboard = () => {
       const { url } = await stripeConnectAPI.getOnboardingLink();
       window.location.href = url;
     } catch (err) {
+      console.error('Error starting onboarding:', err);
       alert('Failed to start onboarding');
       setOnboarding(false);
     }
@@ -65,6 +66,7 @@ const PayoutsDashboard = () => {
       const { url } = await stripeConnectAPI.getDashboardLink();
       window.open(url, '_blank');
     } catch (err) {
+      console.error('Error opening dashboard:', err);
       alert('Failed to open Stripe dashboard');
     }
   };

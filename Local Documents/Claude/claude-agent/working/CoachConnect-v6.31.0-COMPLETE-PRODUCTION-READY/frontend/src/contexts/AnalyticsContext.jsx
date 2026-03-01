@@ -46,7 +46,7 @@ const initializeAnalytics = () => {
         integrations: [new BrowserTracing()],
         tracesSampleRate: Number(process.env.REACT_APP_SENTRY_TRACES_SAMPLE_RATE || 0.1),
         environment: process.env.NODE_ENV,
-        release: process.env.REACT_APP_RELEASE || 'coachconnect-mobile@5.4.0'
+        release: process.env.REACT_APP_RELEASE || 'coachconnect-mobile@6.31.0'
       });
     } catch (e) {}
   }
@@ -68,6 +68,15 @@ const trackEvent = (eventName, params = {}) => {
     if (a) logEvent(a, eventName, params);
   } catch (e) {}
   try { Sentry.addBreadcrumb({ category: 'event', message: eventName, data: params, level: 'info' }); } catch (e) {}
+};
+
+const trackPerformance = (metric, value) => {
+  trackEvent('performance', { metric, value });
+};
+
+const trackError = (error, context = {}) => {
+  try { Sentry.captureException(error, { extra: context }); } catch (e) {}
+  trackEvent('error', { message: error.message, ...context });
 };
 
 const setUser = (user) => {
@@ -99,6 +108,8 @@ export const AnalyticsProvider = ({ children }) => {
   const value = useMemo(() => ({
     trackEvent,
     trackPageView,
+    trackPerformance,
+    trackError,
     setUser
   }), []);
 

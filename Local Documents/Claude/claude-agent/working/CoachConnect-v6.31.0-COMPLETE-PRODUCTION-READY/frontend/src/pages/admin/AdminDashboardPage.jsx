@@ -129,7 +129,7 @@ const AdminDashboardPage = () => {
       setRecentActivity(activityRes.data.activity || []);
       setAlerts(alertsRes.data.alerts || []);
     } catch (error) {
-      // Error handled silently
+      console.error('Error loading dashboard data:', error);
     } finally {
       setLoading(false);
     }

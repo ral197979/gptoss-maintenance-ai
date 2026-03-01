@@ -72,7 +72,6 @@ class GoogleCalendarAPI {
       await window.gapi.auth2.getAuthInstance().signOut();
       this.isSignedIn = false;
     } catch (error) {
-      // Error handled silently
     }
   }
 
