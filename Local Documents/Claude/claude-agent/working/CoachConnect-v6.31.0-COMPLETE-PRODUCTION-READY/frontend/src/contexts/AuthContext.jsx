@@ -1,40 +1,8 @@
-/**
- * Authentication Context
- * Version: 3.0.0
- * 
- * Manages user authentication state and provides auth methods
- */
-
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI, userAPI } from '../services/api';
-import { storage } from '../utils/storage';
 import { toast } from 'react-toastify';
 
 const AuthContext = createContext(null);
-
-// Storage-backed auth persistence (web: localStorage, native: Capacitor Preferences)
-async function getStoredAuth() {
-  const token = await storage.get('token');
-  const refreshToken = await storage.get('refreshToken');
-  const userRaw = await storage.get('user');
-  return {
-    token,
-    refreshToken,
-    user: userRaw ? JSON.parse(userRaw) : null
-  };
-}
-
-async function setStoredAuth({ token, refreshToken, user }) {
-  if (token) await storage.set('token', token);
-  if (refreshToken) await storage.set('refreshToken', refreshToken);
-  if (user) await storage.set('user', JSON.stringify(user));
-}
-
-async function clearStoredAuth() {
-  await storage.remove('token');
-  await storage.remove('refreshToken');
-  await storage.remove('user');
-}
 
 
 export const useAuth = () => {
@@ -115,14 +83,13 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await authAPI.logout();
-    } catch (e) {
-      // Ignore logout API errors — clear local state regardless
+    } catch (_) {
+      // Ignore logout API errors
     }
     setUser(null);
     setIsAuthenticated(false);
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
-    await clearStoredAuth();
   };
 
   const updateProfile = async (data) => {
