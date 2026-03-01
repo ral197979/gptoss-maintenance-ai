@@ -1,18 +1,25 @@
 """
-Authentication Routes - FIXED v6.0.1
-Added email verification and password reset
+Authentication Routes
+Handles registration, login, email verification, and password reset.
 """
 
+import re
 import logging
-from flask import Blueprint, request, jsonify
-from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required, get_jwt_identity
-from app.models.marketplace_models import db, User
-from app.email.email_service import EmailService
-from datetime import datetime, timedelta
 import secrets
+from datetime import datetime
+from flask import Blueprint, request, jsonify
+from flask_jwt_extended import (
+    create_access_token, create_refresh_token,
+    jwt_required, get_jwt_identity
+)
+from app.models.marketplace_models import db
+from app.models.user import User
+from app.email.email_service import EmailService
 
 logger = logging.getLogger(__name__)
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
+
+MIN_PASSWORD_LENGTH = 8
 
 @auth_bp.route('/register', methods=['POST'])
 def register():
@@ -25,10 +32,21 @@ def register():
         if not all(field in data for field in required_fields):
             return jsonify({'error': 'Missing required fields'}), 400
         
+        # Validate password strength
+        password = data['password']
+        if len(password) < MIN_PASSWORD_LENGTH:
+            return jsonify({'error': f'Password must be at least {MIN_PASSWORD_LENGTH} characters'}), 400
+        if not re.search(r'[A-Z]', password):
+            return jsonify({'error': 'Password must contain at least one uppercase letter'}), 400
+        if not re.search(r'[a-z]', password):
+            return jsonify({'error': 'Password must contain at least one lowercase letter'}), 400
+        if not re.search(r'[0-9]', password):
+            return jsonify({'error': 'Password must contain at least one digit'}), 400
+
         # Check if user exists
         if User.query.filter_by(email=data['email']).first():
             return jsonify({'error': 'Email already registered'}), 409
-        
+
         # Create user
         user = User(
             email=data['email'],
@@ -51,6 +69,7 @@ def register():
         except Exception as e:
             logger.error(f"Failed to send verification email: {e}")
         
+        # Create tokens
         access_token = create_access_token(identity=user.id)
         refresh_token = create_refresh_token(identity=user.id)
 
@@ -58,12 +77,13 @@ def register():
             'message': 'User created successfully. Please verify your email.',
             'user': user.to_dict(),
             'access_token': access_token,
-            'refresh_token': refresh_token
+            'refresh_token': refresh_token,
         }), 201
-        
+
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        logger.error(f"Registration error: {e}")
+        return jsonify({'error': 'Registration failed'}), 500
 
 @auth_bp.route('/verify-email/<token>', methods=['GET'])
 def verify_email(token):
@@ -88,7 +108,8 @@ def verify_email(token):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        logger.error(f"Email verification error: {e}")
+        return jsonify({'error': 'Verification failed'}), 500
 
 @auth_bp.route('/resend-verification', methods=['POST'])
 @jwt_required()
@@ -112,7 +133,8 @@ def resend_verification():
         return jsonify({'message': 'Verification email sent'}), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f"Resend verification error: {e}")
+        return jsonify({'error': 'Failed to resend verification email'}), 500
 
 @auth_bp.route('/forgot-password', methods=['POST'])
 def forgot_password():
@@ -144,7 +166,8 @@ def forgot_password():
         }), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f"Forgot password error: {e}")
+        return jsonify({'error': 'Request failed'}), 500
 
 @auth_bp.route('/reset-password', methods=['POST'])
 def reset_password():
@@ -178,7 +201,8 @@ def reset_password():
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        logger.error(f"Password reset error: {e}")
+        return jsonify({'error': 'Password reset failed'}), 500
 
 @auth_bp.route('/login', methods=['POST'])
 def login():
@@ -204,8 +228,9 @@ def login():
             'user': user.to_dict(),
             'access_token': access_token,
             'refresh_token': refresh_token,
-            'email_verified': user.email_verified
+            'email_verified': user.email_verified,
         }), 200
-        
+
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f"Login error: {e}")
+        return jsonify({'error': 'Login failed'}), 500
