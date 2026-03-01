@@ -5,7 +5,7 @@ Added email verification and password reset
 
 import logging
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
+from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required, get_jwt_identity
 from app.models.marketplace_models import db, User
 from app.email.email_service import EmailService
 from datetime import datetime, timedelta
@@ -51,13 +51,14 @@ def register():
         except Exception as e:
             logger.error(f"Failed to send verification email: {e}")
         
-        # Create access token
         access_token = create_access_token(identity=user.id)
-        
+        refresh_token = create_refresh_token(identity=user.id)
+
         return jsonify({
             'message': 'User created successfully. Please verify your email.',
             'user': user.to_dict(),
-            'access_token': access_token
+            'access_token': access_token,
+            'refresh_token': refresh_token
         }), 201
         
     except Exception as e:
@@ -196,11 +197,13 @@ def login():
             return jsonify({'error': 'Invalid credentials'}), 401
         
         access_token = create_access_token(identity=user.id)
-        
+        refresh_token = create_refresh_token(identity=user.id)
+
         return jsonify({
             'message': 'Login successful',
             'user': user.to_dict(),
             'access_token': access_token,
+            'refresh_token': refresh_token,
             'email_verified': user.email_verified
         }), 200
         
