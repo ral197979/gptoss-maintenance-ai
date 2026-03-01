@@ -1,7 +1,7 @@
 {
   "name": "coachconnect",
   "version": "1.0.0",
-  "description": "CoachConnect - Enterprise Coaching Marketplace Platform",
+  "description": "CoachConnect - Global Coaching Marketplace",
   "private": true,
   "homepage": "./",
   "dependencies": {

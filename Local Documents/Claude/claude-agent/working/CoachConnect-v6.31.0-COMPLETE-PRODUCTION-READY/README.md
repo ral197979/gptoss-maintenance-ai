@@ -1,9 +1,9 @@
 # CoachConnect
 
-Enterprise coaching marketplace platform. Connects coaches with clients across 50+ specialties with scheduling, payments, messaging, and analytics.
+A full-stack coaching marketplace platform. Connects coaches with clients for session booking, payments, messaging, and progress tracking.
 
 **Version:** 1.0.0
-**Stack:** Python/Flask backend, React 18 frontend, PostgreSQL, Redis
+**Stack:** Flask (Python) + React 18 + PostgreSQL + Redis
 
 ---
 
@@ -14,7 +14,7 @@ Enterprise coaching marketplace platform. Connects coaches with clients across 5
 - Python 3.9+
 - Node.js 18+
 - PostgreSQL 13+
-- Redis 5+
+- Redis 6+
 
 ### Backend
 
@@ -23,8 +23,8 @@ cd backend
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-# Edit .env with your database credentials and API keys
+cp .env.example .env   # Edit with your credentials
+flask db upgrade
 python run.py
 ```
 
@@ -33,22 +33,15 @@ python run.py
 ```bash
 cd frontend
 npm install
+cp .env.example .env   # Edit API URL
 npm start
 ```
 
-### Background Jobs
+### Background Jobs (optional)
 
 ```bash
 cd backend
 celery -A app.celery_app worker --loglevel=info
-```
-
-### Docker (alternative)
-
-```bash
-cp .env.example .env
-# Edit .env with secrets
-docker-compose up
 ```
 
 ---
@@ -58,115 +51,107 @@ docker-compose up
 ```
 backend/
   app/
-    models/       # 99 database model files (210+ models)
-    routes/       # 48 API route blueprints (500+ endpoints)
-    services/     # 61 business logic services
-    middleware/   # Auth, tenant isolation, rate limiting
-    email/        # Email service and templates
-  tests/          # pytest suite (smoke, integration, unit)
-  run.py          # Application entry point
+    routes/        # 47 API blueprint modules
+    models/        # SQLAlchemy models
+    services/      # Business logic
+    email/         # Email templates and service
+    middleware/     # Auth, tenant isolation, rate limiting
+    config/        # App configuration
+  migrations/      # Alembic database migrations
+  tests/           # pytest test suite
+  requirements.txt
+  run.py           # Entry point
 
 frontend/
   src/
-    components/   # Reusable UI components
-    pages/        # Page-level components
-    contexts/     # React context providers
-    services/     # API service layer
-    utils/        # Utility functions
-    i18n/         # Internationalization (7 languages)
+    pages/         # Route-level components
+    components/    # Reusable UI components
+    contexts/      # React context providers (Auth, WebSocket, etc.)
+    services/      # API client modules
+    utils/         # Utility functions
+    i18n/          # Internationalization (EN, ES)
+    styles/        # Tailwind CSS
+  public/
+  package.json
 ```
 
 ---
 
-## Configuration
+## Environment Variables
 
-Environment variables are documented in:
-- `backend/.env.example` (database, JWT, Stripe, email, Zoom, etc.)
-- `frontend/.env.example` (API URL, Stripe public key, feature flags)
+### Backend (`backend/.env`)
 
-### Required for core functionality
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `SECRET_KEY` | Yes (prod) | Flask secret key |
+| `JWT_SECRET_KEY` | Yes (prod) | JWT signing key |
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `REDIS_URL` | No | Redis URL (default: localhost:6379) |
+| `SMTP_SERVER` | For email | SMTP host |
+| `SMTP_PORT` | For email | SMTP port |
+| `SMTP_USERNAME` | For email | SMTP user |
+| `SMTP_PASSWORD` | For email | SMTP password |
+| `STRIPE_SECRET_KEY` | For payments | Stripe API key |
+| `STRIPE_WEBHOOK_SECRET` | For payments | Webhook verification |
+| `ALLOWED_ORIGINS` | Recommended | CORS allowed origins (comma-separated) |
+| `SENTRY_DSN` | Optional | Error tracking |
+| `FRONTEND_URL` | Optional | Frontend URL for email links |
 
-| Variable | Purpose |
-|----------|---------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `SECRET_KEY` | Flask session secret |
-| `JWT_SECRET_KEY` | JWT signing key |
-| `REDIS_URL` | Redis connection for caching and queues |
+### Frontend (`frontend/.env`)
 
-### Required for specific features
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `REACT_APP_API_URL` | Yes | Backend API URL |
+| `REACT_APP_STRIPE_PUBLISHABLE_KEY` | For payments | Stripe public key |
 
-| Variable | Feature |
-|----------|---------|
-| `STRIPE_SECRET_KEY` | Payment processing |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | Email notifications |
-| `ZOOM_API_KEY` / `ZOOM_API_SECRET` | Video conferencing |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Push notifications |
-| `OPENAI_API_KEY` | AI coaching assistant |
-| `SENTRY_DSN` | Error monitoring |
+See `backend/.env.example` and `frontend/.env.example` for complete lists.
+
+---
+
+## Key Features
+
+- **Authentication**: JWT with refresh tokens, email verification, password reset
+- **Coach Listings**: Create, search, filter, and book coaching sessions
+- **Payments**: Stripe integration with Connect for coach payouts
+- **Messaging**: Real-time WebSocket-based conversations
+- **Admin Panel**: User management, analytics, content moderation
+- **Multi-language**: English and Spanish (i18next)
+- **Mobile**: Capacitor-ready for iOS/Android builds
 
 ---
 
 ## Testing
 
 ```bash
-# Smoke tests (30 seconds)
 cd backend
-pytest -m smoke
-
-# Full suite with coverage
-pytest --cov=app --cov-report=html
+pytest                          # Full suite
+pytest -m smoke                 # Smoke tests only
+pytest --cov=app --cov-report=html  # With coverage
 ```
-
----
-
-## API Overview
-
-The backend exposes 500+ endpoints across 47 route groups:
-
-- `/api/auth/*` - Authentication (register, login, 2FA, password reset)
-- `/api/v1/listings/*` - Coach listings and search
-- `/api/v1/transactions/*` - Booking and payments
-- `/api/v1/messages/*` - Real-time messaging
-- `/api/admin/*` - Administration and moderation
-- `/health` - Health check endpoint
-
-All authenticated endpoints require a Bearer token in the Authorization header.
-
----
-
-## Key Features
-
-- Multi-tenant architecture with data isolation
-- JWT authentication with refresh tokens
-- 37 payment gateways (Stripe, Alipay, SEPA, UPI, etc.)
-- Real-time messaging via WebSocket
-- Background job processing (Celery + Redis)
-- Internationalization (50+ languages, 180+ currencies)
-- Mobile-ready with Capacitor 6.0
-- Rate limiting and security middleware
-- SOC 2 audit logging
 
 ---
 
 ## Deployment
 
-See `docs/deployment/PRODUCTION.md` for detailed deployment instructions covering:
+1. Set all required environment variables
+2. Run database migrations: `flask db upgrade`
+3. Build frontend: `cd frontend && npm run build`
+4. Serve backend with gunicorn: `gunicorn -w 4 -b 0.0.0.0:5000 run:app`
+5. Serve frontend build with nginx or similar
+6. Start Celery worker for background jobs
 
-- Server provisioning
-- SSL/TLS configuration
-- Database migrations
-- Environment variable setup
-- Monitoring and logging
-- Scaling considerations
+See `DOCUMENTATION/PRODUCTION-READINESS-ASSESSMENT.md` for detailed deployment guide.
 
 ---
 
 ## Documentation
 
-- `docs/architecture/OVERVIEW.md` - System architecture
-- `docs/deployment/PRODUCTION.md` - Production deployment guide
-- `docs/PROJECT-SUMMARY.md` - Business and technical overview
-- `DOCUMENTATION/` - Additional implementation guides
+Additional guides in `/DOCUMENTATION/`:
+
+- `IMPLEMENTATION-GUIDE.md` — Setup walkthrough
+- `PRODUCTION-READINESS-ASSESSMENT.md` — Deployment checklist
+- `MOBILE-DEPLOYMENT-READINESS.md` — iOS/Android build guide
+- `PLATFORM-CAPABILITIES-REPORT.md` — Full feature list
 
 ---
 
