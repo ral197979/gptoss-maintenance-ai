@@ -296,7 +296,7 @@ const ConversationDetailPage = () => {
               </button>
               
               <div className="relative flex-shrink-0">
-                <img loading=\"lazy\"
+                <img loading="lazy"
                   src={conversation.other_user_avatar || '/default-avatar.png'}
                   alt={conversation.other_user_name}
                   className="w-10 h-10 rounded-full object-cover"

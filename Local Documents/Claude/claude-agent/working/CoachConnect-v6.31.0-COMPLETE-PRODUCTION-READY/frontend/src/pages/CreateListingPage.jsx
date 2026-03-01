@@ -673,7 +673,7 @@ const Step4Media = ({
         <div className="grid grid-cols-2 gap-4 mb-4">
           {formData.images.map(img => (
             <div key={img.id} className="relative aspect-square rounded-lg overflow-hidden border-2 border-gray-200">
-              <img loading=\"lazy\" src={img.preview} alt="Listing" className="w-full h-full object-cover" />
+              <img loading="lazy" src={img.preview} alt="Listing" className="w-full h-full object-cover" />
               <button 
                 onClick={() => removeImage(img.id)}
                 className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"

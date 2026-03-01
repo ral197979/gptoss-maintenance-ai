@@ -286,7 +286,7 @@ const MessagesPage = () => {
                   <div className="flex items-start gap-3">
                     {/* Avatar */}
                     <div className="relative flex-shrink-0">
-                      <img loading=\"lazy\"
+                      <img loading="lazy"
                         src={conversation.other_user_avatar || '/default-avatar.png'}
                         alt={conversation.other_user_name}
                         className="w-12 h-12 rounded-full object-cover"

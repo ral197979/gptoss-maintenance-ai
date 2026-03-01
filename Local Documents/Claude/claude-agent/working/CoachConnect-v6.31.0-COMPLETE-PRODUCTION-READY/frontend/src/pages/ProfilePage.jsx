@@ -137,7 +137,7 @@ const ProfilePage = () => {
           <div className="flex flex-col md:flex-row items-start gap-6">
             {/* Avatar */}
             <div className="relative">
-              <img loading=\"lazy\"
+              <img loading="lazy"
                 src={profile.avatar_url || '/default-avatar.png'}
                 alt={profile.display_name || profile.full_name}
                 className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
@@ -395,7 +395,7 @@ const ProfilePage = () => {
                       <div key={review.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex items-center gap-3">
-                            <img loading=\"lazy\"
+                            <img loading="lazy"
                               src={review.reviewer_avatar || '/default-avatar.png'}
                               alt={review.reviewer_name}
                               className="w-10 h-10 rounded-full object-cover"

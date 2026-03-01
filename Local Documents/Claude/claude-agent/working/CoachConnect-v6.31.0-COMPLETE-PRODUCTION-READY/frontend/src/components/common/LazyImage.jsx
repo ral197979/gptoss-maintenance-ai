@@ -73,7 +73,7 @@ const LazyImage = ({
   }, [isInView, src, imageSrc, onLoad]);
 
   return (
-    <img loading=\"lazy\"
+    <img loading="lazy"
       ref={imgRef}
       src={imageSrc}
       alt={alt}
