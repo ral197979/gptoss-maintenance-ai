@@ -8,7 +8,7 @@
 ## CRITICAL
 
 - [x] [CRITICAL] AuthContext.jsx logout() calls undefined setToken() and setRefreshToken() — crashes on every logout
-- [ ] [CRITICAL] promoCodeEngine.js line 45: syntax error — space in parameter name `code Data` should be `codeData`
+- [x] [CRITICAL] promoCodeEngine.js line 45: syntax error — space in parameter name `code Data` should be `codeData`
 - [ ] [CRITICAL] HomePage.jsx line 19: escaped quotes `loading=\"lazy\"` cause JSX parse errors
 - [ ] [CRITICAL] Email service (email_service.py lines 54, 130): `mail.send(msg)` is commented out — no emails are actually sent (verification, password reset, welcome all broken)
 
