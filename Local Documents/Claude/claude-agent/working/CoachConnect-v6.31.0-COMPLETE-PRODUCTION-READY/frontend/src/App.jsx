@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -18,50 +18,42 @@ import ChatWidget from './components/chat/ChatWidget';
 // API Services
 import { marketplaceAPI } from './services/api';
 
-// Layout
+// Layout (eagerly loaded - always visible)
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import PrivateRoute from './components/common/PrivateRoute';
 import AdminRoute from './components/common/AdminRoute';
 import OfflineIndicator from './components/common/OfflineIndicator';
 
-// Pages - Public
+// Pages - eagerly load the landing page
 import HomePage from './pages/HomePage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import VerifyEmailPage from './pages/VerifyEmailPage';
-import NotFoundPage from './pages/NotFoundPage';
 
-// Pages - Listings
-import ListingsPage from './pages/ListingsPage';
-import ListingDetailPage from './pages/ListingDetailPage';
-import CreateListingPage from './pages/CreateListingPage';
-import EditListingPage from './pages/EditListingPage';
-
-// Pages - User
-import DashboardPage from './pages/DashboardPage';
-import ProfilePage from './pages/ProfilePage';
-import ProfileEditPage from './pages/ProfileEditPage';
-import SettingsPage from './pages/SettingsPage';
-import NotificationsPage from './pages/NotificationsPage';
-
-// Pages - Messaging
-import MessagesPage from './pages/MessagesPage';
-import ConversationDetailPage from './pages/ConversationDetailPage';
-
-// Pages - Transactions
-import TransactionsPage from './pages/TransactionsPage';
-import TransactionDetailPage from './pages/TransactionDetailPage';
-
-// Pages - Admin
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminUsersPage from './pages/admin/AdminUsersPage';
-import AdminListingsPage from './pages/admin/AdminListingsPage';
-import AdminTransactionsPage from './pages/admin/AdminTransactionsPage';
-import AdminDisputesPage from './pages/admin/AdminDisputesPage';
-import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
+// Pages - lazy loaded for code splitting
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const ListingsPage = lazy(() => import('./pages/ListingsPage'));
+const ListingDetailPage = lazy(() => import('./pages/ListingDetailPage'));
+const CreateListingPage = lazy(() => import('./pages/CreateListingPage'));
+const EditListingPage = lazy(() => import('./pages/EditListingPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const ProfileEditPage = lazy(() => import('./pages/ProfileEditPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const MessagesPage = lazy(() => import('./pages/MessagesPage'));
+const ConversationDetailPage = lazy(() => import('./pages/ConversationDetailPage'));
+const TransactionsPage = lazy(() => import('./pages/TransactionsPage'));
+const TransactionDetailPage = lazy(() => import('./pages/TransactionDetailPage'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminListingsPage = lazy(() => import('./pages/admin/AdminListingsPage'));
+const AdminTransactionsPage = lazy(() => import('./pages/admin/AdminTransactionsPage'));
+const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage'));
+const AdminAnalyticsPage = lazy(() => import('./pages/admin/AdminAnalyticsPage'));
 
 function App() {
   const [marketplaceInfo, setMarketplaceInfo] = useState(null);
@@ -98,7 +90,8 @@ function App() {
                   <OfflineIndicator />
                   
                   <main className="flex-grow">
-                    <Suspense fallback={<div className="p-6">Loading…</div>}><Routes>
+                    <Suspense fallback={<div className="flex items-center justify-center p-12 text-gray-500">Loading...</div>}>
+                    <Routes>
                       {/* Public Routes */}
                       <Route path="/" element={<HomePage />} />
                       <Route path="/login" element={<LoginPage />} />
@@ -140,7 +133,8 @@ function App() {
                       {/* 404 */}
                       <Route path="/404" element={<NotFoundPage />} />
                       <Route path="*" element={<Navigate to="/404" replace />} />
-                    </Routes></Suspense>
+                    </Routes>
+                    </Suspense>
                   </main>
                   
                   <Footer marketplaceInfo={marketplaceInfo} />
