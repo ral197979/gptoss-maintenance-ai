@@ -31,7 +31,7 @@ const CalendarSync = () => {
         await loadSyncSettings();
       }
     } catch (error) {
-      console.error('Error initializing calendar:', error);
+      // Error handled silently
     } finally {
       setIsLoading(false);
     }
@@ -42,7 +42,7 @@ const CalendarSync = () => {
       const calendarList = await googleCalendar.getCalendarList();
       setCalendars(calendarList);
     } catch (error) {
-      console.error('Error loading calendars:', error);
+      // Error handled silently
     }
   };
 
@@ -55,7 +55,7 @@ const CalendarSync = () => {
         setLastSync(response.data.last_sync);
       }
     } catch (error) {
-      console.error('Error loading sync settings:', error);
+      // Error handled silently
     }
   };
 
@@ -68,7 +68,6 @@ const CalendarSync = () => {
         await loadCalendars();
       }
     } catch (error) {
-      console.error('Error signing in:', error);
       alert('Failed to sign in to Google Calendar');
     } finally {
       setIsLoading(false);
@@ -82,7 +81,7 @@ const CalendarSync = () => {
       setSyncEnabled(false);
       setCalendars([]);
     } catch (error) {
-      console.error('Error signing out:', error);
+      // Error handled silently
     }
   };
 
@@ -103,7 +102,6 @@ const CalendarSync = () => {
         await handleManualSync();
       }
     } catch (error) {
-      console.error('Error toggling sync:', error);
       alert('Failed to update sync settings');
     }
   };
@@ -119,7 +117,7 @@ const CalendarSync = () => {
           calendar_id: newCalendarId
         });
       } catch (error) {
-        console.error('Error updating calendar:', error);
+        // Error handled silently
       }
     }
   };
@@ -151,7 +149,6 @@ const CalendarSync = () => {
       setLastSync(new Date().toISOString());
       alert(`Synced ${results.synced.length} bookings. ${results.failed.length} failed.`);
     } catch (error) {
-      console.error('Error syncing:', error);
       alert('Sync failed. Please try again.');
     } finally {
       setIsSyncing(false);

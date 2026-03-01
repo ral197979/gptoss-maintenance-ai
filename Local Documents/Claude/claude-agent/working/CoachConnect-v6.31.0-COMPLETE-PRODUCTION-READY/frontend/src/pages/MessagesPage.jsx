@@ -42,7 +42,6 @@ const MessagesPage = () => {
       setConversations(response.data.conversations || []);
       setFilteredConversations(response.data.conversations || []);
     } catch (err) {
-      console.error('Error loading conversations:', err);
       setError(err.response?.data?.message || 'Failed to load conversations');
     } finally {
       setLoading(false);

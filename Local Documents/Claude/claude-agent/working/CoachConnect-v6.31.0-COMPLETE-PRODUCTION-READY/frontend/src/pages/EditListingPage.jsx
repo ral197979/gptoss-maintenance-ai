@@ -69,7 +69,7 @@ const EditListingPage = () => {
       const res = await listingAPI.getCategories();
       setCategories(res.data.categories || []);
     } catch (err) {
-      console.error('Failed to load categories:', err);
+      // Error handled silently
     }
   };
 
@@ -117,7 +117,6 @@ const EditListingPage = () => {
       
       setLoading(false);
     } catch (err) {
-      console.error('Failed to load listing:', err);
       setErrors({ load: 'Failed to load listing' });
       setLoading(false);
     }
@@ -212,7 +211,6 @@ const EditListingPage = () => {
       });
       
     } catch (err) {
-      console.error('Failed to update listing:', err);
       setErrors({
         submit: err.response?.data?.message || 'Failed to update listing. Please try again.'
       });
@@ -228,7 +226,6 @@ const EditListingPage = () => {
         state: { message: 'Listing deleted successfully' }
       });
     } catch (err) {
-      console.error('Failed to delete listing:', err);
       alert('Failed to delete listing. Please try again.');
     }
   };
@@ -240,7 +237,6 @@ const EditListingPage = () => {
       setFormData(prev => ({ ...prev, status: newStatus }));
       alert(`Listing ${newStatus === 'active' ? 'published' : 'unpublished'} successfully`);
     } catch (err) {
-      console.error('Failed to toggle status:', err);
       alert('Failed to update listing status');
     }
   };
@@ -265,7 +261,7 @@ const EditListingPage = () => {
         ]);
       }
     } catch (err) {
-      console.error('Failed to capture image:', err);
+      // Error handled silently
     }
   };
 

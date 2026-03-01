@@ -1,7 +1,7 @@
 """API Key Management Routes"""
 from flask import Blueprint, request, jsonify, g
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from app.models.marketplace_models import db
+from app import db
 from app.models.api_key import APIKey
 from app.models.api_usage import APIUsage
 from app.models.pricing_tier import PricingTier

@@ -36,7 +36,7 @@ const AdminPushCampaignsPage = () => {
       const response = await api.get('/admin/push-campaigns');
       setCampaigns(response.data.campaigns || []);
     } catch (error) {
-      console.error('Error loading campaigns:', error);
+      // Error handled silently
     } finally {
       setLoading(false);
     }
@@ -55,7 +55,6 @@ const AdminPushCampaignsPage = () => {
         loadCampaigns();
       }
     } catch (error) {
-      console.error('Error creating campaign:', error);
       alert(`Failed to create campaign: ${error.response?.data?.error || error.message}`);
     }
   };
@@ -73,7 +72,6 @@ const AdminPushCampaignsPage = () => {
         loadCampaigns();
       }
     } catch (error) {
-      console.error('Error sending campaign:', error);
       alert(`Failed to send: ${error.response?.data?.error || error.message}`);
     }
   };
@@ -87,7 +85,6 @@ const AdminPushCampaignsPage = () => {
         loadCampaigns();
       }
     } catch (error) {
-      console.error('Error scheduling campaign:', error);
       alert(`Failed to schedule: ${error.response?.data?.error || error.message}`);
     }
   };
@@ -102,7 +99,6 @@ const AdminPushCampaignsPage = () => {
       alert('Campaign deleted!');
       loadCampaigns();
     } catch (error) {
-      console.error('Error deleting campaign:', error);
       alert(`Failed to delete: ${error.response?.data?.error || error.message}`);
     }
   };

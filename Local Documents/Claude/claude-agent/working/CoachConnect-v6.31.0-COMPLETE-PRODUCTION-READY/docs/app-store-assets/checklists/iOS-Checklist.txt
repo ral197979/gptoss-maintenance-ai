@@ -1,0 +1,30 @@
+iOS APP STORE SUBMISSION CHECKLIST
+
+ASSETS:
+✓ App icons (all sizes 20x20 to 1024x1024)
+✓ Screenshots (iPhone 6.5", 5.5", iPad 12.9", 11")
+✓ App Store listing copy
+
+METADATA:
+✓ App name (30 chars)
+✓ Description (4000 chars)
+✓ Keywords (100 chars)
+✓ Support URL
+✓ Privacy policy URL
+
+BUILD:
+✓ Latest Xcode
+✓ Code signed
+✓ TestFlight tested
+✓ No crashes
+
+LEGAL:
+✓ Privacy policy
+✓ Terms of service
+✓ Age rating completed
+✓ Export compliance
+
+SUBMISSION:
+✓ Demo account provided
+✓ Review notes included
+✓ All features working

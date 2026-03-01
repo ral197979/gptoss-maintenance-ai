@@ -1,0 +1,40 @@
+PRIVACY POLICY - CoachConnect
+
+Last Updated: January 26, 2026
+
+1. INFORMATION WE COLLECT
+- Personal: Name, email, phone, profile photo
+- Payment: Credit card (via Stripe)
+- Usage: App activity, device info, IP address
+- Location: With permission
+- Sessions: Recording data, messages
+
+2. HOW WE USE IT
+- Provide coaching services
+- Process payments
+- Send notifications
+- Improve services
+- Legal compliance
+
+3. SHARING
+- With coaches/clients when booking
+- Payment processor (Stripe)
+- Video service (Zoom)
+- Analytics (Google/Firebase)
+- NOT sold to third parties
+
+4. YOUR RIGHTS
+- Access your data
+- Delete your account
+- Export your data
+- Opt-out marketing
+- Withdraw consent
+
+5. SECURITY
+- Encryption (TLS/SSL)
+- Secure authentication
+- Regular audits
+- Access controls
+
+6. CONTACT
+Email: privacy@coachconnect.com

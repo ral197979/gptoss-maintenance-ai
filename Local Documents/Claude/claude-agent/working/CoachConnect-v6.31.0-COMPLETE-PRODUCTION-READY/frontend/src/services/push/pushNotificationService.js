@@ -62,8 +62,8 @@ class PushNotificationService {
     });
 
     // Listen for registration errors
-    PushNotifications.addListener('registrationError', () => {
-      // Registration error handled silently
+    PushNotifications.addListener('registrationError', (error) => {
+      // Error handled silently
     });
 
     // Listen for push notifications

@@ -47,10 +47,7 @@ export const WebSocketProvider = ({ children }) => {
       });
 
       newSocket.on('error', (error) => {
-        // Error handling - could add to error tracking service
-        if (process.env.NODE_ENV === 'development') {
-          console.error('WebSocket error:', error);
-        }
+        // Error handled silently
       });
 
       // Listen for new messages

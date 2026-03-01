@@ -38,7 +38,7 @@ const FavoritesPage = () => {
       setFavorites(data.favorites);
       setTotalPages(data.pages);
     } catch (err) {
-      console.error('Error loading favorites:', err);
+      // Error handled silently
     } finally {
       setLoading(false);
     }
@@ -49,7 +49,7 @@ const FavoritesPage = () => {
       const data = await favoritesAPI.getFavoritesStats();
       setStats(data);
     } catch (err) {
-      console.error('Error loading stats:', err);
+      // Error handled silently
     }
   };
 
@@ -63,7 +63,6 @@ const FavoritesPage = () => {
         setStats({ ...stats, total_favorites: stats.total_favorites - 1 });
       }
     } catch (err) {
-      console.error('Error removing favorite:', err);
       alert('Failed to remove favorite');
     }
   };

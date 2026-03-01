@@ -56,7 +56,6 @@ const TransactionDetailPage = () => {
       const response = await transactionAPI.getTransaction(id);
       setTransaction(response.data);
     } catch (err) {
-      console.error('Error loading transaction:', err);
       setError(err.response?.data?.message || 'Failed to load transaction');
     } finally {
       setLoading(false);
@@ -131,7 +130,6 @@ const TransactionDetailPage = () => {
       await loadTransaction();
       alert('Transaction cancelled successfully');
     } catch (err) {
-      console.error('Error cancelling transaction:', err);
       alert(err.response?.data?.message || 'Failed to cancel transaction');
     } finally {
       setActionLoading(false);
@@ -147,7 +145,6 @@ const TransactionDetailPage = () => {
       await loadTransaction();
       setShowRatingModal(true);
     } catch (err) {
-      console.error('Error completing transaction:', err);
       alert(err.response?.data?.message || 'Failed to complete transaction');
     } finally {
       setActionLoading(false);
@@ -165,7 +162,6 @@ const TransactionDetailPage = () => {
       await loadTransaction();
       alert('Thank you for your feedback!');
     } catch (err) {
-      console.error('Error rating transaction:', err);
       alert(err.response?.data?.message || 'Failed to submit rating');
     } finally {
       setActionLoading(false);
@@ -178,7 +174,7 @@ const TransactionDetailPage = () => {
       // Navigate to messages with the other party
       navigate(`/messages`);
     } catch (err) {
-      console.error('Error opening messages:', err);
+      // Error handled silently
     }
   };
 

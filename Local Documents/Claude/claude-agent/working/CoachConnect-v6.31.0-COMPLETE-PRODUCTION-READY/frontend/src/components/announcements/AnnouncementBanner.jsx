@@ -22,7 +22,7 @@ const AnnouncementBanner = () => {
       const response = await api.get('/announcements/active');
       setAnnouncements(response.data.announcements || []);
     } catch (error) {
-      console.error('Error loading announcements:', error);
+      // Error handled silently
     }
   };
 
@@ -39,7 +39,6 @@ const AnnouncementBanner = () => {
 
     // Track dismissal
     api.post(`/announcements/${announcementId}/dismiss`).catch(err => {
-      console.error('Error tracking dismissal:', err);
     });
 
     // Show next announcement if available
@@ -51,7 +50,6 @@ const AnnouncementBanner = () => {
   const handleClick = (announcementId, actionUrl) => {
     // Track click
     api.post(`/announcements/${announcementId}/click`).catch(err => {
-      console.error('Error tracking click:', err);
     });
 
     // Navigate

@@ -65,13 +65,11 @@ const ListingDetailPage = () => {
           setIsFavorited(favoriteStatus.is_favorited);
         } catch (err) {
           // Not logged in or error checking - ignore
-          console.error('Error checking favorite status:', err);
         }
       }
       
       setLoading(false);
     } catch (err) {
-      console.error('Error loading listing:', err);
       setError(err.response?.data?.message || 'Failed to load listing');
       setLoading(false);
     }
@@ -86,7 +84,7 @@ const ListingDetailPage = () => {
         dialogTitle: 'Share Listing'
       });
     } catch (err) {
-      console.error('Error sharing:', err);
+      // Error handled silently
     }
   };
 
@@ -106,7 +104,6 @@ const ListingDetailPage = () => {
       const message = isFavorited ? 'Removed from favorites' : 'Added to favorites';
       toast.success(message);
     } catch (err) {
-      console.error('Error toggling favorite:', err);
       toast.error('Failed to update favorites. Please try again.');
     } finally {
       setFavoritesLoading(false);

@@ -44,7 +44,6 @@ class ReferralSystem {
 
       throw new Error('Failed to create referral code');
     } catch (error) {
-      console.error('Error initializing referral code:', error);
       throw error;
     }
   }
@@ -60,7 +59,6 @@ class ReferralSystem {
       this.userCode = response.data.code;
       return this.userCode;
     } catch (error) {
-      console.error('Error getting referral code:', error);
       return null;
     }
   }
@@ -71,7 +69,6 @@ class ReferralSystem {
       const response = await api.get('/referrals/stats');
       return response.data;
     } catch (error) {
-      console.error('Error getting referral stats:', error);
       return {
         total_referrals: 0,
         active_referrals: 0,
@@ -90,7 +87,6 @@ class ReferralSystem {
       this.referrals = response.data.referrals || [];
       return this.referrals;
     } catch (error) {
-      console.error('Error getting referrals:', error);
       return [];
     }
   }
@@ -101,7 +97,6 @@ class ReferralSystem {
       const response = await api.post('/referrals/track', { code });
       return response.data;
     } catch (error) {
-      console.error('Error tracking referral:', error);
       return { success: false, error: error.message };
     }
   }
@@ -142,7 +137,6 @@ class ReferralSystem {
       this.rewards = response.data.rewards || [];
       return this.rewards;
     } catch (error) {
-      console.error('Error getting rewards:', error);
       return [];
     }
   }
@@ -153,7 +147,6 @@ class ReferralSystem {
       const response = await api.post(`/referrals/rewards/${rewardId}/redeem`);
       return response.data;
     } catch (error) {
-      console.error('Error redeeming reward:', error);
       return { success: false, error: error.message };
     }
   }
@@ -199,7 +192,6 @@ class ReferralSystem {
       await navigator.clipboard.writeText(shareUrl);
       return { success: true };
     } catch (error) {
-      console.error('Copy to clipboard failed:', error);
       return { success: false, error: error.message };
     }
   }
@@ -261,7 +253,6 @@ class ReferralSystem {
       });
       return response.data.leaderboard || [];
     } catch (error) {
-      console.error('Error getting leaderboard:', error);
       return [];
     }
   }

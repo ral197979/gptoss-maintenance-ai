@@ -71,7 +71,6 @@ const PaymentGatewaySelector = ({
         handleGatewaySelect(data.gateways[0]);
       }
     } catch (error) {
-      console.error('Error fetching gateways:', error);
       onError?.(error.message);
     } finally {
       setLoading(false);
@@ -108,7 +107,7 @@ const PaymentGatewaySelector = ({
         }
       }
     } catch (error) {
-      console.error('Error fetching recommendation:', error);
+      // Error handled silently
     }
   };
 

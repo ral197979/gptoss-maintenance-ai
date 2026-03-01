@@ -1,0 +1,30 @@
+GOOGLE PLAY STORE SUBMISSION CHECKLIST
+
+ASSETS:
+✓ App icons (all densities mdpi to 512x512)
+✓ Screenshots (phone & tablet)
+✓ Feature graphic (1024x500)
+✓ Play Store listing copy
+
+METADATA:
+✓ App name (50 chars)
+✓ Short description (80 chars)
+✓ Full description (4000 chars)
+✓ Category selected
+✓ Content rating completed
+
+BUILD:
+✓ Signed APK/AAB
+✓ 64-bit support
+✓ Latest API target
+✓ Version code incremented
+
+LEGAL:
+✓ Privacy policy URL
+✓ Data safety form completed
+✓ Terms of service
+
+SUBMISSION:
+✓ Test account provided
+✓ Permissions explained
+✓ Pre-launch report reviewed

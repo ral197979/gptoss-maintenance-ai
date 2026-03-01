@@ -6,7 +6,7 @@ Handles Stripe Connect account updates
 from flask import Blueprint, request, jsonify
 import stripe
 import os
-from app.models.marketplace_models import db
+from app import db
 from app.models.stripe_account import StripeAccount
 import logging
 

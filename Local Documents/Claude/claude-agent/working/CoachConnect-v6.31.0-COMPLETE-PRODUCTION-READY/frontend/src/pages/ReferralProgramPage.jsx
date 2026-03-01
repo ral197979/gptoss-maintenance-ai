@@ -37,7 +37,7 @@ const ReferralProgramPage = () => {
       const data = await referralAPI.getMyReferralCode();
       setReferralData(data);
     } catch (err) {
-      console.error('Error loading referral data:', err);
+      // Error handled silently
     } finally {
       setLoading(false);
     }
@@ -48,7 +48,7 @@ const ReferralProgramPage = () => {
       const data = await referralAPI.getMyReferrals();
       setReferrals(data.referrals);
     } catch (err) {
-      console.error('Error loading referrals:', err);
+      // Error handled silently
     }
   };
 
@@ -57,7 +57,7 @@ const ReferralProgramPage = () => {
       const data = await referralAPI.getMyRewards();
       setRewards(data);
     } catch (err) {
-      console.error('Error loading rewards:', err);
+      // Error handled silently
     }
   };
 

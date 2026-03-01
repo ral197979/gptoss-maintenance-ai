@@ -71,7 +71,6 @@ const ProfileEditPage = () => {
           setAvatarPreview(profile.avatar_url);
         }
       } catch (err) {
-        console.error('Error loading profile:', err);
         setError('Failed to load profile');
       } finally {
         setLoading(false);
@@ -114,7 +113,6 @@ const ProfileEditPage = () => {
       await userAPI.uploadAvatar(formDataUpload);
     } catch (err) {
       if (err.message !== 'User cancelled photos app') {
-        console.error('Error uploading avatar:', err);
         alert('Failed to upload avatar');
       }
     }
@@ -176,7 +174,6 @@ const ProfileEditPage = () => {
       alert('Profile updated successfully!');
       navigate('/profile');
     } catch (err) {
-      console.error('Error updating profile:', err);
       setError(err.response?.data?.message || 'Failed to update profile');
     } finally {
       setSaving(false);

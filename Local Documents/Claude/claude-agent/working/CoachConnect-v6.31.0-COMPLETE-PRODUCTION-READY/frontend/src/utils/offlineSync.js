@@ -63,13 +63,11 @@ class OfflineSyncManager {
           await db.markSynced(item.id);
           successCount++;
         } catch (error) {
-          console.error(`Failed to sync item ${item.id}:`, error);
           await db.incrementRetry(item.id);
           errorCount++;
 
           // Remove from queue if too many retries
           if (item.retries >= 5) {
-            console.warn(`Removing item ${item.id} after 5 failed retries`);
             await db.delete(STORES.SYNC_QUEUE, item.id);
           }
         }
@@ -79,7 +77,6 @@ class OfflineSyncManager {
       this.notifyListeners('sync_completed', { successCount, errorCount });
 
     } catch (error) {
-      console.error('Sync failed:', error);
       this.notifyListeners('sync_error', error);
     } finally {
       this.syncing = false;
@@ -261,7 +258,7 @@ class OfflineSyncManager {
       try {
         callback(event, data);
       } catch (error) {
-        console.error('Listener error:', error);
+        // Error handled silently
       }
     });
   }

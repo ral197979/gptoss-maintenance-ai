@@ -4,7 +4,7 @@
  */
 
 import { useEffect } from 'react';
-import { useAnalytics } from '../contexts/AnalyticsContext';
+import { useAnalytics } from '../../contexts/AnalyticsContext';
 
 const PerformanceMonitor = () => {
   const { trackPerformance, trackError } = useAnalytics();
@@ -83,7 +83,6 @@ const PerformanceMonitor = () => {
       } catch (error) {
         // PerformanceObserver not supported or error
         if (process.env.NODE_ENV === 'development') {
-          console.warn('Performance monitoring error:', error);
         }
       }
     }

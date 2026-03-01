@@ -10,11 +10,11 @@ const DashboardPage = () => {
   const [transactions, setTransactions] = useState([]);
 
   useEffect(() => {
-    analyticsAPI.getDashboard().then(res => setStats(res.data)).catch(e => console.error(e));
+    analyticsAPI.getDashboard().then(res => setStats(res.data)).catch(() => {});
     if (user?.role === 'provider') {
-      listingAPI.getMyListings({ limit: 5 }).then(res => setListings(res.data.listings || [])).catch(e => console.error(e));
+      listingAPI.getMyListings({ limit: 5 }).then(res => setListings(res.data.listings || [])).catch(() => {});
     }
-    transactionAPI.getTransactions({ limit: 5 }).then(res => setTransactions(res.data.transactions || [])).catch(e => console.error(e));
+    transactionAPI.getTransactions({ limit: 5 }).then(res => setTransactions(res.data.transactions || [])).catch(() => {});
   }, [user]);
 
   return (

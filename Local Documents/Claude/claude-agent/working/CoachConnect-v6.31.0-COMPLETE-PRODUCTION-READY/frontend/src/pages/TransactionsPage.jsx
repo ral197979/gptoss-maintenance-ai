@@ -77,7 +77,6 @@ const TransactionsPage = () => {
       
       setStats(calculatedStats);
     } catch (err) {
-      console.error('Error loading transactions:', err);
       setError(err.response?.data?.message || 'Failed to load transactions');
     } finally {
       setLoading(false);

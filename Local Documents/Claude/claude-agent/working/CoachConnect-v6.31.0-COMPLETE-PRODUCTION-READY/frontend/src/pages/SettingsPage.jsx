@@ -86,12 +86,12 @@ const SettingsPage = () => {
           }));
         }
       } catch (err) {
-        console.error('Error loading settings:', err);
+        // Error handled silently
       } finally {
         setLoading(false);
       }
     };
-    
+
     loadSettings();
   }, []);
 
@@ -149,7 +149,6 @@ const SettingsPage = () => {
           alert('Biometric login enabled successfully!');
         }
       } catch (error) {
-        console.error('Biometric authentication failed:', error);
         alert('Failed to enable biometric login');
       }
     } else {
@@ -179,7 +178,6 @@ const SettingsPage = () => {
       
       alert('Settings saved successfully!');
     } catch (err) {
-      console.error('Error saving settings:', err);
       alert('Failed to save settings');
     } finally {
       setSaving(false);
@@ -193,7 +191,6 @@ const SettingsPage = () => {
       logout();
       navigate('/');
     } catch (err) {
-      console.error('Error logging out:', err);
       // Logout locally anyway
       logout();
       navigate('/');
@@ -208,7 +205,6 @@ const SettingsPage = () => {
         alert('Account deletion requested. You will receive a confirmation email.');
         setShowDeleteModal(false);
       } catch (err) {
-        console.error('Error deleting account:', err);
         alert('Failed to delete account');
       }
     }

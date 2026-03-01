@@ -46,7 +46,7 @@ const ReferralDashboard = () => {
       setReferrals(referralsData);
       setRewards(rewardsData);
     } catch (error) {
-      console.error('Error loading referral data:', error);
+      // Error handled silently
     } finally {
       setLoading(false);
     }

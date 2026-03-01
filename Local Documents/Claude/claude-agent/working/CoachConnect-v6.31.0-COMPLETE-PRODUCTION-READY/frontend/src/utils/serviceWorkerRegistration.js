@@ -57,7 +57,7 @@ function registerValidSW(swUrl, config) {
       };
     })
     .catch((error) => {
-      console.error('Service Worker registration failed:', error);
+      // Error handled silently
     });
 }
 
@@ -95,7 +95,7 @@ export function unregister() {
         registration.unregister();
       })
       .catch((error) => {
-        console.error(error.message);
+        // Error handled silently
       });
   }
 }
@@ -136,7 +136,6 @@ export async function subscribeToPush() {
       const vapidPublicKey = process.env.REACT_APP_VAPID_PUBLIC_KEY;
       
       if (!vapidPublicKey) {
-        console.warn('VAPID public key not configured');
         return null;
       }
 
@@ -147,7 +146,6 @@ export async function subscribeToPush() {
 
       return subscription;
     } catch (error) {
-      console.error('Failed to subscribe to push:', error);
       return null;
     }
   }

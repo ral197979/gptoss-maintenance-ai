@@ -58,7 +58,6 @@ const ConversationDetailPage = () => {
       // Mark as read
       await messageAPI.markAsRead(conversationId);
     } catch (err) {
-      console.error('Error loading messages:', err);
       setError(err.response?.data?.message || 'Failed to load messages');
     } finally {
       setLoading(false);
@@ -96,7 +95,7 @@ const ConversationDetailPage = () => {
         scrollToBottom();
         
         // Mark as read
-        messageAPI.markAsRead(conversationId).catch(console.error);
+        messageAPI.markAsRead(conversationId).catch(() => {});
       }
     };
 
@@ -174,7 +173,6 @@ const ConversationDetailPage = () => {
       // Focus input
       inputRef.current?.focus();
     } catch (err) {
-      console.error('Error sending message:', err);
       // Restore message on error
       setNewMessage(messageText);
       alert('Failed to send message. Please try again.');

@@ -56,7 +56,6 @@ const AdminAPIManagementPage = () => {
       const response = await api.get('/admin/api-management/services');
       setServices(response.data.services || []);
     } catch (error) {
-      console.error('Error loading services:', error);
       // Load default services if API fails
       setServices(getDefaultServices());
     } finally {
@@ -279,7 +278,6 @@ const AdminAPIManagementPage = () => {
         alert('Connection test failed: ' + response.data.error);
       }
     } catch (error) {
-      console.error('Connection test failed:', error);
       alert('Connection test failed');
     } finally {
       setTestingConnection(null);
@@ -299,7 +297,6 @@ const AdminAPIManagementPage = () => {
         loadServices();
       }
     } catch (error) {
-      console.error('Key rotation failed:', error);
       alert('Failed to rotate API key');
     }
   };
@@ -314,7 +311,6 @@ const AdminAPIManagementPage = () => {
       alert('Service disconnected');
       loadServices();
     } catch (error) {
-      console.error('Disconnect failed:', error);
       alert('Failed to disconnect service');
     }
   };

@@ -48,7 +48,6 @@ const ListingsPage = () => {
       .catch(err => {
         // Don't set error state if request was cancelled
         if (err.name !== 'CanceledError' && err.name !== 'AbortError') {
-          console.error('Error loading listings:', err);
           setLoading(false);
         }
       });

@@ -72,7 +72,7 @@ const CreateListingPage = () => {
       const res = await listingAPI.getCategories();
       setCategories(res.data.categories || []);
     } catch (err) {
-      console.error('Failed to load categories:', err);
+      // Error handled silently
     }
   };
 
@@ -83,7 +83,7 @@ const CreateListingPage = () => {
         const parsed = JSON.parse(draft);
         setFormData(parsed);
       } catch (err) {
-        console.error('Failed to load draft:', err);
+        // Error handled silently
       }
     }
   };
@@ -183,7 +183,6 @@ const CreateListingPage = () => {
       });
       
     } catch (err) {
-      console.error('Failed to create listing:', err);
       setErrors({
         submit: err.response?.data?.message || 'Failed to create listing. Please try again.'
       });
@@ -212,7 +211,7 @@ const CreateListingPage = () => {
         ]);
       }
     } catch (err) {
-      console.error('Failed to capture image:', err);
+      // Error handled silently
     }
   };
 

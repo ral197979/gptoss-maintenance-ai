@@ -67,7 +67,6 @@ const LazyImage = ({
       };
 
       img.onerror = () => {
-        console.error(`Failed to load image: ${src}`);
         setIsLoaded(true);
       };
     }

@@ -1,0 +1,39 @@
+{
+  "name": "CoachConnect",
+  "short_name": "CoachConnect",
+  "description": "Find and book coaching sessions from verified professionals",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "education",
+    "lifestyle"
+  ],
+  "shortcuts": [
+    {
+      "name": "Browse Coaches",
+      "short_name": "Browse",
+      "url": "/listings"
+    },
+    {
+      "name": "Messages",
+      "short_name": "Messages",
+      "url": "/messages"
+    },
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/dashboard"
+    }
+  ]
+}

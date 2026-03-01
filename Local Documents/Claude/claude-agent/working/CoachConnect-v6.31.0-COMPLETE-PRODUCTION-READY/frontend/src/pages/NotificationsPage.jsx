@@ -100,7 +100,7 @@ const NotificationsPage = () => {
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (err) {
-      // Silently handle mark-as-read failure
+      // Error handled silently
     }
   };
 

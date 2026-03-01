@@ -26,7 +26,7 @@ export const CurrencyProvider = ({ children }) => {
           setCurrencies(response.data.currencies);
         }
       } catch (error) {
-        console.error('Error fetching currencies:', error);
+        // Error handled silently
       }
     };
 
@@ -52,7 +52,7 @@ export const CurrencyProvider = ({ children }) => {
           }
         }
       } catch (error) {
-        console.error('Error loading currency preference:', error);
+        // Error handled silently
       } finally {
         setLoading(false);
       }
@@ -88,7 +88,6 @@ export const CurrencyProvider = ({ children }) => {
         return rate;
       }
     } catch (error) {
-      console.error('Error fetching exchange rate:', error);
       return 1; // Fallback to 1:1 ratio
     }
   };
@@ -107,7 +106,6 @@ export const CurrencyProvider = ({ children }) => {
         return response.data.converted_amount;
       }
     } catch (error) {
-      console.error('Error converting currency:', error);
       // Fallback to exchange rate method
       const rate = await getExchangeRate(fromCurrency, toCurrency);
       return amount * rate;
@@ -125,7 +123,7 @@ export const CurrencyProvider = ({ children }) => {
         return response.data.formatted;
       }
     } catch (error) {
-      console.error('Error formatting amount:', error);
+      // Error handled silently
     }
 
     // Fallback formatting
@@ -158,7 +156,7 @@ export const CurrencyProvider = ({ children }) => {
         localStorage.setItem('preferredCurrency', currencyCode);
       }
     } catch (error) {
-      console.error('Error saving currency preference:', error);
+      // Error handled silently
     }
   };
 

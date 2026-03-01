@@ -27,7 +27,7 @@ export const I18nProvider = ({ children }) => {
           setLanguages(response.data.languages);
         }
       } catch (error) {
-        console.error('Error fetching languages:', error);
+        // Error handled silently
       }
     };
 
@@ -55,7 +55,7 @@ export const I18nProvider = ({ children }) => {
           document.documentElement.lang = currentLanguage;
         }
       } catch (error) {
-        console.error('Error fetching translations:', error);
+        // Error handled silently
       } finally {
         setLoading(false);
       }
@@ -82,7 +82,6 @@ export const I18nProvider = ({ children }) => {
           setCurrentLanguage(browserLang || 'en');
         }
       } catch (error) {
-        console.error('Error loading language preference:', error);
         setCurrentLanguage('en');
       }
     };
@@ -109,7 +108,7 @@ export const I18nProvider = ({ children }) => {
         localStorage.setItem('preferredLanguage', languageCode);
       }
     } catch (error) {
-      console.error('Error saving language preference:', error);
+      // Error handled silently
     }
   };
 

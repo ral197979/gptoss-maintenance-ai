@@ -41,7 +41,6 @@ class GoogleCalendarAPI {
 
           resolve();
         } catch (error) {
-          console.error('Error initializing Google Calendar API:', error);
           reject(error);
         }
       });
@@ -59,7 +58,6 @@ class GoogleCalendarAPI {
       this.isSignedIn = true;
       return true;
     } catch (error) {
-      console.error('Error signing in:', error);
       return false;
     }
   }
@@ -74,7 +72,7 @@ class GoogleCalendarAPI {
       await window.gapi.auth2.getAuthInstance().signOut();
       this.isSignedIn = false;
     } catch (error) {
-      console.error('Error signing out:', error);
+      // Error handled silently
     }
   }
 
@@ -88,7 +86,6 @@ class GoogleCalendarAPI {
       const response = await window.gapi.client.calendar.calendarList.list();
       return response.result.items || [];
     } catch (error) {
-      console.error('Error fetching calendars:', error);
       throw error;
     }
   }
@@ -106,7 +103,6 @@ class GoogleCalendarAPI {
       });
       return response.result;
     } catch (error) {
-      console.error('Error creating event:', error);
       throw error;
     }
   }
@@ -125,7 +121,6 @@ class GoogleCalendarAPI {
       });
       return response.result;
     } catch (error) {
-      console.error('Error updating event:', error);
       throw error;
     }
   }
@@ -143,7 +138,6 @@ class GoogleCalendarAPI {
       });
       return true;
     } catch (error) {
-      console.error('Error deleting event:', error);
       throw error;
     }
   }
@@ -166,7 +160,6 @@ class GoogleCalendarAPI {
       });
       return response.result.items || [];
     } catch (error) {
-      console.error('Error listing events:', error);
       throw error;
     }
   }
@@ -236,7 +229,6 @@ class GoogleCalendarAPI {
         const event = await this.syncBooking(booking, calendarId);
         results.synced.push({ booking, event });
       } catch (error) {
-        console.error(`Failed to sync booking ${booking.id}:`, error);
         results.failed.push({ booking, error });
       }
     }

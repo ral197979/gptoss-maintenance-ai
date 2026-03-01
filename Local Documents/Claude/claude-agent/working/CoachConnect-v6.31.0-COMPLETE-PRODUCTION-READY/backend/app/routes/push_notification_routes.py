@@ -1,9 +1,10 @@
 """Push Notification Routes"""
 from flask import Blueprint, request, jsonify, g
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from app.models.marketplace_models import db, User
+from app import db
 from app.models.device_token import DeviceToken
 from app.models.notification_campaign import NotificationCampaign
+from app.models.user import User
 from app.services.fcm_service import FCMService
 from app.services.apns_service import APNsService
 from app.middleware.tenant_middleware import require_tenant
