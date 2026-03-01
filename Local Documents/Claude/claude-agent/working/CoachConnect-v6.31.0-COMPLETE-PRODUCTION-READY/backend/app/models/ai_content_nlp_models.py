@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class GeneratedContent(db.Model):
     """AI-generated content"""
     __tablename__ = 'generated_content'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     generated_by_user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -26,7 +27,7 @@ class GeneratedContent(db.Model):
     # Generated Output
     title = db.Column(db.String(500))
     content = db.Column(db.Text, nullable=False)
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     # Depends on content_type, e.g. {"duration_weeks": 12, "sessions_per_week": 3}
     
     # AI Model Info
@@ -64,7 +65,7 @@ class GeneratedContent(db.Model):
             'content_type': self.content_type,
             'title': self.title,
             'content': self.content,
-            'metadata': self.metadata,
+            'metadata': self.extra_data,
             'model': {
                 'name': self.model_used,
                 'tokens': self.tokens_used,
@@ -147,6 +148,7 @@ class NLPAnalysis(db.Model):
     # Index for source lookups
     __table_args__ = (
         db.Index('idx_nlp_source', 'source_type', 'source_id'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -184,6 +186,7 @@ class NLPAnalysis(db.Model):
 class ComputerVisionAnalysis(db.Model):
     """Computer vision analysis of images/videos"""
     __tablename__ = 'computer_vision_analyses'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -287,6 +290,7 @@ class ComputerVisionAnalysis(db.Model):
 class VoiceAnalysis(db.Model):
     """Voice and audio analysis"""
     __tablename__ = 'voice_analyses'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     

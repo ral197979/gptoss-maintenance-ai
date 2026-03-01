@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class CoachAvailability(db.Model):
     """Coach weekly availability schedule"""
     __tablename__ = 'coach_availability'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -121,6 +122,7 @@ class CoachAvailability(db.Model):
 class BlackoutDate(db.Model):
     """Dates when coach is unavailable"""
     __tablename__ = 'blackout_dates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -177,6 +179,7 @@ class BlackoutDate(db.Model):
 class Appointment(db.Model):
     """Individual coaching appointments"""
     __tablename__ = 'appointments'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -333,6 +336,7 @@ class Appointment(db.Model):
 class AppointmentReminder(db.Model):
     """Automated appointment reminders"""
     __tablename__ = 'appointment_reminders'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     appointment_id = db.Column(db.Integer, db.ForeignKey('appointments.id'), nullable=False)

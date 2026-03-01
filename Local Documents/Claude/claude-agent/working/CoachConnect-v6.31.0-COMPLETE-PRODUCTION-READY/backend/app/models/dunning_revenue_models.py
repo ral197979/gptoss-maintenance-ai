@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class DunningCampaign(db.Model):
     """Automated dunning campaigns for failed payments"""
     __tablename__ = 'dunning_campaigns'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -106,6 +107,7 @@ class DunningCampaign(db.Model):
 class DunningAttempt(db.Model):
     """Individual dunning attempts"""
     __tablename__ = 'dunning_attempts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     campaign_id = db.Column(db.Integer, db.ForeignKey('dunning_campaigns.id'), nullable=False)
@@ -188,6 +190,7 @@ class DunningAttempt(db.Model):
 class RevenueRecognition(db.Model):
     """Revenue recognition for accounting"""
     __tablename__ = 'revenue_recognition'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -256,6 +259,7 @@ class RevenueRecognition(db.Model):
 class RevenueSchedule(db.Model):
     """Scheduled revenue recognition entries"""
     __tablename__ = 'revenue_schedules'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     revenue_recognition_id = db.Column(db.Integer, db.ForeignKey('revenue_recognition.id'), nullable=False)
@@ -298,6 +302,7 @@ class RevenueSchedule(db.Model):
 class PayoutSchedule(db.Model):
     """Coach payout scheduling"""
     __tablename__ = 'payout_schedules'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

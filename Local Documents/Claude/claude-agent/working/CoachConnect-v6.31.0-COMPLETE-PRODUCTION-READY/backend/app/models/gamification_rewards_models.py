@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Reward(db.Model):
     """Available rewards for redemption"""
     __tablename__ = 'rewards'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'))  # null = platform-wide
@@ -117,6 +118,7 @@ class Reward(db.Model):
 class RewardRedemption(db.Model):
     """User reward redemptions"""
     __tablename__ = 'reward_redemptions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     reward_id = db.Column(db.Integer, db.ForeignKey('rewards.id'), nullable=False)
@@ -183,6 +185,7 @@ class RewardRedemption(db.Model):
 class SocialShare(db.Model):
     """Social media shares of achievements"""
     __tablename__ = 'social_shares'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -263,6 +266,7 @@ class SocialShare(db.Model):
 class Notification(db.Model):
     """Gamification notifications"""
     __tablename__ = 'gamification_notifications'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -349,6 +353,7 @@ class Notification(db.Model):
 class CompetitionSeasonLeaderboard(db.Model):
     """Seasonal competition tracking"""
     __tablename__ = 'competition_seasons'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -406,6 +411,7 @@ class CompetitionSeasonLeaderboard(db.Model):
 class ReferralProgram(db.Model):
     """Referral tracking for gamification"""
     __tablename__ = 'referral_programs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     referrer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)

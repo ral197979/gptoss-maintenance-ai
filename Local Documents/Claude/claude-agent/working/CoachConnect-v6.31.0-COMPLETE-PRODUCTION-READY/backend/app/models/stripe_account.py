@@ -50,6 +50,7 @@ class StripeAccount(db.Model):
     # Indexes
     __table_args__ = (
         db.Index('idx_user_status', 'user_id', 'account_status'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

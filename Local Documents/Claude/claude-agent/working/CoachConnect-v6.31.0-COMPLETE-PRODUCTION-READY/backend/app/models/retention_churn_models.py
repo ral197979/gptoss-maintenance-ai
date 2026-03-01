@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class ChurnRiskScore(db.Model):
     """AI-powered churn risk scoring"""
     __tablename__ = 'churn_risk_scores'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -40,6 +41,7 @@ class ChurnRiskScore(db.Model):
 class ReEngagementCampaign(db.Model):
     """Automated re-engagement campaigns"""
     __tablename__ = 're_engagement_campaigns'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     name = db.Column(db.String(255), nullable=False)
@@ -67,6 +69,7 @@ class ReEngagementCampaign(db.Model):
 class ReEngagementInstance(db.Model):
     """Individual re-engagement instances"""
     __tablename__ = 're_engagement_instances'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     campaign_id = db.Column(db.Integer, db.ForeignKey('re_engagement_campaigns.id'), nullable=False, index=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -100,6 +103,7 @@ class ReEngagementInstance(db.Model):
 class WinBackCampaign(db.Model):
     """Win-back campaigns for past clients"""
     __tablename__ = 'win_back_campaigns'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     name = db.Column(db.String(255), nullable=False)
@@ -127,6 +131,7 @@ class WinBackCampaign(db.Model):
 class WinBackInstance(db.Model):
     """Individual win-back instances"""
     __tablename__ = 'win_back_instances'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     campaign_id = db.Column(db.Integer, db.ForeignKey('win_back_campaigns.id'), nullable=False, index=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)

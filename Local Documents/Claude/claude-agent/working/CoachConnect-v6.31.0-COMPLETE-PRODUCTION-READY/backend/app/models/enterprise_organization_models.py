@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Organization(db.Model):
     """Multi-tenant organization/company"""
     __tablename__ = 'organizations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -153,6 +154,7 @@ class OrganizationMember(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('organization_id', 'user_id', name='uq_org_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -179,6 +181,7 @@ class OrganizationMember(db.Model):
 class WhiteLabelBranding(db.Model):
     """White label branding configuration"""
     __tablename__ = 'white_label_branding'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False, unique=True)
@@ -292,6 +295,7 @@ class WhiteLabelBranding(db.Model):
 class CustomDomain(db.Model):
     """Custom domain configuration"""
     __tablename__ = 'custom_domains'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -362,6 +366,7 @@ class CustomDomain(db.Model):
 class TeamHierarchy(db.Model):
     """Team/Department structure within organization"""
     __tablename__ = 'team_hierarchies'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)

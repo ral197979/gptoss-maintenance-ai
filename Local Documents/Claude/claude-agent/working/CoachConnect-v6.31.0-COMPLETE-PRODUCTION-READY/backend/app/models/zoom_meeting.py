@@ -11,6 +11,7 @@ class ZoomMeeting(db.Model):
     """Zoom Meeting Integration"""
     
     __tablename__ = 'zoom_meetings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     tenant_id = db.Column(db.Integer, db.ForeignKey("tenants.id"), nullable=False, index=True)

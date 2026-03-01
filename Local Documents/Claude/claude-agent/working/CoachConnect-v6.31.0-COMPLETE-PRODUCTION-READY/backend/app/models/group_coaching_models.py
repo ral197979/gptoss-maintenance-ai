@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class GroupSession(db.Model):
     """Group coaching sessions"""
     __tablename__ = 'group_sessions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -133,6 +134,7 @@ class GroupSessionParticipant(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('session_id', 'user_id', name='uq_session_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -159,6 +161,7 @@ class GroupSessionParticipant(db.Model):
 class GroupProgram(db.Model):
     """Structured group coaching programs"""
     __tablename__ = 'group_programs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -284,6 +287,7 @@ class ProgramEnrollment(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('program_id', 'user_id', name='uq_program_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -317,6 +321,7 @@ class ProgramEnrollment(db.Model):
 class ProgramMilestone(db.Model):
     """Milestones within group programs"""
     __tablename__ = 'program_milestones'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     program_id = db.Column(db.Integer, db.ForeignKey('group_programs.id'), nullable=False)

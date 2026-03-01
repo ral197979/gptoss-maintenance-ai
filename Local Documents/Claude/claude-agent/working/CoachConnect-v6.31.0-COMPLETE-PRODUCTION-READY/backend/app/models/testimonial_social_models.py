@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SuccessStory(db.Model):
     """Detailed client success stories and case studies"""
     __tablename__ = 'success_stories'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -204,6 +205,7 @@ class SuccessStory(db.Model):
 class SocialProofPost(db.Model):
     """Social media posts featuring testimonials"""
     __tablename__ = 'social_proof_posts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -311,6 +313,7 @@ class SocialProofPost(db.Model):
 class TrustBadge(db.Model):
     """Trust badges and social proof statistics"""
     __tablename__ = 'trust_badges'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -479,6 +482,7 @@ class TestimonialAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'analytics_date', name='uq_coach_date_testimonial'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

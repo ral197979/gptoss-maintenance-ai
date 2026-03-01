@@ -70,6 +70,7 @@ class CourseEnrollment(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('course_id', 'student_id', name='uq_course_student'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -155,6 +156,7 @@ class LessonProgress(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('enrollment_id', 'lesson_id', name='uq_enrollment_lesson'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -185,6 +187,7 @@ class LessonProgress(db.Model):
 class StudentNote(db.Model):
     """Student notes on lessons"""
     __tablename__ = 'student_notes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -274,6 +277,7 @@ class CourseReview(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('course_id', 'student_id', name='uq_course_review'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -327,6 +331,7 @@ class ReviewHelpfulness(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('review_id', 'user_id', name='uq_review_vote'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class ScreenAnnotation(db.Model):
     """Annotations drawn during screen sharing"""
     __tablename__ = 'screen_annotations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'), nullable=False)
@@ -83,6 +84,7 @@ class ScreenAnnotation(db.Model):
 class ScreenCapture(db.Model):
     """Screenshots taken during annotated screen shares"""
     __tablename__ = 'screen_captures'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'), nullable=False)
@@ -146,6 +148,7 @@ class ScreenCapture(db.Model):
 class AnnotationPreset(db.Model):
     """Saved annotation tool presets"""
     __tablename__ = 'annotation_presets'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

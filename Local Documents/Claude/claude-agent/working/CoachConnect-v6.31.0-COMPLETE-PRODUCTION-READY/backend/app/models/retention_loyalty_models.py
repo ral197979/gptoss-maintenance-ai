@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class PauseProgram(db.Model):
     """Client account pause/vacation mode"""
     __tablename__ = 'pause_programs'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -46,6 +47,7 @@ class PauseProgram(db.Model):
 class LoyaltyProgram(db.Model):
     """Loyalty rewards program"""
     __tablename__ = 'loyalty_programs'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
     program_name = db.Column(db.String(255), default='Loyalty Rewards')
@@ -95,12 +97,14 @@ class LoyaltyMembership(db.Model):
     joined_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     client = db.relationship('User', foreign_keys=[client_id], backref='loyalty_membership')
-    coach = db.relationship('User', foreign_keys=[coach_id], backref='client_loyalty_members')
+    coach = db.relationship('User', foreign_keys=[coach_id], backref='client_loyalty_members'),
+        {'extend_existing': True},
     __table_args__ = (db.UniqueConstraint('client_id', 'coach_id', name='uq_client_coach_loyalty'),)
 
 class LoyaltyTransaction(db.Model):
     """Loyalty point transactions"""
     __tablename__ = 'loyalty_transactions'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     membership_id = db.Column(db.Integer, db.ForeignKey('loyalty_memberships.id'), nullable=False, index=True)
     transaction_type = db.Column(db.String(50), nullable=False)
@@ -120,6 +124,7 @@ class LoyaltyTransaction(db.Model):
 class ProactiveCheckIn(db.Model):
     """Proactive wellness check-ins"""
     __tablename__ = 'proactive_check_ins'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -149,6 +154,7 @@ class ProactiveCheckIn(db.Model):
 class ExitSurvey(db.Model):
     """Exit surveys for churned clients"""
     __tablename__ = 'exit_surveys'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -229,5 +235,6 @@ class RetentionAnalytics(db.Model):
     net_clients_change = db.Column(db.Integer)
     net_revenue_impact = db.Column(db.Float)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    coach = db.relationship('User', backref='retention_analytics')
+    coach = db.relationship('User', backref='retention_analytics'),
+        {'extend_existing': True},
     __table_args__ = (db.UniqueConstraint('coach_id', 'analytics_date', name='uq_coach_date_retention'),)

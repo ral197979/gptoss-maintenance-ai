@@ -36,7 +36,7 @@ class AuditLog(db.Model):
     changes = db.Column(db.JSON, default={})
     # {"before": {"email": "old@example.com"}, "after": {"email": "new@example.com"}}
     
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     # Additional context
     
     # Request Info
@@ -64,6 +64,7 @@ class AuditLog(db.Model):
         db.Index('idx_audit_org_time', 'organization_id', 'occurred_at'),
         db.Index('idx_audit_action', 'action', 'occurred_at'),
         db.Index('idx_audit_actor', 'actor_id', 'occurred_at'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -87,7 +88,7 @@ class AuditLog(db.Model):
                 'identifier': self.target_identifier
             },
             'changes': self.changes,
-            'metadata': self.metadata,
+            'metadata': self.extra_data,
             'request': {
                 'ip': self.ip_address,
                 'user_agent': self.user_agent,
@@ -108,6 +109,7 @@ class AuditLog(db.Model):
 class DataRetentionPolicy(db.Model):
     """Data retention and deletion policies"""
     __tablename__ = 'data_retention_policies'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -177,6 +179,7 @@ class DataRetentionPolicy(db.Model):
 class DataExportRequest(db.Model):
     """Data export requests (GDPR, compliance)"""
     __tablename__ = 'data_export_requests'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -265,6 +268,7 @@ class DataExportRequest(db.Model):
 class ComplianceReport(db.Model):
     """Compliance reports (SOC 2, HIPAA, GDPR, etc)"""
     __tablename__ = 'compliance_reports'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -345,6 +349,7 @@ class ComplianceReport(db.Model):
 class PrivacyControl(db.Model):
     """Privacy controls and user consent"""
     __tablename__ = 'privacy_controls'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False, unique=True)

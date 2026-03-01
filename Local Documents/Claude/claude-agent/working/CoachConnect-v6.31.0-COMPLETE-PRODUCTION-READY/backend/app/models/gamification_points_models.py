@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class UserPoints(db.Model):
     """User points and experience tracking"""
     __tablename__ = 'user_points'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False, index=True)
@@ -82,6 +83,7 @@ class UserPoints(db.Model):
 class PointTransaction(db.Model):
     """Point earning and spending history"""
     __tablename__ = 'point_transactions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -109,7 +111,7 @@ class PointTransaction(db.Model):
     base_points = db.Column(db.Integer)
     
     # Metadata
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     
     # Timestamp
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
@@ -139,6 +141,7 @@ class PointTransaction(db.Model):
 class Achievement(db.Model):
     """Available achievements/badges"""
     __tablename__ = 'achievements'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -247,6 +250,7 @@ class UserAchievement(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'achievement_id', name='uq_user_achievement'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -270,6 +274,7 @@ class UserAchievement(db.Model):
 class Level(db.Model):
     """Level definitions"""
     __tablename__ = 'levels'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -361,6 +366,7 @@ class Streak(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'streak_type', name='uq_user_streak'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

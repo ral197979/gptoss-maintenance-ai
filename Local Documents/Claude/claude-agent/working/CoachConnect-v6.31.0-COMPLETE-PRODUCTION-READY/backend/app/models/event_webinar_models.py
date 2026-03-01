@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Event(db.Model):
     """Virtual events, webinars, and live sessions"""
     __tablename__ = 'events'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -210,6 +211,7 @@ class Event(db.Model):
 class EventSession(db.Model):
     """Individual sessions within multi-session events"""
     __tablename__ = 'event_sessions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)
@@ -344,6 +346,7 @@ class EventRegistration(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('event_id', 'user_id', name='uq_event_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -385,6 +388,7 @@ class EventRegistration(db.Model):
 class EventQuestion(db.Model):
     """Q&A questions during events"""
     __tablename__ = 'event_questions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False, index=True)
@@ -439,6 +443,7 @@ class EventQuestion(db.Model):
 class EventPoll(db.Model):
     """Polls during events"""
     __tablename__ = 'event_polls'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)
@@ -520,6 +525,7 @@ class EventPollResponse(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('poll_id', 'user_id', name='uq_poll_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

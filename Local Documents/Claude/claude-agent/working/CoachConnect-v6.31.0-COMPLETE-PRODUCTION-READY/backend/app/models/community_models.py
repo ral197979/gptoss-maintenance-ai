@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Community(db.Model):
     """Community groups within the platform"""
     __tablename__ = 'communities'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -112,6 +113,7 @@ class CommunityMember(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('community_id', 'user_id', name='uq_community_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -135,6 +137,7 @@ class CommunityMember(db.Model):
 class Discussion(db.Model):
     """Forum discussion threads"""
     __tablename__ = 'discussions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     community_id = db.Column(db.Integer, db.ForeignKey('communities.id'), nullable=False)
@@ -204,6 +207,7 @@ class Discussion(db.Model):
 class Post(db.Model):
     """Posts and replies in discussions"""
     __tablename__ = 'community_posts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     discussion_id = db.Column(db.Integer, db.ForeignKey('discussions.id'), nullable=False)
@@ -285,6 +289,7 @@ class Reaction(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'target_type', 'target_id', name='uq_user_reaction'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

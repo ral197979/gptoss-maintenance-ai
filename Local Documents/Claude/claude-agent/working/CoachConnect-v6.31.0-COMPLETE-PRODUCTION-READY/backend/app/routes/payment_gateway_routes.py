@@ -12,13 +12,16 @@ import uuid
 from app.models.payment_gateway import PaymentGateway, GatewayTransaction, UserPaymentPreference, PaymentStatus
 from app.services.multi_gateway_payment_service import payment_service, gateway_analytics
 from app.models.marketplace_models import db
+from app.utils.cache import cache
+from app.utils.validators import validate_payment_data
+from app.utils.decorators import rate_limit
 
 payment_gateway_bp = Blueprint('payment_gateway', __name__, url_prefix='/api/v1')
 
 
 # Gateway Discovery Endpoints
 @payment_gateway_bp.route('/gateways', methods=['GET'])
-
+@cache.cached(timeout=300)
 def get_all_gateways():
     """
     Get all available payment gateways
@@ -72,7 +75,7 @@ def get_all_gateways():
 
 
 @payment_gateway_bp.route('/gateways/region/<region>', methods=['GET'])
-
+@cache.cached(timeout=300)
 def get_gateways_by_region(region):
     """Get all payment gateways for a specific region"""
     try:
@@ -97,7 +100,7 @@ def get_gateways_by_region(region):
 
 
 @payment_gateway_bp.route('/gateways/country/<country_code>', methods=['GET'])
-
+@cache.cached(timeout=300)
 def get_gateways_by_country(country_code):
     """Get all payment gateways that support a specific country"""
     try:
@@ -126,7 +129,7 @@ def get_gateways_by_country(country_code):
 
 
 @payment_gateway_bp.route('/gateways/currency/<currency_code>', methods=['GET'])
-
+@cache.cached(timeout=300)
 def get_gateways_by_currency(currency_code):
     """Get all payment gateways that support a specific currency"""
     try:
@@ -291,21 +294,23 @@ def recommend_gateway():
 # Payment Processing Endpoints
 @payment_gateway_bp.route('/payments/process', methods=['POST'])
 @jwt_required()
-
+@rate_limit(max_requests=10, window_seconds=60)
 def process_payment():
     """Process payment through selected gateway"""
     try:
         user_id = get_jwt_identity()
         data = request.get_json()
         
-        # Validate required fields
-        gateway_id = data.get('gateway_id')
-        amount = data.get('amount')
-        if not gateway_id or not amount:
+        # Validate payment data
+        validation_result = validate_payment_data(data)
+        if not validation_result['valid']:
             return jsonify({
                 'success': False,
-                'errors': ['gateway_id and amount are required']
+                'errors': validation_result['errors']
             }), 400
+        
+        gateway_id = data.get('gateway_id')
+        amount = data.get('amount')
         currency = data.get('currency', 'USD')
         booking_id = data.get('booking_id')
         payment_method = data.get('payment_method', {})
@@ -447,7 +452,7 @@ def get_payment_status(transaction_id):
 
 @payment_gateway_bp.route('/payments/<transaction_id>/refund', methods=['POST'])
 @jwt_required()
-
+@rate_limit(max_requests=5, window_seconds=60)
 def refund_payment(transaction_id):
     """Process refund for a payment"""
     try:

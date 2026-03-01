@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class PaymentPlan(db.Model):
     """Payment plan for splitting purchases into installments"""
     __tablename__ = 'payment_plans'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -161,6 +162,7 @@ class Installment(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('payment_plan_id', 'installment_number', name='uq_plan_installment'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -193,6 +195,7 @@ class Installment(db.Model):
 class PaymentMethod(db.Model):
     """Stored payment methods"""
     __tablename__ = 'payment_methods'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -296,6 +299,7 @@ class PaymentMethod(db.Model):
 class DiscountCode(db.Model):
     """Discount and promo codes"""
     __tablename__ = 'discount_codes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -384,6 +388,7 @@ class DiscountCode(db.Model):
 class DiscountRedemption(db.Model):
     """Discount code redemptions"""
     __tablename__ = 'discount_redemptions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     discount_code_id = db.Column(db.Integer, db.ForeignKey('discount_codes.id'), nullable=False)

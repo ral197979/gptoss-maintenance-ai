@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Quiz(db.Model):
     """Quizzes and assessments"""
     __tablename__ = 'quizzes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False)
@@ -81,6 +82,7 @@ class Quiz(db.Model):
 class QuizQuestion(db.Model):
     """Quiz questions"""
     __tablename__ = 'quiz_questions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     quiz_id = db.Column(db.Integer, db.ForeignKey('quizzes.id'), nullable=False)
@@ -128,6 +130,7 @@ class QuizQuestion(db.Model):
 class QuizAnswer(db.Model):
     """Answer choices for quiz questions"""
     __tablename__ = 'quiz_answers'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     question_id = db.Column(db.Integer, db.ForeignKey('quiz_questions.id'), nullable=False)
@@ -163,6 +166,7 @@ class QuizAnswer(db.Model):
 class QuizAttempt(db.Model):
     """Student quiz attempts"""
     __tablename__ = 'quiz_attempts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     quiz_id = db.Column(db.Integer, db.ForeignKey('quizzes.id'), nullable=False)
@@ -227,6 +231,7 @@ class QuizAttempt(db.Model):
 class Certificate(db.Model):
     """Course completion certificates"""
     __tablename__ = 'certificates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False)
@@ -307,6 +312,7 @@ class Certificate(db.Model):
 class Assignment(db.Model):
     """Course assignments"""
     __tablename__ = 'assignments'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id'), nullable=False)
@@ -406,6 +412,7 @@ class AssignmentSubmission(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('assignment_id', 'student_id', name='uq_assignment_student'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

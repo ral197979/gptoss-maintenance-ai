@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Goal(db.Model):
     """Client goals with SMART methodology"""
     __tablename__ = 'goals'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -147,6 +148,7 @@ class Goal(db.Model):
 class Milestone(db.Model):
     """Milestones within goals"""
     __tablename__ = 'milestones'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     goal_id = db.Column(db.Integer, db.ForeignKey('goals.id'), nullable=False, index=True)
@@ -215,6 +217,7 @@ class Milestone(db.Model):
 class ProgressMetric(db.Model):
     """Individual progress measurements"""
     __tablename__ = 'progress_metrics'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -291,6 +294,7 @@ class ProgressMetric(db.Model):
 class BeforeAfter(db.Model):
     """Before/after transformation comparisons"""
     __tablename__ = 'before_after'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -411,6 +415,7 @@ class BeforeAfter(db.Model):
 class ProgressSnapshot(db.Model):
     """Point-in-time progress captures"""
     __tablename__ = 'progress_snapshots'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

@@ -57,6 +57,7 @@ class PromoCode(db.Model):
     __table_args__ = (
         db.Index('idx_code_active', 'code', 'is_active'),
         db.Index('idx_valid_dates', 'valid_from', 'valid_until'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):
@@ -169,6 +170,7 @@ class PromoRedemption(db.Model):
     __table_args__ = (
         db.Index('idx_user_promo', 'user_id', 'promo_code_id'),
         db.Index('idx_redeemed_at', 'redeemed_at'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class AISessionPrep(db.Model):
     """AI-generated session preparation briefs"""
     __tablename__ = 'ai_session_preps'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     session_id = db.Column(db.Integer, db.ForeignKey('sessions.id'), nullable=False, unique=True)
@@ -170,6 +171,7 @@ class AISessionPrep(db.Model):
 class AISmartReply(db.Model):
     """AI-generated reply suggestions"""
     __tablename__ = 'ai_smart_replies'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     message_id = db.Column(db.Integer, db.ForeignKey('messages.id'), nullable=False, index=True)
@@ -293,6 +295,7 @@ class AISmartReply(db.Model):
 class AIMeetingSummary(db.Model):
     """AI-generated meeting summaries"""
     __tablename__ = 'ai_meeting_summaries'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     session_id = db.Column(db.Integer, db.ForeignKey('sessions.id'), nullable=False, unique=True)
@@ -451,6 +454,7 @@ class AIMeetingSummary(db.Model):
 class AIContentSuggestion(db.Model):
     """AI-generated content recommendations"""
     __tablename__ = 'ai_content_suggestions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)

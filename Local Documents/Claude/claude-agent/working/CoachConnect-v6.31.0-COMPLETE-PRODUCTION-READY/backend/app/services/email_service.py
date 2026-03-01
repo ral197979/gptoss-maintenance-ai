@@ -333,3 +333,8 @@ class EmailService:
 
 # Singleton instance
 email_service = EmailService()
+
+
+def send_email(to_email, subject, html_body, text_body=None):
+    """Module-level convenience function"""
+    return email_service.send_email(to_email, subject, html_body, text_body)

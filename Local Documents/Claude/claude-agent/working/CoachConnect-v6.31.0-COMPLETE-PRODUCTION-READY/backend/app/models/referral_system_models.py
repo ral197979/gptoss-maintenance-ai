@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class ReferralProgram(db.Model):
     """Referral program settings for coaches"""
     __tablename__ = 'referral_programs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -86,6 +87,7 @@ class ReferralProgram(db.Model):
 class Referral(db.Model):
     """Individual referral records"""
     __tablename__ = 'referrals'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     referrer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)  # Who referred
@@ -188,6 +190,7 @@ class Referral(db.Model):
 class ReferralReward(db.Model):
     """Referral reward transactions"""
     __tablename__ = 'referral_rewards'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     referral_id = db.Column(db.Integer, db.ForeignKey('referrals.id'), nullable=False)
@@ -235,6 +238,7 @@ class ReferralReward(db.Model):
 class ReferralCommission(db.Model):
     """Commission payments from referrals"""
     __tablename__ = 'referral_commissions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     referral_id = db.Column(db.Integer, db.ForeignKey('referrals.id'), nullable=False)

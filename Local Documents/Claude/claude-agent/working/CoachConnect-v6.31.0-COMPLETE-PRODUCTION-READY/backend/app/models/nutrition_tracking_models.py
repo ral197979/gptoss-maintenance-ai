@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class FoodLog(db.Model):
     """Client food logging for accountability"""
     __tablename__ = 'food_logs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -154,6 +155,7 @@ class DailyNutritionSummary(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'summary_date', name='uq_user_date'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -198,6 +200,7 @@ class DailyNutritionSummary(db.Model):
 class ProgressPhoto(db.Model):
     """Body transformation progress photos"""
     __tablename__ = 'progress_photos'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -298,6 +301,7 @@ class ProgressPhoto(db.Model):
 class RestaurantRecommendation(db.Model):
     """Coach-created healthy restaurant options"""
     __tablename__ = 'restaurant_recommendations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -387,6 +391,7 @@ class RestaurantRecommendation(db.Model):
 class MealPrepPlan(db.Model):
     """Coach-created batch cooking plans"""
     __tablename__ = 'meal_prep_plans'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

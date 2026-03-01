@@ -57,6 +57,7 @@ class Referral(db.Model):
         db.Index('idx_referee', 'referee_id'),
         db.Index('idx_status', 'status'),
         db.Index('idx_code', 'referral_code'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):
@@ -127,6 +128,7 @@ class ReferralReward(db.Model):
     __table_args__ = (
         db.Index('idx_user_status', 'user_id', 'status'),
         db.Index('idx_referral', 'referral_id'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

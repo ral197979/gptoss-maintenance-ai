@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class MLModel(db.Model):
     """Registered ML models"""
     __tablename__ = 'ml_models'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -127,6 +128,7 @@ class Prediction(db.Model):
     # Index for entity lookups
     __table_args__ = (
         db.Index('idx_entity_lookup', 'entity_type', 'entity_id'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -161,6 +163,7 @@ class Prediction(db.Model):
 class SmartMatch(db.Model):
     """AI-powered coach-client matching"""
     __tablename__ = 'smart_matches'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -237,6 +240,7 @@ class SmartMatch(db.Model):
 class PersonalizationProfile(db.Model):
     """User personalization preferences and learning"""
     __tablename__ = 'personalization_profiles'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)

@@ -18,6 +18,7 @@ class AuditLog(db.Model):
     Supports SOC 2, GDPR, and other compliance requirements
     """
     __tablename__ = 'audit_logs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     tenant_id = db.Column(db.Integer, db.ForeignKey('tenants.id'), index=True)
@@ -63,7 +64,7 @@ class AuditLog(db.Model):
     sensitive_data = db.Column(db.Boolean, default=False)  # PII/sensitive data involved
     
     # Metadata
-    metadata = db.Column(JSON)
+    extra_data = db.Column('metadata', JSON)
     session_id = db.Column(db.String(100))
     api_key_id = db.Column(db.Integer, db.ForeignKey('api_keys.id'))
     

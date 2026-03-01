@@ -79,6 +79,7 @@ class Tenant(db.Model):
         db.Index('idx_tenant_subdomain', 'subdomain'),
         db.Index('idx_tenant_custom_domain', 'custom_domain'),
         db.Index('idx_tenant_active', 'is_active'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

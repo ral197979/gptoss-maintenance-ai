@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class VideoCall(db.Model):
     """Built-in video calls (Zoom alternative)"""
     __tablename__ = 'video_calls'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -136,6 +137,7 @@ class VideoCall(db.Model):
 class CallParticipant(db.Model):
     """Individual participant activity in video calls"""
     __tablename__ = 'call_participants'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     call_id = db.Column(db.Integer, db.ForeignKey('video_calls.id'), nullable=False, index=True)
@@ -230,6 +232,7 @@ class CallParticipant(db.Model):
 class SharedFile(db.Model):
     """Files shared between coach and client"""
     __tablename__ = 'shared_files'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -348,6 +351,7 @@ class SharedFile(db.Model):
 class FileFolder(db.Model):
     """Organize shared files into folders"""
     __tablename__ = 'file_folders'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -439,6 +443,7 @@ class CommunicationAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'analytics_date', name='uq_user_date_comm'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

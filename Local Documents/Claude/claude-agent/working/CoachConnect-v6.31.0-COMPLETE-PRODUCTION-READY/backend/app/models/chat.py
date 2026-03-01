@@ -13,6 +13,7 @@ class ChatSession(db.Model):
     """Chat Session for AI Chatbot"""
     
     __tablename__ = 'chat_sessions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     tenant_id = db.Column(db.Integer, db.ForeignKey("tenants.id"), nullable=False, index=True)
@@ -92,6 +93,7 @@ class ChatMessage(db.Model):
     # Indexes
     __table_args__ = (
         db.Index('idx_session_created', 'session_id', 'created_at'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

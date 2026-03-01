@@ -55,6 +55,7 @@ class Report(db.Model):
         db.Index('idx_report_type', 'report_type'),
         db.Index('idx_listing', 'listing_id'),
         db.Index('idx_reported_user', 'reported_user_id'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class MobileDevice(db.Model):
     """Registered mobile devices"""
     __tablename__ = 'mobile_devices'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -76,6 +77,7 @@ class MobileDevice(db.Model):
 class PushSubscription(db.Model):
     """Web Push notification subscriptions"""
     __tablename__ = 'push_subscriptions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -120,6 +122,7 @@ class PushSubscription(db.Model):
 class BiometricCredential(db.Model):
     """Biometric authentication credentials (WebAuthn)"""
     __tablename__ = 'biometric_credentials'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -169,6 +172,7 @@ class BiometricCredential(db.Model):
 class QuickAction(db.Model):
     """User-configured quick actions"""
     __tablename__ = 'quick_actions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

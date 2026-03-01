@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class OfflineSyncQueue(db.Model):
     """Queue of changes made offline waiting to sync"""
     __tablename__ = 'offline_sync_queue'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -76,6 +77,7 @@ class OfflineSyncQueue(db.Model):
 class SyncConflict(db.Model):
     """Conflicts between offline and server changes"""
     __tablename__ = 'sync_conflicts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -168,6 +170,7 @@ class OfflineCache(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'device_id', 'cache_key', name='uq_user_device_cache'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -191,6 +194,7 @@ class OfflineCache(db.Model):
 class SyncLog(db.Model):
     """History of sync operations"""
     __tablename__ = 'sync_logs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -253,6 +257,7 @@ class SyncLog(db.Model):
 class MobileMedia(db.Model):
     """Media captured on mobile devices"""
     __tablename__ = 'mobile_media'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

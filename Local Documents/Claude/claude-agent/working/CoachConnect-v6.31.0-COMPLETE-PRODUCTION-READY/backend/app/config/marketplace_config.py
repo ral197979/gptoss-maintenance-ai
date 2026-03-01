@@ -206,7 +206,7 @@ def get_service_marketplace_config() -> MarketplaceConfig:
         commission_rate=0.15,
         enable_instant_booking=True,
         enable_scheduling=True,
-        require_provider_verification=True,
+        enable_provider_verification=True,
     )
 
 
@@ -264,7 +264,7 @@ def get_gig_marketplace_config() -> MarketplaceConfig:
         enable_instant_booking=False,
         enable_messaging=True,
         enable_reviews=True,
-        require_provider_verification=True,
+        enable_provider_verification=True,
     )
 
 
@@ -305,7 +305,7 @@ def get_transport_marketplace_config() -> MarketplaceConfig:
         enable_geolocation=True,
         enable_ai_matching=True,
         min_booking_notice_hours=0,
-        require_provider_verification=True,
+        enable_provider_verification=True,
         require_background_check=True,
     )
 
@@ -325,7 +325,7 @@ def get_staffing_marketplace_config() -> MarketplaceConfig:
         enable_instant_booking=False,
         enable_scheduling=True,
         enable_calendar=True,
-        require_provider_verification=True,
+        enable_provider_verification=True,
         require_background_check=True,
         min_provider_age=18,
     )

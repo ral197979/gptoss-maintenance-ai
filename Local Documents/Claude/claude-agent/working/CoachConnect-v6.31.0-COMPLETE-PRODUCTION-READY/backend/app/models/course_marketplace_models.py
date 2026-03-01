@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class CourseCategory(db.Model):
     """Course categories for organization"""
     __tablename__ = 'course_categories'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -56,6 +57,7 @@ class CourseCategory(db.Model):
 class CourseSearch(db.Model):
     """Course search queries for analytics"""
     __tablename__ = 'course_searches'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -109,6 +111,7 @@ class CourseSearch(db.Model):
 class CourseView(db.Model):
     """Course page views for analytics"""
     __tablename__ = 'course_views'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False)
@@ -167,6 +170,7 @@ class CourseView(db.Model):
 class CourseCollection(db.Model):
     """Curated course collections"""
     __tablename__ = 'course_collections'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -224,6 +228,7 @@ class CourseCollection(db.Model):
 class CourseBundleSchema(db.Model):
     """Course bundles for package deals"""
     __tablename__ = 'course_bundles'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -305,6 +310,7 @@ class CourseWishlist(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'course_id', name='uq_user_course_wishlist'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -323,6 +329,7 @@ class CourseWishlist(db.Model):
 class CoachingLead(db.Model):
     """Leads from course students for 1-on-1 coaching"""
     __tablename__ = 'coaching_leads'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False)

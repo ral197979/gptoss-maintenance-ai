@@ -60,6 +60,7 @@ class Conversation(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'client_id', name='uq_coach_client_conversation'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -97,6 +98,7 @@ class Conversation(db.Model):
 class Message(db.Model):
     """Individual messages within conversations"""
     __tablename__ = 'messages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     conversation_id = db.Column(db.Integer, db.ForeignKey('conversations.id'), nullable=False, index=True)
@@ -164,7 +166,7 @@ class Message(db.Model):
     scheduled_for = db.Column(db.DateTime)
     
     # Metadata
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     # {"sent_from": "mobile_app", "ip_address": "...", etc.}
     
     # Timestamps
@@ -225,6 +227,7 @@ class Message(db.Model):
 class MessageAttachment(db.Model):
     """File attachments in messages"""
     __tablename__ = 'message_attachments'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     message_id = db.Column(db.Integer, db.ForeignKey('messages.id'), nullable=False, index=True)
@@ -291,6 +294,7 @@ class MessageAttachment(db.Model):
 class MessageTemplate(db.Model):
     """Quick response templates"""
     __tablename__ = 'message_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -358,6 +362,7 @@ class MessageTemplate(db.Model):
 class ScheduledMessage(db.Model):
     """Messages scheduled to be sent later"""
     __tablename__ = 'scheduled_messages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -439,6 +444,7 @@ class ReadReceipt(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('message_id', 'user_id', name='uq_message_user_read'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

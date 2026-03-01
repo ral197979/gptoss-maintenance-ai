@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class FormTemplate(db.Model):
     """Custom form templates"""
     __tablename__ = 'form_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -134,6 +135,7 @@ class FormTemplate(db.Model):
 class FormSubmission(db.Model):
     """User submissions of forms"""
     __tablename__ = 'form_submissions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     form_template_id = db.Column(db.Integer, db.ForeignKey('form_templates.id'), nullable=False, index=True)
@@ -237,6 +239,7 @@ class FormSubmission(db.Model):
 class Signature(db.Model):
     """Digital signatures for documents and forms"""
     __tablename__ = 'signatures'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -314,6 +317,7 @@ class Signature(db.Model):
 class Document(db.Model):
     """Legal documents, contracts, waivers"""
     __tablename__ = 'documents'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -454,6 +458,7 @@ class DocumentSigning(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('document_id', 'user_id', name='uq_document_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

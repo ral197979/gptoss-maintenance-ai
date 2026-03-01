@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class MealPlan(db.Model):
     """Coach-created meal plans for clients"""
     __tablename__ = 'meal_plans'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -133,6 +134,7 @@ class MealPlan(db.Model):
 class Recipe(db.Model):
     """Recipe database for meal plans"""
     __tablename__ = 'recipes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'))  # null = platform recipe
@@ -309,6 +311,7 @@ class MealPlanDay(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('meal_plan_id', 'day_number', name='uq_plan_day'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -330,6 +333,7 @@ class MealPlanDay(db.Model):
 class Meal(db.Model):
     """Individual meals within a day"""
     __tablename__ = 'meals'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     meal_plan_day_id = db.Column(db.Integer, db.ForeignKey('meal_plan_days.id'), nullable=False)
@@ -393,6 +397,7 @@ class Meal(db.Model):
 class GroceryList(db.Model):
     """Auto-generated grocery lists from meal plans"""
     __tablename__ = 'grocery_lists'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     meal_plan_id = db.Column(db.Integer, db.ForeignKey('meal_plans.id'), nullable=False)

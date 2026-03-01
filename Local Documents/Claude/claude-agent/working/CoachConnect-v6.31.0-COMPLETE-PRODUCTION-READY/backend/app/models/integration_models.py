@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class IntegrationProvider(db.Model):
     """Available integration providers"""
     __tablename__ = 'integration_providers'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -140,6 +141,7 @@ class UserIntegration(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'provider_id', 'external_account_id', name='uq_user_provider_account'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -177,6 +179,7 @@ class UserIntegration(db.Model):
 class IntegrationCredential(db.Model):
     """Encrypted credentials for integrations"""
     __tablename__ = 'integration_credentials'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     integration_id = db.Column(db.Integer, db.ForeignKey('user_integrations.id'), nullable=False)
@@ -222,6 +225,7 @@ class IntegrationCredential(db.Model):
 class IntegrationSync(db.Model):
     """Sync history and logs"""
     __tablename__ = 'integration_syncs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     integration_id = db.Column(db.Integer, db.ForeignKey('user_integrations.id'), nullable=False)
@@ -249,7 +253,7 @@ class IntegrationSync(db.Model):
     
     # Metadata
     trigger = db.Column(db.String(50))  # manual, scheduled, webhook, real_time
-    metadata = db.Column(JSON, default={})
+    extra_data = db.Column('metadata', JSON, default={})
     
     # Relationships
     integration = db.relationship('UserIntegration', backref='sync_history')
@@ -278,13 +282,14 @@ class IntegrationSync(db.Model):
                 'details': self.error_details
             } if self.error_message else None,
             'trigger': self.trigger,
-            'metadata': self.metadata
+            'metadata': self.extra_data
         }
 
 
 class IntegrationWebhook(db.Model):
     """Webhook configurations for integrations"""
     __tablename__ = 'integration_webhooks'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     integration_id = db.Column(db.Integer, db.ForeignKey('user_integrations.id'), nullable=False)
@@ -337,6 +342,7 @@ class IntegrationWebhook(db.Model):
 class IntegrationMapping(db.Model):
     """Field mappings between CoachConnect and external systems"""
     __tablename__ = 'integration_mappings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     integration_id = db.Column(db.Integer, db.ForeignKey('user_integrations.id'), nullable=False)

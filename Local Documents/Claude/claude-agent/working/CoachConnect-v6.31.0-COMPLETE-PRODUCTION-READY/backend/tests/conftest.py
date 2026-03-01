@@ -5,7 +5,8 @@ import pytest
 import os
 from datetime import datetime, timedelta
 from app import create_app, db
-from app.models.marketplace_models import User, Tenant
+from app.models.marketplace_models import User
+from app.models.tenant import Tenant
 from app.models.coach_models import CoachProfile, CoachingBooking
 from flask_jwt_extended import create_access_token, create_refresh_token
 from werkzeug.security import generate_password_hash

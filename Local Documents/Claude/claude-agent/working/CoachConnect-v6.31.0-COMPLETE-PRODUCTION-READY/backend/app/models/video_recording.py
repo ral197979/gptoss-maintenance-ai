@@ -74,6 +74,7 @@ class VideoRecording(db.Model):
     __table_args__ = (
         db.Index('idx_session_user', 'session_id', 'user_id'),
         db.Index('idx_processing_status', 'processing_status'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):
@@ -138,6 +139,7 @@ class VideoView(db.Model):
     # Indexes
     __table_args__ = (
         db.Index('idx_video_user', 'video_id', 'user_id'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

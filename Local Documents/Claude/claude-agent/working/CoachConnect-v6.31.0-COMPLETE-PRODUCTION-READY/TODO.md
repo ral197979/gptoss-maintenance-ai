@@ -1,46 +1,36 @@
-# CoachConnect Production Readiness TODO
+# CoachConnect TODO - Production Readiness Audit
 
-## Audit Date: 2026-03-01
-## Auditor: Claude Code Agent
+Audit Date: 2026-03-01
 
----
+## CRITICAL - Build Blockers
 
-## CRITICAL (Build Blockers / Crashes)
+- [x] [CRITICAL] Frontend build fails: PerformanceMonitor.jsx imports `../contexts/AnalyticsContext` but correct path is `../../contexts/AnalyticsContext`
+- [x] [CRITICAL] PerformanceMonitor.jsx uses `trackPerformance` and `trackError` from AnalyticsContext but those functions do not exist (only `trackEvent`, `trackPageView`, `setUser` are exported)
+- [x] [CRITICAL] Missing .gitignore at project root — risk of committing .env, node_modules, secrets
+- [x] [CRITICAL] Missing `tailwind.config.js` in frontend/ — Tailwind CSS cannot process classes, production CSS will be broken
+- [x] [CRITICAL] Missing `postcss.config.js` in frontend/ — PostCSS pipeline not configured for Tailwind
 
-- [x] [CRITICAL] AuthContext.jsx logout() calls undefined setToken() and setRefreshToken() -- crashes on every logout
-- [x] [CRITICAL] promoCodeEngine.js line 45: syntax error -- space in parameter name `code Data` should be `codeData`
-- [x] [CRITICAL] Missing `tailwind.config.js` -- created with proper custom color palette and Inter font
-- [x] [CRITICAL] Missing `postcss.config.js` -- already exists, confirmed working
-- [x] [CRITICAL] HomePage.jsx line 19: escaped quotes `loading=\"lazy\"` cause JSX parse errors
-- [x] [CRITICAL] Email service (email_service.py): refactored to use smtplib directly (no more commented-out code)
-- [x] [CRITICAL] Backend login endpoint now returns `refresh_token`
-- [x] [CRITICAL] `.gitignore` already exists with proper exclusions
+## HIGH - Security & Production Issues
 
-## HIGH (Security / Production Readiness)
+- [x] [HIGH] CORS default is wildcard `*` when ALLOWED_ORIGINS env var not set (backend/app/__init__.py:101)
+- [x] [HIGH] No security response headers (X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy) in backend
+- [ ] [HIGH] 174 console.error/warn/log statements across 54 frontend source files
+- [ ] [HIGH] Backend error handlers return `str(e)` which can expose internal stack traces to users (e.g. auth_routes.py)
+- [x] [HIGH] Frontend theme-color `#6366f1` (indigo/violet) in index.html violates UI design directive (should use muted blue)
+- [x] [HIGH] index.html title says "Marketplace Template" instead of "CoachConnect"
+- [x] [HIGH] index.html description says "Universal Marketplace Template" — generic, not branded
 
-- [x] [HIGH] ~139 console.log/error/warn statements removed from frontend source files
-- [x] [HIGH] Backend __init__.py: hardcoded fallback secrets now fail fast in production
-- [x] [HIGH] CORS no longer defaults to wildcard in production
-- [x] [HIGH] Backend error handlers no longer expose str(e) to clients
-- [x] [HIGH] Password strength validation added to registration (8+ chars, upper, lower, digit)
-- [x] [HIGH] run.py uses logging module instead of print() with emojis
-- [x] [HIGH] i18n.js: flag emojis removed from supportedLanguages
-- [x] [HIGH] HomePage.jsx: redesigned with professional left-aligned layout
-- [x] [HIGH] index.html: title, meta description, manifest link, Inter font, theme-color all fixed
-- [x] [HIGH] Health check uses centralized APP_VERSION, run.py references it dynamically
-- [x] [HIGH] Backend request logging downgraded to DEBUG level
-- [x] [HIGH] payment_gateway_routes.py no longer imports from nonexistent `app.extensions` module
+## MEDIUM - Configuration & Documentation
 
-## MEDIUM (Code Quality / Consistency)
+- [ ] [MEDIUM] No CHANGELOG.md at project root (required by versioning directive)
+- [ ] [MEDIUM] Version mismatch: package.json says 6.31.0, __init__.py says 1.0.0, AnalyticsContext says 5.4.0
+- [ ] [MEDIUM] No favicon — only a deleted `favicon.svg` in git status; index.html has no favicon link
+- [ ] [MEDIUM] manifest.json references icons that may not exist (icon-192x192.png, icon-512x512.png, etc.)
+- [ ] [MEDIUM] firebase-messaging-sw.js likely has placeholder API keys
+- [ ] [MEDIUM] App.jsx not using React.lazy despite commit claiming code splitting was added
 
-- [x] [MEDIUM] CHANGELOG.md created with full release notes
-- [x] [MEDIUM] Version normalized to 1.0.0 across all config files
-- [x] [MEDIUM] AuthContext uses localStorage directly -- acceptable for web platform
-- [x] [MEDIUM] Dead code: getStoredAuth/setStoredAuth removed
-- [x] [MEDIUM] README.md cleaned up -- professional, no emojis, proper docs
+## LOW - Polish
 
-## LOW (Polish)
-
-- [x] [LOW] Backend run.py ASCII art banner removed
-- [x] [LOW] Frontend App.jsx dark mode class removed; remaining dark: classes are inert (no dark mode toggle exposed)
-- [x] [LOW] Frontend imports pages eagerly -- acceptable for this app size; code splitting deferred to future optimization
+- [ ] [LOW] PerformanceMonitor references deprecated `window.performance.timing` API
+- [ ] [LOW] Several admin pages referenced in routes that are not linked from main navigation
+- [x] [LOW] Missing link tag for manifest.json in index.html

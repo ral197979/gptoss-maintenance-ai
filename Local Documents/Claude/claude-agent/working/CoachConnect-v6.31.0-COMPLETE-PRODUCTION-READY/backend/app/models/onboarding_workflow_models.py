@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class OnboardingProgram(db.Model):
     """Onboarding workflow templates"""
     __tablename__ = 'onboarding_programs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -156,6 +157,7 @@ class OnboardingProgram(db.Model):
 class OnboardingInstance(db.Model):
     """Individual client onboarding progress"""
     __tablename__ = 'onboarding_instances'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     program_id = db.Column(db.Integer, db.ForeignKey('onboarding_programs.id'), nullable=False, index=True)
@@ -238,6 +240,7 @@ class OnboardingInstance(db.Model):
 class OnboardingTask(db.Model):
     """Individual tasks within onboarding"""
     __tablename__ = 'onboarding_tasks'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     instance_id = db.Column(db.Integer, db.ForeignKey('onboarding_instances.id'), nullable=False, index=True)
@@ -332,6 +335,7 @@ class OnboardingTask(db.Model):
 class IntakeQuestionnaire(db.Model):
     """Specialized intake questionnaires"""
     __tablename__ = 'intake_questionnaires'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -493,6 +497,7 @@ class OnboardingAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'analytics_date', name='uq_coach_date_onboarding'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

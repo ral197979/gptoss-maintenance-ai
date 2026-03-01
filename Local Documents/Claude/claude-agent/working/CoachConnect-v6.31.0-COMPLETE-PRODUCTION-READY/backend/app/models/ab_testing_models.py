@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class ABTest(db.Model):
     """A/B test experiments"""
     __tablename__ = 'ab_tests'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -93,6 +94,7 @@ class ABTest(db.Model):
 class ABTestVariantExposure(db.Model):
     """Track which users saw which variant"""
     __tablename__ = 'ab_test_variant_exposures'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     test_id = db.Column(db.Integer, db.ForeignKey('ab_tests.id'), nullable=False)
@@ -172,6 +174,7 @@ class ABTestResult(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('test_id', 'variant_name', name='uq_test_variant_result'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

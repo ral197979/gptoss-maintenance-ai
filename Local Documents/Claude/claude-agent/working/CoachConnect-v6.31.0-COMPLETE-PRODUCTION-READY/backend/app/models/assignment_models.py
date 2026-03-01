@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Assignment(db.Model):
     """Assignments/homework between sessions"""
     __tablename__ = 'assignments'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -95,6 +96,7 @@ class Assignment(db.Model):
 class AssignmentSubmission(db.Model):
     """Client submissions for assignments"""
     __tablename__ = 'assignment_submissions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     assignment_id = db.Column(db.Integer, db.ForeignKey('assignments.id'), nullable=False, unique=True)
@@ -171,6 +173,7 @@ class AssignmentSubmission(db.Model):
 class AssignmentTemplate(db.Model):
     """Reusable assignment templates"""
     __tablename__ = 'assignment_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     creator_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

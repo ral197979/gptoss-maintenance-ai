@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SharedFile(db.Model):
     """Files shared between coaches and clients"""
     __tablename__ = 'shared_files'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -105,6 +106,7 @@ class SharedFile(db.Model):
 class FileFolder(db.Model):
     """Folders for organizing shared files"""
     __tablename__ = 'file_folders'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     owner_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -145,6 +147,7 @@ class FileFolder(db.Model):
 class FileDownload(db.Model):
     """Track file download history"""
     __tablename__ = 'file_downloads'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     file_id = db.Column(db.Integer, db.ForeignKey('shared_files.id'), nullable=False)
@@ -176,6 +179,7 @@ class FileDownload(db.Model):
 class FileComment(db.Model):
     """Comments on shared files"""
     __tablename__ = 'file_comments'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     file_id = db.Column(db.Integer, db.ForeignKey('shared_files.id'), nullable=False)

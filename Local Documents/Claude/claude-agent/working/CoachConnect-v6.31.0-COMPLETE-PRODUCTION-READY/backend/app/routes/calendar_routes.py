@@ -5,6 +5,7 @@ CoachConnect v6.0.0
 Handles calendar connections (Google, Outlook) and event syncing
 """
 
+import logging
 from flask import Blueprint, request, jsonify, redirect
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
@@ -14,6 +15,7 @@ from app.services.google_calendar_service import GoogleCalendarService
 from datetime import datetime
 import secrets
 
+logger = logging.getLogger(__name__)
 calendar_bp = Blueprint('calendar', __name__, url_prefix='/api/calendar')
 
 
@@ -38,7 +40,8 @@ def google_connect():
         }), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Google calendar connect failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/google/callback', methods=['POST'])
@@ -108,7 +111,8 @@ def google_callback():
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Google calendar callback failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/connections', methods=['GET'])
@@ -128,7 +132,8 @@ def list_connections():
         return jsonify({'connections': connections_data}), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'List calendar connections failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/connections/<int:connection_id>', methods=['GET'])
@@ -149,7 +154,8 @@ def get_connection(connection_id):
         return jsonify(connection.to_dict()), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Get calendar connection failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/connections/<int:connection_id>', methods=['PUT'])
@@ -186,7 +192,8 @@ def update_connection(connection_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Update calendar connection failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/connections/<int:connection_id>', methods=['DELETE'])
@@ -213,7 +220,8 @@ def disconnect_calendar(connection_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Disconnect calendar failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/create-event', methods=['POST'])
@@ -302,7 +310,8 @@ def create_calendar_event():
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Create calendar event failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/events/<int:booking_id>', methods=['GET'])
@@ -333,7 +342,8 @@ def get_booking_events(booking_id):
         return jsonify({'events': events_data}), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Get booking events failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500
 
 
 @calendar_bp.route('/sync-status', methods=['GET'])
@@ -367,4 +377,5 @@ def get_sync_status():
         return jsonify(status), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logger.error(f'Get sync status failed: {e}')
+        return jsonify({'error': 'An internal error occurred'}), 500

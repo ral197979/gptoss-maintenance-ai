@@ -9,6 +9,7 @@ from app import db
 class Language(db.Model):
     """Language model for i18n support"""
     __tablename__ = 'languages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(10), unique=True, nullable=False, index=True)  # en, es, fr, zh, etc.
@@ -49,6 +50,7 @@ class Translation(db.Model):
     __table_args__ = (
         db.UniqueConstraint('language_id', 'key', name='unique_language_key'),
         db.Index('idx_language_key', 'language_id', 'key'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -63,6 +65,7 @@ class Translation(db.Model):
 class UserLanguagePreference(db.Model):
     """User language preference"""
     __tablename__ = 'user_language_preferences'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True, index=True)

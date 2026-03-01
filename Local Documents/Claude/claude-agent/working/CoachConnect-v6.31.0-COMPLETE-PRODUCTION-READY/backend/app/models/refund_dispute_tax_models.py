@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Refund(db.Model):
     """Payment refunds"""
     __tablename__ = 'refunds'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     payment_id = db.Column(db.Integer, db.ForeignKey('payments.id'), nullable=False)
@@ -80,6 +81,7 @@ class Refund(db.Model):
 class Dispute(db.Model):
     """Payment disputes and chargebacks"""
     __tablename__ = 'disputes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     payment_id = db.Column(db.Integer, db.ForeignKey('payments.id'), nullable=False)
@@ -165,6 +167,7 @@ class Dispute(db.Model):
 class TaxRate(db.Model):
     """Tax rates for different jurisdictions"""
     __tablename__ = 'tax_rates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -225,6 +228,7 @@ class TaxRate(db.Model):
 class TaxTransaction(db.Model):
     """Tax collected on transactions"""
     __tablename__ = 'tax_transactions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -277,6 +281,7 @@ class TaxTransaction(db.Model):
 class TaxExemption(db.Model):
     """Tax exemptions for organizations/users"""
     __tablename__ = 'tax_exemptions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     

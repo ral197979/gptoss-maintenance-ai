@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class CoachProfile(db.Model):
     """Public coach profile for marketplace"""
     __tablename__ = 'coach_profiles'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -170,6 +171,7 @@ class CoachProfile(db.Model):
 class CoachPortfolioItem(db.Model):
     """Portfolio items showcasing coach's work"""
     __tablename__ = 'coach_portfolio_items'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -243,6 +245,7 @@ class CoachPortfolioItem(db.Model):
 class CoachSpecialty(db.Model):
     """Coach specialty tags for discovery"""
     __tablename__ = 'coach_specialties'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -318,6 +321,7 @@ class CoachAvailability(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'date', 'start_time', name='uq_coach_datetime'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

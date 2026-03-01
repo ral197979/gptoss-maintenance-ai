@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class ContentLibraryItem(db.Model):
     """Reusable content modules"""
     __tablename__ = 'content_library_items'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -144,6 +145,7 @@ class CourseReview(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('course_id', 'student_id', name='uq_course_review'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -179,6 +181,7 @@ class CourseReview(db.Model):
 class CourseCategory(db.Model):
     """Course categories for marketplace"""
     __tablename__ = 'course_categories'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -233,6 +236,7 @@ class CourseCategory(db.Model):
 class VideoAsset(db.Model):
     """Video hosting and streaming"""
     __tablename__ = 'video_assets'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -356,6 +360,7 @@ class VideoAsset(db.Model):
 class CourseBundle(db.Model):
     """Course bundles (multiple courses together)"""
     __tablename__ = 'course_bundles'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -466,6 +471,7 @@ class CourseAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('course_id', 'analytics_date', name='uq_course_date'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

@@ -9,6 +9,7 @@ from app import db
 class Currency(db.Model):
     """Currency model for multi-currency support"""
     __tablename__ = 'currencies'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(3), unique=True, nullable=False, index=True)  # USD, EUR, GBP, etc.
@@ -50,6 +51,7 @@ class ExchangeRate(db.Model):
     __table_args__ = (
         db.UniqueConstraint('from_currency_id', 'to_currency_id', name='unique_currency_pair'),
         db.Index('idx_currency_pair', 'from_currency_id', 'to_currency_id'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -66,6 +68,7 @@ class ExchangeRate(db.Model):
 class UserCurrencyPreference(db.Model):
     """User currency preference"""
     __tablename__ = 'user_currency_preferences'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True, index=True)

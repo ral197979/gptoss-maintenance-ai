@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class RevenueShare(db.Model):
     """Revenue sharing"""
     __tablename__ = 'revenue_shares'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     staff_id = db.Column(db.Integer, db.ForeignKey('staff_members.id'), nullable=False, index=True)
     transaction_type = db.Column(db.String(50), nullable=False)
@@ -31,6 +32,7 @@ class RevenueShare(db.Model):
 class StaffCommission(db.Model):
     """Staff commissions"""
     __tablename__ = 'staff_commissions'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     staff_id = db.Column(db.Integer, db.ForeignKey('staff_members.id'), nullable=False, index=True)
     period_start = db.Column(db.Date, nullable=False, index=True)
@@ -86,12 +88,14 @@ class StaffPerformance(db.Model):
     hours_worked = db.Column(db.Float, default=0)
     utilization_rate = db.Column(db.Float)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    staff = db.relationship('StaffMember', backref='performance_metrics')
+    staff = db.relationship('StaffMember', backref='performance_metrics'),
+        {'extend_existing': True},
     __table_args__ = (db.UniqueConstraint('staff_id', 'performance_date', name='uq_staff_date'),)
 
 class TeamCommunication(db.Model):
     """Team communications"""
     __tablename__ = 'team_communications'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     sender_id = db.Column(db.Integer, db.ForeignKey('staff_members.id'), nullable=False)
@@ -122,6 +126,7 @@ class TeamCommunication(db.Model):
 class TrainingModule(db.Model):
     """Training modules"""
     __tablename__ = 'training_modules'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     title = db.Column(db.String(500), nullable=False)
@@ -151,6 +156,7 @@ class TrainingModule(db.Model):
 class TrainingCompletion(db.Model):
     """Training completions"""
     __tablename__ = 'training_completions'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     staff_id = db.Column(db.Integer, db.ForeignKey('staff_members.id'), nullable=False, index=True)
     module_id = db.Column(db.Integer, db.ForeignKey('training_modules.id'), nullable=False, index=True)
@@ -199,5 +205,6 @@ class TeamAnalytics(db.Model):
     staff_training_completion_rate = db.Column(db.Float)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     organization = db.relationship('User', backref='team_analytics')
-    top_performer = db.relationship('StaffMember', backref='top_performer_days')
+    top_performer = db.relationship('StaffMember', backref='top_performer_days'),
+        {'extend_existing': True},
     __table_args__ = (db.UniqueConstraint('organization_id', 'analytics_date', name='uq_org_date_team'),)

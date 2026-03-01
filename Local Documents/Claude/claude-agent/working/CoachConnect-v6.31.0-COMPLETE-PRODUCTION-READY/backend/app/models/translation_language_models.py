@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Language(db.Model):
     """Supported languages configuration"""
     __tablename__ = 'languages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -95,6 +96,7 @@ class Language(db.Model):
 class UserLanguagePreference(db.Model):
     """User language preferences"""
     __tablename__ = 'user_language_preferences'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -214,6 +216,7 @@ class Translation(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('key', 'target_language', name='uq_key_language'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -305,6 +308,7 @@ class ContentTranslation(db.Model):
     # Index for fast lookup
     __table_args__ = (
         db.Index('idx_content_lookup', 'content_type', 'content_id', 'target_language'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -346,6 +350,7 @@ class ContentTranslation(db.Model):
 class TranslationMemory(db.Model):
     """Translation memory for improved quality"""
     __tablename__ = 'translation_memory'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -449,6 +454,7 @@ class LanguageAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('analytics_date', 'language_code', name='uq_date_language'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

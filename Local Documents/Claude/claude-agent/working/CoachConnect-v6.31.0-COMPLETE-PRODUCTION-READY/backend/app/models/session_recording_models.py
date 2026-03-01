@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SessionRecording(db.Model):
     """Video recordings of coaching sessions"""
     __tablename__ = 'session_recordings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'), nullable=False, unique=True)
@@ -120,6 +121,7 @@ class SessionRecording(db.Model):
 class RecordingBookmark(db.Model):
     """Bookmarks/chapters within recordings"""
     __tablename__ = 'recording_bookmarks'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     recording_id = db.Column(db.Integer, db.ForeignKey('session_recordings.id'), nullable=False)
@@ -175,6 +177,7 @@ class RecordingBookmark(db.Model):
 class RecordingView(db.Model):
     """Track recording views for analytics"""
     __tablename__ = 'recording_views'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     recording_id = db.Column(db.Integer, db.ForeignKey('session_recordings.id'), nullable=False)
@@ -217,6 +220,7 @@ class RecordingView(db.Model):
 class RecordingTranscript(db.Model):
     """Transcripts of session recordings"""
     __tablename__ = 'recording_transcripts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     recording_id = db.Column(db.Integer, db.ForeignKey('session_recordings.id'), nullable=False, unique=True)

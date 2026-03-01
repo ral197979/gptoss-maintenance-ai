@@ -12,6 +12,9 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Module-level socketio instance
+socketio = SocketIO(cors_allowed_origins="*")
+
 # Dictionary to track online users
 online_users = {}
 

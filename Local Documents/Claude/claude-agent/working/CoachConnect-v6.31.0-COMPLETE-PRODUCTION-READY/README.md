@@ -1,159 +1,135 @@
-# CoachConnect
+# CoachConnect v6.31.0
 
-A full-stack coaching marketplace platform. Connects coaches with clients for session booking, payments, messaging, and progress tracking.
+A full-stack coaching marketplace platform built with Flask (Python) and React.js.
 
-**Version:** 1.0.0
-**Stack:** Flask (Python) + React 18 + PostgreSQL + Redis
-
----
-
-## Quick Start
-
-### Prerequisites
+## Prerequisites
 
 - Python 3.9+
 - Node.js 18+
-- PostgreSQL 13+
-- Redis 6+
+- PostgreSQL 14+ (or SQLite for development)
+- Redis (optional, for caching and rate limiting)
+
+## Quick Start
 
 ### Backend
 
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate
+source venv/bin/activate   # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env   # Edit with your credentials
-flask db upgrade
+cp .env.example .env       # Edit with your credentials
 python run.py
 ```
+
+The API starts on `http://localhost:5000`. A health check is available at `/health`.
 
 ### Frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # Edit API URL
+cp .env.example .env       # Edit with your API URL
 npm start
 ```
 
-### Background Jobs (optional)
-
-```bash
-cd backend
-celery -A app.celery_app worker --loglevel=info
-```
-
----
+The app starts on `http://localhost:3000`.
 
 ## Project Structure
 
 ```
 backend/
   app/
-    routes/        # 47 API blueprint modules
-    models/        # SQLAlchemy models
-    services/      # Business logic
-    email/         # Email templates and service
-    middleware/     # Auth, tenant isolation, rate limiting
-    config/        # App configuration
-  migrations/      # Alembic database migrations
-  tests/           # pytest test suite
+    models/        210+ SQLAlchemy models
+    routes/        47 blueprint route groups (500+ endpoints)
+    services/      Business logic services
+    email/         Email service (SMTP)
+    config/        Marketplace configuration
+  tests/           Pytest test suite
+  run.py           Application entry point
   requirements.txt
-  run.py           # Entry point
 
 frontend/
+  public/          Static assets, manifest, service worker
   src/
-    pages/         # Route-level components
-    components/    # Reusable UI components
-    contexts/      # React context providers (Auth, WebSocket, etc.)
-    services/      # API client modules
-    utils/         # Utility functions
-    i18n/          # Internationalization (EN, ES)
-    styles/        # Tailwind CSS
-  public/
+    components/    Reusable UI components
+    contexts/      React contexts (auth, analytics, i18n, etc.)
+    pages/         Page-level components (lazy-loaded)
+    services/      API client services
+    utils/         Utility functions
   package.json
 ```
 
----
+## Configuration
 
-## Environment Variables
+All configuration is managed through environment variables. See:
 
-### Backend (`backend/.env`)
+- `backend/.env.example` — Backend configuration (database, JWT, Stripe, email, etc.)
+- `frontend/.env.example` — Frontend configuration (API URL, Stripe public key, Firebase, etc.)
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `SECRET_KEY` | Yes (prod) | Flask secret key |
-| `JWT_SECRET_KEY` | Yes (prod) | JWT signing key |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `REDIS_URL` | No | Redis URL (default: localhost:6379) |
-| `SMTP_SERVER` | For email | SMTP host |
-| `SMTP_PORT` | For email | SMTP port |
-| `SMTP_USERNAME` | For email | SMTP user |
-| `SMTP_PASSWORD` | For email | SMTP password |
-| `STRIPE_SECRET_KEY` | For payments | Stripe API key |
-| `STRIPE_WEBHOOK_SECRET` | For payments | Webhook verification |
-| `ALLOWED_ORIGINS` | Recommended | CORS allowed origins (comma-separated) |
-| `SENTRY_DSN` | Optional | Error tracking |
-| `FRONTEND_URL` | Optional | Frontend URL for email links |
+### Required for Production
 
-### Frontend (`frontend/.env`)
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `REACT_APP_API_URL` | Yes | Backend API URL |
-| `REACT_APP_STRIPE_PUBLISHABLE_KEY` | For payments | Stripe public key |
-
-See `backend/.env.example` and `frontend/.env.example` for complete lists.
-
----
-
-## Key Features
-
-- **Authentication**: JWT with refresh tokens, email verification, password reset
-- **Coach Listings**: Create, search, filter, and book coaching sessions
-- **Payments**: Stripe integration with Connect for coach payouts
-- **Messaging**: Real-time WebSocket-based conversations
-- **Admin Panel**: User management, analytics, content moderation
-- **Multi-language**: English and Spanish (i18next)
-- **Mobile**: Capacitor-ready for iOS/Android builds
-
----
+| Variable | Description |
+|----------|-------------|
+| `SECRET_KEY` | Flask secret key |
+| `JWT_SECRET_KEY` | JWT signing key |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `ALLOWED_ORIGINS` | CORS allowed origins (comma-separated) |
+| `STRIPE_SECRET_KEY` | Stripe payment processing |
 
 ## Testing
 
 ```bash
 cd backend
-pytest                          # Full suite
-pytest -m smoke                 # Smoke tests only
-pytest --cov=app --cov-report=html  # With coverage
+pytest                           # Full test suite
+pytest -m smoke                  # Smoke tests only
+pytest --cov=app --cov-report=html  # With coverage report
 ```
 
----
+## Building for Production
 
-## Deployment
+### Frontend
 
-1. Set all required environment variables
-2. Run database migrations: `flask db upgrade`
-3. Build frontend: `cd frontend && npm run build`
-4. Serve backend with gunicorn: `gunicorn -w 4 -b 0.0.0.0:5000 run:app`
-5. Serve frontend build with nginx or similar
-6. Start Celery worker for background jobs
+```bash
+cd frontend
+npm run build
+```
 
-See `DOCUMENTATION/PRODUCTION-READINESS-ASSESSMENT.md` for detailed deployment guide.
+The production build is output to `frontend/build/`.
 
----
+### Backend
 
-## Documentation
+Set the following environment variables for production:
 
-Additional guides in `/DOCUMENTATION/`:
+```bash
+FLASK_ENV=production
+SECRET_KEY=<random-secret>
+JWT_SECRET_KEY=<random-jwt-secret>
+DATABASE_URL=postgresql://user:pass@host:5432/coachconnect
+ALLOWED_ORIGINS=https://your-domain.com
+```
 
-- `IMPLEMENTATION-GUIDE.md` — Setup walkthrough
-- `PRODUCTION-READINESS-ASSESSMENT.md` — Deployment checklist
-- `MOBILE-DEPLOYMENT-READINESS.md` — iOS/Android build guide
-- `PLATFORM-CAPABILITIES-REPORT.md` — Full feature list
+## Key Features
 
----
+- User registration and authentication (JWT with refresh tokens)
+- Coach profiles and service listings
+- Session booking and scheduling
+- Real-time messaging (WebSocket)
+- Payment processing (Stripe Connect)
+- Progress tracking and goal setting
+- Admin dashboard and analytics
+- Multi-language support (i18n)
+- Push notifications (Web Push / Firebase)
+- Mobile-responsive design (PWA-ready)
+
+## Security
+
+- JWT authentication with 1-hour access tokens and 30-day refresh tokens
+- Rate limiting (1000/hour, 100/minute per IP)
+- Security headers (X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, HSTS)
+- CORS configuration with explicit origin allowlist in production
+- Bcrypt password hashing
+- Multi-tenant data isolation
 
 ## License
 

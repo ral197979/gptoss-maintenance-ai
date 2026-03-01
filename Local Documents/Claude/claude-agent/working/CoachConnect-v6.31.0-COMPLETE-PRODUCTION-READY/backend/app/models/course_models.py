@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Course(db.Model):
     """Online courses created by coaches"""
     __tablename__ = 'courses'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -180,6 +181,7 @@ class CourseModule(db.Model):
     # Unique constraint
     __table_args__ = (
         db.Index('idx_course_module_order', 'course_id', 'display_order'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -261,6 +263,7 @@ class Lesson(db.Model):
     # Index
     __table_args__ = (
         db.Index('idx_module_lesson_order', 'module_id', 'display_order'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -307,6 +310,7 @@ class Lesson(db.Model):
 class ContentLibrary(db.Model):
     """Reusable content modules"""
     __tablename__ = 'content_library'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

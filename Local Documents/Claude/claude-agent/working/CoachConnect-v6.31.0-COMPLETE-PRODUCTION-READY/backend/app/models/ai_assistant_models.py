@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class AIAssistant(db.Model):
     """AI coaching assistant configuration"""
     __tablename__ = 'ai_assistants'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -94,6 +95,7 @@ class AIAssistant(db.Model):
 class AIConversation(db.Model):
     """AI assistant conversation sessions"""
     __tablename__ = 'ai_conversations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     assistant_id = db.Column(db.Integer, db.ForeignKey('ai_assistants.id'), nullable=False)
@@ -149,6 +151,7 @@ class AIConversation(db.Model):
 class AIMessage(db.Model):
     """Individual messages in AI conversations"""
     __tablename__ = 'ai_messages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     conversation_id = db.Column(db.Integer, db.ForeignKey('ai_conversations.id'), nullable=False)
@@ -210,6 +213,7 @@ class AIMessage(db.Model):
 class AITrainingData(db.Model):
     """Training data for personalizing AI assistant"""
     __tablename__ = 'ai_training_data'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     assistant_id = db.Column(db.Integer, db.ForeignKey('ai_assistants.id'), nullable=False)

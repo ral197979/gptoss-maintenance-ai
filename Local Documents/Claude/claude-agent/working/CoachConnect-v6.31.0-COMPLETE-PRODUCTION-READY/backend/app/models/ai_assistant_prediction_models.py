@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class AIGoalRecommendation(db.Model):
     """AI-generated goal recommendations"""
     __tablename__ = 'ai_goal_recommendations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -156,6 +157,7 @@ class AIGoalRecommendation(db.Model):
 class AIProgressPrediction(db.Model):
     """AI-powered progress forecasting"""
     __tablename__ = 'ai_progress_predictions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     goal_id = db.Column(db.Integer, db.ForeignKey('goals.id'), nullable=False, index=True)
@@ -307,6 +309,7 @@ class AIProgressPrediction(db.Model):
 class AIClientRiskAlert(db.Model):
     """AI-generated client risk alerts"""
     __tablename__ = 'ai_client_risk_alerts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -429,6 +432,7 @@ class AIClientRiskAlert(db.Model):
 class AIActionPlan(db.Model):
     """AI-generated personalized action plans"""
     __tablename__ = 'ai_action_plans'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -689,6 +693,7 @@ class AIAssistantAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'analytics_date', name='uq_coach_date_ai'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

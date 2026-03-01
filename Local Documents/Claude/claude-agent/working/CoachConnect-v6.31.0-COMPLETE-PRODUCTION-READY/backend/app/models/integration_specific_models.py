@@ -46,6 +46,7 @@ class CalendarSyncEvent(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('integration_id', 'external_event_id', name='uq_integration_event'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -72,6 +73,7 @@ class CalendarSyncEvent(db.Model):
 class PaymentGatewayTransaction(db.Model):
     """Payment gateway transaction records"""
     __tablename__ = 'payment_gateway_transactions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     integration_id = db.Column(db.Integer, db.ForeignKey('user_integrations.id'), nullable=False)
@@ -100,7 +102,7 @@ class PaymentGatewayTransaction(db.Model):
     customer_name = db.Column(db.String(255))
     
     # Metadata
-    metadata = db.Column(JSON, default={})
+    extra_data = db.Column('metadata', JSON, default={})
     
     # Timestamps
     transaction_date = db.Column(db.DateTime, nullable=False)
@@ -133,7 +135,7 @@ class PaymentGatewayTransaction(db.Model):
                 'email': self.customer_email,
                 'name': self.customer_name
             },
-            'metadata': self.metadata,
+            'metadata': self.extra_data,
             'transaction_date': self.transaction_date.isoformat() if self.transaction_date else None
         }
 
@@ -182,6 +184,7 @@ class CRMContact(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('integration_id', 'external_contact_id', name='uq_integration_crm_contact'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -214,6 +217,7 @@ class CRMContact(db.Model):
 class CommunicationMessage(db.Model):
     """Communication platform messages"""
     __tablename__ = 'communication_messages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     integration_id = db.Column(db.Integer, db.ForeignKey('user_integrations.id'), nullable=False)
@@ -237,7 +241,7 @@ class CommunicationMessage(db.Model):
     delivery_status = db.Column(db.String(50))  # sent, delivered, read, failed
     
     # Metadata
-    metadata = db.Column(JSON, default={})
+    extra_data = db.Column('metadata', JSON, default={})
     
     # Timestamps
     sent_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -326,6 +330,7 @@ class WearableActivitySync(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('integration_id', 'activity_date', 'activity_type', name='uq_wearable_activity'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -364,6 +369,7 @@ class WearableActivitySync(db.Model):
 class AutomationWorkflow(db.Model):
     """Automation workflows and triggers"""
     __tablename__ = 'automation_workflows'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

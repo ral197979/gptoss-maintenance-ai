@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 class APIOverage(db.Model):
     """Track API usage overages for billing"""
     __tablename__ = 'api_overages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     api_key_id = db.Column(db.Integer, db.ForeignKey('api_keys.id'), nullable=False)

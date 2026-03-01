@@ -71,6 +71,7 @@ class SessionFormat(enum.Enum):
 class CoachProfile(db.Model):
     """Extended profile for coaches with credentials and specialties"""
     __tablename__ = 'coach_profiles'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False)
@@ -156,6 +157,7 @@ class CoachProfile(db.Model):
 class CoachingSession(db.Model):
     """Represents a coaching session/program listing"""
     __tablename__ = 'coaching_sessions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     listing_id = db.Column(db.Integer, db.ForeignKey('listings.id'), nullable=False)
@@ -214,6 +216,7 @@ class CoachingSession(db.Model):
 class CoachingBooking(db.Model):
     """Booking for coaching sessions"""
     __tablename__ = 'coaching_bookings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -287,6 +290,7 @@ class CoachingBooking(db.Model):
 class ClientProgress(db.Model):
     """Track client progress across coaching sessions"""
     __tablename__ = 'client_progress'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -338,6 +342,7 @@ class ClientProgress(db.Model):
 class Testimonial(db.Model):
     """Client testimonials for coaches"""
     __tablename__ = 'testimonials'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -387,6 +392,7 @@ class Testimonial(db.Model):
 class Conversation(db.Model):
     """Conversation between user and coach"""
     __tablename__ = 'conversations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     user_id = db.Column(db.String(36), db.ForeignKey('users.id'), nullable=False)
@@ -414,6 +420,7 @@ class Conversation(db.Model):
 class Message(db.Model):
     """Individual message in a conversation"""
     __tablename__ = 'messages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     conversation_id = db.Column(db.String(36), db.ForeignKey('conversations.id'), nullable=False)
@@ -447,6 +454,7 @@ class Message(db.Model):
 class Review(db.Model):
     """Coach reviews and ratings"""
     __tablename__ = 'reviews'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     coach_id = db.Column(db.String(36), db.ForeignKey('coach_profiles.id'), nullable=False)

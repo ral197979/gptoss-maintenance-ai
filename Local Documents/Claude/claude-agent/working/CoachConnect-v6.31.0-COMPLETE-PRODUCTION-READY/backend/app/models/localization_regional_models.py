@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class RegionalSettings(db.Model):
     """Regional/country-specific settings"""
     __tablename__ = 'regional_settings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -150,6 +151,7 @@ class RegionalSettings(db.Model):
 class UserRegionalPreference(db.Model):
     """User regional/localization preferences"""
     __tablename__ = 'user_regional_preferences'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -252,6 +254,7 @@ class CurrencyExchangeRate(db.Model):
     # Index for fast lookup
     __table_args__ = (
         db.Index('idx_currency_pair', 'from_currency', 'to_currency', 'is_active'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -287,7 +290,7 @@ class LocalizedContent(db.Model):
     # Content
     title = db.Column(db.String(500))
     content = db.Column(db.Text)
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     # Additional fields like images, links, etc.
     
     # SEO
@@ -312,6 +315,7 @@ class LocalizedContent(db.Model):
     __table_args__ = (
         db.UniqueConstraint('content_key', 'language_code', 'country_code', 
                           name='uq_content_locale'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -326,7 +330,7 @@ class LocalizedContent(db.Model):
             'content': {
                 'title': self.title,
                 'body': self.content,
-                'metadata': self.metadata
+                'metadata': self.extra_data
             },
             'seo': {
                 'title': self.meta_title,
@@ -346,6 +350,7 @@ class LocalizedContent(db.Model):
 class PaymentMethodLocalization(db.Model):
     """Region-specific payment method configurations"""
     __tablename__ = 'payment_method_localizations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -476,6 +481,7 @@ class LocalizationAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('analytics_date', 'country_code', name='uq_date_country'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 class SessionInsight(db.Model):
     """AI-generated insights for coaching sessions"""
     __tablename__ = 'session_insights'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'), nullable=False, unique=True)

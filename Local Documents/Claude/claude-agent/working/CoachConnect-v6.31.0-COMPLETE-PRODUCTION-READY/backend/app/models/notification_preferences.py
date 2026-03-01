@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class NotificationPreferences(db.Model):
     """Granular notification preferences per user"""
     __tablename__ = 'notification_preferences'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)

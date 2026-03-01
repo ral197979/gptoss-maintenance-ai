@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class AssessmentForm(db.Model):
     """Custom evaluation/assessment forms"""
     __tablename__ = 'assessment_forms'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -77,6 +78,7 @@ class AssessmentForm(db.Model):
 class Assessment(db.Model):
     """Individual assessment/evaluation instances"""
     __tablename__ = 'assessments'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     form_id = db.Column(db.Integer, db.ForeignKey('assessment_forms.id'), nullable=False)
@@ -152,6 +154,7 @@ class Assessment(db.Model):
 class Goal(db.Model):
     """Client goals tracked over time"""
     __tablename__ = 'goals'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -243,6 +246,7 @@ class Goal(db.Model):
 class ProgressNote(db.Model):
     """Progress notes and observations"""
     __tablename__ = 'progress_notes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

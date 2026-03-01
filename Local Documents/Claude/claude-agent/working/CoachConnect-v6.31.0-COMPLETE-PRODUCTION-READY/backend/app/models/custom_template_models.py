@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SessionTemplate(db.Model):
     """Reusable session plan templates"""
     __tablename__ = 'session_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     creator_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -102,6 +103,7 @@ class SessionTemplate(db.Model):
 class ExerciseLibrary(db.Model):
     """Library of exercises, drills, and activities"""
     __tablename__ = 'exercise_library'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     creator_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -200,6 +202,7 @@ class ExerciseLibrary(db.Model):
 class TemplateCollection(db.Model):
     """Collections of templates and exercises"""
     __tablename__ = 'template_collections'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     creator_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -248,6 +251,7 @@ class TemplateCollection(db.Model):
 class SessionFromTemplate(db.Model):
     """Track sessions created from templates"""
     __tablename__ = 'sessions_from_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     template_id = db.Column(db.Integer, db.ForeignKey('session_templates.id'), nullable=False)

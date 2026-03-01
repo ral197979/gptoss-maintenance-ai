@@ -78,6 +78,7 @@ class VideoProvider(enum.Enum):
 class SessionLocation(db.Model):
     """Physical locations for in-person coaching sessions"""
     __tablename__ = 'session_locations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -150,6 +151,7 @@ class SessionLocation(db.Model):
 class SessionParticipant(db.Model):
     """Participants in group coaching sessions"""
     __tablename__ = 'session_participants'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'), nullable=False)
@@ -213,6 +215,7 @@ class SessionParticipant(db.Model):
 class VideoRecording(db.Model):
     """Recordings of coaching sessions"""
     __tablename__ = 'video_recordings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'), nullable=False)
@@ -300,6 +303,7 @@ class EnhancedCoachingBooking(db.Model):
     Extends base CoachingBooking with new features
     """
     __tablename__ = 'enhanced_coaching_bookings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'), unique=True)
@@ -376,3 +380,7 @@ class EnhancedCoachingBooking(db.Model):
             'screen_share_enabled': self.screen_share_enabled,
             'whiteboard_enabled': self.whiteboard_enabled,
         }
+
+
+# Alias for backward compatibility
+Location = SessionLocation

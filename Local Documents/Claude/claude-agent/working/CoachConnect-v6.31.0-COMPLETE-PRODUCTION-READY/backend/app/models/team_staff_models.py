@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class StaffMember(db.Model):
     """Staff member profiles"""
     __tablename__ = 'staff_members'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -54,6 +55,7 @@ class StaffMember(db.Model):
 class Role(db.Model):
     """Role definitions"""
     __tablename__ = 'roles'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     name = db.Column(db.String(100), nullable=False)
@@ -70,6 +72,7 @@ class Role(db.Model):
 class ClientAssignment(db.Model):
     """Client assignments"""
     __tablename__ = 'client_assignments'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     staff_id = db.Column(db.Integer, db.ForeignKey('staff_members.id'), nullable=False, index=True)
@@ -97,6 +100,7 @@ class ClientAssignment(db.Model):
 class Team(db.Model):
     """Teams"""
     __tablename__ = 'teams'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     name = db.Column(db.String(255), nullable=False)
@@ -120,6 +124,7 @@ class Team(db.Model):
 class StaffSchedule(db.Model):
     """Staff scheduling"""
     __tablename__ = 'staff_schedules'
+    __table_args__ = {'extend_existing': True}
     id = db.Column(db.Integer, primary_key=True)
     staff_id = db.Column(db.Integer, db.ForeignKey('staff_members.id'), nullable=False, index=True)
     schedule_type = db.Column(db.String(50), default='recurring')

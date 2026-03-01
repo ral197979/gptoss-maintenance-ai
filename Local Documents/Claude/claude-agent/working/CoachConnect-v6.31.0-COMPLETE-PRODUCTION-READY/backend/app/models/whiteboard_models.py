@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON, ARRAY
 class Whiteboard(db.Model):
     """Whiteboard sessions for real-time collaboration"""
     __tablename__ = 'whiteboards'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     booking_id = db.Column(db.Integer, db.ForeignKey('coaching_bookings.id'))
@@ -87,6 +88,7 @@ class Whiteboard(db.Model):
 class WhiteboardStroke(db.Model):
     """Individual drawing strokes for versioning and replay"""
     __tablename__ = 'whiteboard_strokes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     whiteboard_id = db.Column(db.Integer, db.ForeignKey('whiteboards.id'), nullable=False)
@@ -145,6 +147,7 @@ class WhiteboardStroke(db.Model):
 class WhiteboardTemplate(db.Model):
     """Reusable whiteboard templates"""
     __tablename__ = 'whiteboard_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     creator_id = db.Column(db.Integer, db.ForeignKey('users.id'))

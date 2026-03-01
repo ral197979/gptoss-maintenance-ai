@@ -48,6 +48,7 @@ class RevenueMetric(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'metric_date', 'period_type', name='uq_coach_metric_date'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -123,6 +124,7 @@ class ClientLifecycleMetric(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'client_id', name='uq_coach_client_lifecycle'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -163,6 +165,7 @@ class ClientLifecycleMetric(db.Model):
 class PerformanceBenchmark(db.Model):
     """Industry and peer performance benchmarks"""
     __tablename__ = 'performance_benchmarks'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -229,6 +232,7 @@ class PerformanceBenchmark(db.Model):
 class RevenueForecast(db.Model):
     """Revenue forecasting and predictions"""
     __tablename__ = 'revenue_forecasts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

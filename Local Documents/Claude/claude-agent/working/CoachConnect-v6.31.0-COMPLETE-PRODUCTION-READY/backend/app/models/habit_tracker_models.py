@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Habit(db.Model):
     """Trackable habits for clients"""
     __tablename__ = 'habits'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -126,6 +127,7 @@ class HabitLog(db.Model):
     # Unique constraint: one log per habit per day
     __table_args__ = (
         db.UniqueConstraint('habit_id', 'log_date', name='uq_habit_log_date'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -147,6 +149,7 @@ class HabitLog(db.Model):
 class HabitStreak(db.Model):
     """Streak records and milestones"""
     __tablename__ = 'habit_streaks'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     habit_id = db.Column(db.Integer, db.ForeignKey('habits.id'), nullable=False)
@@ -188,6 +191,7 @@ class HabitStreak(db.Model):
 class HabitTemplate(db.Model):
     """Pre-made habit templates"""
     __tablename__ = 'habit_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     creator_id = db.Column(db.Integer, db.ForeignKey('users.id'))

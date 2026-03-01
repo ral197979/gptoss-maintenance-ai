@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class GroupClass(db.Model):
     """Recurring group classes and workshops"""
     __tablename__ = 'group_classes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -183,6 +184,7 @@ class GroupClass(db.Model):
 class ClassOccurrence(db.Model):
     """Individual instances of recurring group classes"""
     __tablename__ = 'class_occurrences'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     group_class_id = db.Column(db.Integer, db.ForeignKey('group_classes.id'), nullable=False, index=True)
@@ -298,6 +300,7 @@ class ClassRegistration(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('class_occurrence_id', 'user_id', name='uq_occurrence_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -331,6 +334,7 @@ class ClassRegistration(db.Model):
 class Resource(db.Model):
     """Bookable resources (studios, courts, rooms, equipment)"""
     __tablename__ = 'resources'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -439,6 +443,7 @@ class Resource(db.Model):
 class ResourceBooking(db.Model):
     """Resource reservations"""
     __tablename__ = 'resource_bookings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     resource_id = db.Column(db.Integer, db.ForeignKey('resources.id'), nullable=False, index=True)
@@ -513,6 +518,7 @@ class ResourceBooking(db.Model):
 class Waitlist(db.Model):
     """Waitlist for fully booked sessions"""
     __tablename__ = 'waitlists'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)

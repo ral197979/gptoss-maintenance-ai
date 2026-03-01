@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class GoalBoard(db.Model):
     """Visual goal boards for organizing client goals"""
     __tablename__ = 'goal_boards'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -72,6 +73,7 @@ class GoalBoard(db.Model):
 class GoalMilestone(db.Model):
     """Milestones with celebrations for goals"""
     __tablename__ = 'goal_milestones'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     goal_id = db.Column(db.Integer, db.ForeignKey('goals.id'), nullable=False)
@@ -127,6 +129,7 @@ class GoalMilestone(db.Model):
 class GoalUpdate(db.Model):
     """Progress updates and check-ins for goals"""
     __tablename__ = 'goal_updates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     goal_id = db.Column(db.Integer, db.ForeignKey('goals.id'), nullable=False)
@@ -171,6 +174,7 @@ class GoalUpdate(db.Model):
 class GoalTemplate(db.Model):
     """Reusable goal templates"""
     __tablename__ = 'goal_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     creator_id = db.Column(db.Integer, db.ForeignKey('users.id'))

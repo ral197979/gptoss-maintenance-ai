@@ -258,7 +258,6 @@ class OfflineSyncManager {
       try {
         callback(event, data);
       } catch (error) {
-        console.error('Listener error:', error);
       }
     });
   }

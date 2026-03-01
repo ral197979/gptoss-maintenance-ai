@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Leaderboard(db.Model):
     """Community and program leaderboards"""
     __tablename__ = 'leaderboards'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -85,6 +86,7 @@ class LeaderboardEntry(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('leaderboard_id', 'user_id', name='uq_leaderboard_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -106,6 +108,7 @@ class LeaderboardEntry(db.Model):
 class CommunityEvent(db.Model):
     """Community events"""
     __tablename__ = 'community_events'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     community_id = db.Column(db.Integer, db.ForeignKey('communities.id'), nullable=False)
@@ -210,6 +213,7 @@ class EventRSVP(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('event_id', 'user_id', name='uq_event_user_rsvp'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -228,6 +232,7 @@ class EventRSVP(db.Model):
 class SharedResource(db.Model):
     """Shared resources in community"""
     __tablename__ = 'shared_resources'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     community_id = db.Column(db.Integer, db.ForeignKey('communities.id'), nullable=False)
@@ -322,6 +327,7 @@ class MemberConnection(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('user_id', 'connected_user_id', name='uq_user_connection'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

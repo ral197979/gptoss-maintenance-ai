@@ -66,7 +66,6 @@ export const AuthProvider = ({ children }) => {
       setUser(response.data.user);
       setIsAuthenticated(true);
     } catch (error) {
-      console.error('Failed to load user:', error);
       logout();
     } finally {
       setLoading(false);

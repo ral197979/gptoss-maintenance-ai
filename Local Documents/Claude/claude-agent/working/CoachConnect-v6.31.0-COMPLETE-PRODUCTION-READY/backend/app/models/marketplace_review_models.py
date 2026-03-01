@@ -66,6 +66,7 @@ class CoachReview(db.Model):
     # Unique constraint - one review per booking
     __table_args__ = (
         db.UniqueConstraint('booking_id', name='uq_booking_review'),
+        {'extend_existing': True},
     )
     
     def to_dict(self, include_client=True):
@@ -103,6 +104,7 @@ class CoachReview(db.Model):
 class CoachVerification(db.Model):
     """Coach verification and trust badges"""
     __tablename__ = 'coach_verifications'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, unique=True)
@@ -195,6 +197,7 @@ class CoachVerification(db.Model):
 class CoachBadge(db.Model):
     """Achievement badges for coaches"""
     __tablename__ = 'coach_badges'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -265,6 +268,7 @@ class CoachBadgeAward(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'badge_id', name='uq_coach_badge'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -300,6 +304,7 @@ class ReviewHelpful(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('review_id', 'user_id', name='uq_review_user_vote'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

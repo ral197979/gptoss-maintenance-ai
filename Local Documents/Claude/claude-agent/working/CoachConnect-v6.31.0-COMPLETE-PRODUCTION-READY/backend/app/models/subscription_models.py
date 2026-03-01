@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SubscriptionPlan(db.Model):
     """Subscription plan templates"""
     __tablename__ = 'subscription_plans'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -102,6 +103,7 @@ class SubscriptionPlan(db.Model):
 class Subscription(db.Model):
     """Active subscriptions"""
     __tablename__ = 'subscriptions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     plan_id = db.Column(db.Integer, db.ForeignKey('subscription_plans.id'), nullable=False)
@@ -153,7 +155,7 @@ class Subscription(db.Model):
     discount_amount = db.Column(db.Float)
     
     # Metadata
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     
     # Timestamps
     started_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -213,6 +215,7 @@ class Subscription(db.Model):
 class SubscriptionInvoice(db.Model):
     """Invoices for subscription billing"""
     __tablename__ = 'subscription_invoices'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     subscription_id = db.Column(db.Integer, db.ForeignKey('subscriptions.id'), nullable=False)
@@ -295,6 +298,7 @@ class SubscriptionInvoice(db.Model):
 class SubscriptionEvent(db.Model):
     """Subscription lifecycle events"""
     __tablename__ = 'subscription_events'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     subscription_id = db.Column(db.Integer, db.ForeignKey('subscriptions.id'), nullable=False)
@@ -305,7 +309,7 @@ class SubscriptionEvent(db.Model):
     
     # Details
     description = db.Column(db.Text)
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     
     # Timestamp
     occurred_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
@@ -319,6 +323,6 @@ class SubscriptionEvent(db.Model):
             'subscription_id': self.subscription_id,
             'event_type': self.event_type,
             'description': self.description,
-            'metadata': self.metadata,
+            'metadata': self.extra_data,
             'occurred_at': self.occurred_at.isoformat() if self.occurred_at else None
         }

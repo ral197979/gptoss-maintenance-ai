@@ -58,6 +58,7 @@ class CalendarConnection(db.Model):
     __table_args__ = (
         db.Index('idx_user_provider', 'user_id', 'provider'),
         db.Index('idx_user_active', 'user_id', 'is_active'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):
@@ -134,6 +135,7 @@ class CalendarEvent(db.Model):
     __table_args__ = (
         db.Index('idx_connection_booking', 'calendar_connection_id', 'booking_id'),
         db.Index('idx_provider_event', 'provider_event_id'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

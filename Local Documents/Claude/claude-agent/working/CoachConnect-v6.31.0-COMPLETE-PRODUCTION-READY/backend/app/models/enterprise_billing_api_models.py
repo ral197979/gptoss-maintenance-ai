@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class OrganizationBilling(db.Model):
     """Organization-level billing configuration"""
     __tablename__ = 'organization_billing'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False, unique=True)
@@ -137,7 +138,7 @@ class UsageMetric(db.Model):
     total_cost = db.Column(db.Float)
     
     # Metadata
-    metadata = db.Column(db.JSON, default={})
+    extra_data = db.Column('metadata', db.JSON, default={})
     
     # Timestamps
     recorded_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
@@ -148,6 +149,7 @@ class UsageMetric(db.Model):
     # Index for queries
     __table_args__ = (
         db.Index('idx_org_metric_period', 'organization_id', 'metric_name', 'period_start'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -174,6 +176,7 @@ class UsageMetric(db.Model):
 class OrganizationInvoice(db.Model):
     """Invoices for organizations"""
     __tablename__ = 'organization_invoices'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -258,6 +261,7 @@ class OrganizationInvoice(db.Model):
 class APIKey(db.Model):
     """API keys for programmatic access"""
     __tablename__ = 'api_keys'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -326,6 +330,7 @@ class APIKey(db.Model):
 class OrganizationWebhook(db.Model):
     """Webhook endpoints for organization events"""
     __tablename__ = 'organization_webhooks'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)

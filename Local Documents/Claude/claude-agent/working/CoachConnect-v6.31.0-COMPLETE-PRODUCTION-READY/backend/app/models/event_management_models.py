@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class EventChatMessage(db.Model):
     """Live chat messages during events"""
     __tablename__ = 'event_chat_messages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False, index=True)
@@ -67,6 +68,7 @@ class EventChatMessage(db.Model):
 class EventRecording(db.Model):
     """Event recordings and replays"""
     __tablename__ = 'event_recordings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)
@@ -217,6 +219,7 @@ class EventAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('event_id', 'analytics_date', name='uq_event_date'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -257,6 +260,7 @@ class EventAnalytics(db.Model):
 class EventLandingPage(db.Model):
     """Custom landing pages for events"""
     __tablename__ = 'event_landing_pages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False, unique=True)
@@ -377,6 +381,7 @@ class EventLandingPage(db.Model):
 class EventReminder(db.Model):
     """Email/SMS reminders for events"""
     __tablename__ = 'event_reminders'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)

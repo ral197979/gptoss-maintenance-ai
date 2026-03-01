@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class AutomatedReport(db.Model):
     """Scheduled automated business reports"""
     __tablename__ = 'automated_reports'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -91,6 +92,7 @@ class AutomatedReport(db.Model):
 class ReportSnapshot(db.Model):
     """Historical snapshots of generated reports"""
     __tablename__ = 'report_snapshots'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     report_id = db.Column(db.Integer, db.ForeignKey('automated_reports.id'), nullable=False)
@@ -151,6 +153,7 @@ class ReportSnapshot(db.Model):
 class Cohort(db.Model):
     """Client cohorts for retention analysis"""
     __tablename__ = 'cohorts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -222,6 +225,7 @@ class Cohort(db.Model):
 class KPITarget(db.Model):
     """Key Performance Indicator targets and tracking"""
     __tablename__ = 'kpi_targets'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)

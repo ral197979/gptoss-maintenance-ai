@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SalesFunnel(db.Model):
     """Multi-step conversion funnels"""
     __tablename__ = 'sales_funnels'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -82,6 +83,7 @@ class SalesFunnel(db.Model):
 class ReferralProgram(db.Model):
     """Referral programs for viral growth"""
     __tablename__ = 'referral_programs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -175,6 +177,7 @@ class ReferralProgram(db.Model):
 class Referral(db.Model):
     """Individual referral tracking"""
     __tablename__ = 'referrals'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     program_id = db.Column(db.Integer, db.ForeignKey('referral_programs.id'), nullable=False)
@@ -254,6 +257,7 @@ class Referral(db.Model):
 class AffiliateProgram(db.Model):
     """Affiliate/partner programs"""
     __tablename__ = 'affiliate_programs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -344,6 +348,7 @@ class AffiliateProgram(db.Model):
 class Affiliate(db.Model):
     """Individual affiliate partners"""
     __tablename__ = 'affiliates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     program_id = db.Column(db.Integer, db.ForeignKey('affiliate_programs.id'), nullable=False)
@@ -427,6 +432,7 @@ class Affiliate(db.Model):
 class SocialPost(db.Model):
     """Scheduled social media posts"""
     __tablename__ = 'social_posts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -568,6 +574,7 @@ class MarketingAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'analytics_date', name='uq_coach_date_marketing'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

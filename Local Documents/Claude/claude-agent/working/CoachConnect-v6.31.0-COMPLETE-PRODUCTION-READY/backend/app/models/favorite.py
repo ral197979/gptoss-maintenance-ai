@@ -36,6 +36,7 @@ class Favorite(db.Model):
     __table_args__ = (
         db.Index('idx_user_listing', 'user_id', 'listing_id'),
         db.Index('idx_user_deleted', 'user_id', 'is_deleted'),
+        {'extend_existing': True},
     )
     
     def __repr__(self):

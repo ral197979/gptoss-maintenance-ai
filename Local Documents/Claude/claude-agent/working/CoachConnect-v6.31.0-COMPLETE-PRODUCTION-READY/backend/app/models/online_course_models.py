@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Course(db.Model):
     """Online courses created by coaches"""
     __tablename__ = 'courses'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -162,6 +163,7 @@ class Course(db.Model):
 class CourseModule(db.Model):
     """Course modules/sections"""
     __tablename__ = 'course_modules'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False)
@@ -202,6 +204,7 @@ class CourseModule(db.Model):
 class Lesson(db.Model):
     """Individual lessons within modules"""
     __tablename__ = 'lessons'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     module_id = db.Column(db.Integer, db.ForeignKey('course_modules.id'), nullable=False)
@@ -341,6 +344,7 @@ class CourseEnrollment(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('course_id', 'student_id', name='uq_course_student'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -412,6 +416,7 @@ class LessonProgress(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('enrollment_id', 'lesson_id', name='uq_enrollment_lesson'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

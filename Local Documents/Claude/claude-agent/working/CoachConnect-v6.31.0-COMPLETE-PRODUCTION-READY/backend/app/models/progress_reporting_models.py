@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class ProgressReport(db.Model):
     """Automated progress reports"""
     __tablename__ = 'progress_reports'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -146,6 +147,7 @@ class ProgressReport(db.Model):
 class ProgressDashboard(db.Model):
     """Client progress dashboard configuration"""
     __tablename__ = 'progress_dashboards'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -235,6 +237,7 @@ class ProgressDashboard(db.Model):
 class ProgressExport(db.Model):
     """Progress report exports and shares"""
     __tablename__ = 'progress_exports'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -345,6 +348,7 @@ class ProgressExport(db.Model):
 class ProgressAlert(db.Model):
     """Automated alerts for progress changes"""
     __tablename__ = 'progress_alerts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -478,6 +482,7 @@ class ProgressAnalytics(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('coach_id', 'analytics_date', name='uq_coach_date_progress'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

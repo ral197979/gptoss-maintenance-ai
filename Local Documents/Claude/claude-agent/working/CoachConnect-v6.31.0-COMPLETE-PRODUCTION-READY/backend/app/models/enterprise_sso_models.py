@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SSOProvider(db.Model):
     """SSO provider configuration for organizations"""
     __tablename__ = 'sso_providers'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -110,6 +111,7 @@ class SSOProvider(db.Model):
 class SSOSession(db.Model):
     """SSO login sessions"""
     __tablename__ = 'sso_sessions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     provider_id = db.Column(db.Integer, db.ForeignKey('sso_providers.id'), nullable=False)
@@ -164,6 +166,7 @@ class SSOSession(db.Model):
 class DirectorySync(db.Model):
     """Directory synchronization (e.g., Azure AD, Okta)"""
     __tablename__ = 'directory_syncs'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False)
@@ -249,6 +252,7 @@ class DirectorySync(db.Model):
 class MFAConfiguration(db.Model):
     """Multi-factor authentication settings"""
     __tablename__ = 'mfa_configurations'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     organization_id = db.Column(db.Integer, db.ForeignKey('organizations.id'), nullable=False, unique=True)

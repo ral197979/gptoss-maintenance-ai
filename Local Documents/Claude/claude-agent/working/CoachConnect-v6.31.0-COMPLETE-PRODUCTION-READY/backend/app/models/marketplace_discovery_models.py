@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class FeaturedListing(db.Model):
     """Premium featured coach listings"""
     __tablename__ = 'featured_listings'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -78,6 +79,7 @@ class FeaturedListing(db.Model):
 class MarketplaceSearch(db.Model):
     """Search queries and analytics"""
     __tablename__ = 'marketplace_searches'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -127,6 +129,7 @@ class MarketplaceSearch(db.Model):
 class CoachProfileView(db.Model):
     """Profile view analytics"""
     __tablename__ = 'coach_profile_views'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -191,6 +194,7 @@ class CoachProfileView(db.Model):
 class InstantBookingLead(db.Model):
     """Leads from instant booking (no account required)"""
     __tablename__ = 'instant_booking_leads'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -263,6 +267,7 @@ class InstantBookingLead(db.Model):
 class CoachComparison(db.Model):
     """Track when users compare coaches"""
     __tablename__ = 'coach_comparisons'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     

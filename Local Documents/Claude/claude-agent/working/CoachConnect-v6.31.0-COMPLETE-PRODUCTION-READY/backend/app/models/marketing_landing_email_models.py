@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class LandingPage(db.Model):
     """Marketing landing pages for lead generation"""
     __tablename__ = 'landing_pages'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -178,6 +179,7 @@ class LandingPage(db.Model):
 class LeadMagnet(db.Model):
     """Free offers to capture leads"""
     __tablename__ = 'lead_magnets'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -272,6 +274,7 @@ class LeadMagnet(db.Model):
 class Lead(db.Model):
     """Captured leads from marketing activities"""
     __tablename__ = 'leads'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -394,6 +397,7 @@ class Lead(db.Model):
 class EmailCampaign(db.Model):
     """Automated email sequences"""
     __tablename__ = 'email_campaigns'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -483,6 +487,7 @@ class EmailCampaign(db.Model):
 class CampaignEmail(db.Model):
     """Individual emails within campaigns"""
     __tablename__ = 'campaign_emails'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     campaign_id = db.Column(db.Integer, db.ForeignKey('email_campaigns.id'), nullable=False)

@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class SuccessStory(db.Model):
     """Client success stories and transformations"""
     __tablename__ = 'success_stories'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -100,6 +101,7 @@ class SuccessStory(db.Model):
 class Certificate(db.Model):
     """Achievement certificates for clients"""
     __tablename__ = 'certificates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -200,6 +202,7 @@ class Certificate(db.Model):
 class AchievementBadge(db.Model):
     """Achievement badges and rewards"""
     __tablename__ = 'achievement_badges'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -290,6 +293,7 @@ class ClientBadge(db.Model):
     # Unique constraint: each badge earned once per client
     __table_args__ = (
         db.UniqueConstraint('client_id', 'badge_id', name='uq_client_badge'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):

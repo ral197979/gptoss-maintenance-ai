@@ -68,7 +68,8 @@ class PaymentStatus(enum.Enum):
 class User(db.Model):
     """Universal user model - works for customers, providers, and admins"""
     __tablename__ = 'users'
-    
+    __table_args__ = {'extend_existing': True}
+
     id = db.Column(db.Integer, primary_key=True)
     
     # MULTI-TENANT: Tenant isolation
@@ -129,7 +130,7 @@ class User(db.Model):
     marketing_emails_enabled = db.Column(db.Boolean, default=True)
     
     # Metadata
-    metadata = db.Column(JSON)  # Flexible field for marketplace-specific data
+    extra_data = db.Column('metadata', JSON)  # Flexible field for marketplace-specific data
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     last_login_at = db.Column(db.DateTime)
@@ -182,7 +183,8 @@ class User(db.Model):
 class Category(db.Model):
     """Categories for organizing listings"""
     __tablename__ = 'categories'
-    
+    __table_args__ = {'extend_existing': True}
+
     id = db.Column(db.Integer, primary_key=True)
     tenant_id = db.Column(db.Integer, db.ForeignKey('tenants.id'), nullable=False, index=True)
     name = db.Column(db.String(100), nullable=False)
@@ -193,7 +195,7 @@ class Category(db.Model):
     parent_id = db.Column(db.Integer, db.ForeignKey('categories.id'))
     sort_order = db.Column(db.Integer, default=0)
     is_active = db.Column(db.Boolean, default=True)
-    metadata = db.Column(JSON)
+    extra_data = db.Column('metadata', JSON)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
@@ -216,9 +218,10 @@ class Category(db.Model):
 class Listing(db.Model):
     """Universal listing model - adapts to services, products, rentals, gigs, etc."""
     __tablename__ = 'listings'
-    
+    __table_args__ = {'extend_existing': True}
+
     id = db.Column(db.Integer, primary_key=True)
-    
+
     # MULTI-TENANT: Tenant isolation
     tenant_id = db.Column(db.Integer, db.ForeignKey('tenants.id'), nullable=False, index=True)
     
@@ -280,7 +283,7 @@ class Listing(db.Model):
     exclusions = db.Column(JSON)  # What's not included
     faq = db.Column(JSON)  # Frequently asked questions
     cancellation_policy = db.Column(db.Text)
-    metadata = db.Column(JSON)  # Flexible field for custom data
+    extra_data = db.Column('metadata', JSON)  # Flexible field for custom data
     
     # Timestamps
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -325,7 +328,8 @@ class Listing(db.Model):
 class Transaction(db.Model):
     """Universal transaction model - bookings, orders, purchases, hires"""
     __tablename__ = 'transactions'
-    
+    __table_args__ = {'extend_existing': True}
+
     id = db.Column(db.Integer, primary_key=True)
     transaction_number = db.Column(db.String(50), unique=True, nullable=False, index=True)
     
@@ -394,7 +398,7 @@ class Transaction(db.Model):
     refunded_at = db.Column(db.DateTime)
     
     # Metadata
-    metadata = db.Column(JSON)
+    extra_data = db.Column('metadata', JSON)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -432,7 +436,8 @@ class Transaction(db.Model):
 class Review(db.Model):
     """Universal review/rating system"""
     __tablename__ = 'reviews'
-    
+    __table_args__ = {'extend_existing': True}
+
     id = db.Column(db.Integer, primary_key=True)
     tenant_id = db.Column(db.Integer, db.ForeignKey('tenants.id'), nullable=False, index=True)
     
@@ -466,7 +471,7 @@ class Review(db.Model):
     helpful_count = db.Column(db.Integer, default=0)
     
     # Metadata
-    metadata = db.Column(JSON)
+    extra_data = db.Column('metadata', JSON)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -495,7 +500,7 @@ class Review(db.Model):
 class ReviewHelpful(db.Model):
     """Track which users marked reviews as helpful (prevents duplicates)"""
     __tablename__ = 'review_helpful'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     review_id = db.Column(db.Integer, db.ForeignKey('reviews.id'), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -503,13 +508,15 @@ class ReviewHelpful(db.Model):
     
     __table_args__ = (
         db.UniqueConstraint('review_id', 'user_id', name='unique_review_helpful'),
+        {'extend_existing': True},
     )
 
 
 class Message(db.Model):
     """Messaging system for customer-provider communication"""
     __tablename__ = 'messages'
-    
+    __table_args__ = {'extend_existing': True}
+
     id = db.Column(db.Integer, primary_key=True)
     tenant_id = db.Column(db.Integer, db.ForeignKey('tenants.id'), nullable=False, index=True)
     conversation_id = db.Column(db.String(100), index=True)
@@ -561,4 +568,9 @@ class Favorite(db.Model):
     
     __table_args__ = (
         db.UniqueConstraint('user_id', 'listing_id', name='unique_user_favorite'),
+        {'extend_existing': True},
     )
+
+
+# Alias for backward compatibility - many routes import Booking
+Booking = Transaction

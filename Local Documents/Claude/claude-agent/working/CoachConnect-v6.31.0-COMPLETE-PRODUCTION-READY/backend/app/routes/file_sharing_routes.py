@@ -299,7 +299,7 @@ def list_files():
 
 # Folder endpoints
 
-@folders_bp = Blueprint('folders', __name__, url_prefix='/api/v1/folders')
+folders_bp = Blueprint('folders', __name__, url_prefix='/api/v1/folders')
 
 @folders_bp.route('/create', methods=['POST'])
 @jwt_required()

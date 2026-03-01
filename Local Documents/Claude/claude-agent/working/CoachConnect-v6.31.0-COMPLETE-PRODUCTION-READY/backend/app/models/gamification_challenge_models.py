@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Leaderboard(db.Model):
     """Leaderboard definitions"""
     __tablename__ = 'leaderboards'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -129,6 +130,7 @@ class LeaderboardEntry(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('leaderboard_id', 'user_id', name='uq_leaderboard_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -157,6 +159,7 @@ class LeaderboardEntry(db.Model):
 class Challenge(db.Model):
     """Challenges and competitions"""
     __tablename__ = 'challenges'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -371,6 +374,7 @@ class ChallengeParticipant(db.Model):
     # Unique constraint
     __table_args__ = (
         db.UniqueConstraint('challenge_id', 'user_id', name='uq_challenge_user'),
+        {'extend_existing': True},
     )
     
     def to_dict(self):
@@ -405,6 +409,7 @@ class ChallengeParticipant(db.Model):
 class ChallengeTeam(db.Model):
     """Teams for team-based challenges"""
     __tablename__ = 'challenge_teams'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     challenge_id = db.Column(db.Integer, db.ForeignKey('challenges.id'), nullable=False)
@@ -470,6 +475,7 @@ class ChallengeTeam(db.Model):
 class ChallengeUpdate(db.Model):
     """Progress updates in challenges"""
     __tablename__ = 'challenge_updates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     challenge_id = db.Column(db.Integer, db.ForeignKey('challenges.id'), nullable=False)

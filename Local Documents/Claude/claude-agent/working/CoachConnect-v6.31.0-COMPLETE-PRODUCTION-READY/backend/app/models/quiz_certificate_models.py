@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Quiz(db.Model):
     """Quizzes and assessments"""
     __tablename__ = 'quizzes'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id'), nullable=False)
@@ -92,6 +93,7 @@ class Quiz(db.Model):
 class QuizQuestion(db.Model):
     """Questions in quizzes"""
     __tablename__ = 'quiz_questions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     quiz_id = db.Column(db.Integer, db.ForeignKey('quizzes.id'), nullable=False)
@@ -157,6 +159,7 @@ class QuizQuestion(db.Model):
 class QuizAttempt(db.Model):
     """Student quiz attempts"""
     __tablename__ = 'quiz_attempts'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     quiz_id = db.Column(db.Integer, db.ForeignKey('quizzes.id'), nullable=False)
@@ -219,6 +222,7 @@ class QuizAttempt(db.Model):
 class Certificate(db.Model):
     """Course completion certificates"""
     __tablename__ = 'certificates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     
@@ -317,6 +321,7 @@ class Certificate(db.Model):
 class CertificateTemplate(db.Model):
     """Certificate design templates"""
     __tablename__ = 'certificate_templates'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -408,6 +413,7 @@ class CertificateTemplate(db.Model):
 class Assignment(db.Model):
     """Student assignments"""
     __tablename__ = 'assignments'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     lesson_id = db.Column(db.Integer, db.ForeignKey('lessons.id'), nullable=False)
@@ -480,6 +486,7 @@ class Assignment(db.Model):
 class AssignmentSubmission(db.Model):
     """Student assignment submissions"""
     __tablename__ = 'assignment_submissions'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     assignment_id = db.Column(db.Integer, db.ForeignKey('assignments.id'), nullable=False)

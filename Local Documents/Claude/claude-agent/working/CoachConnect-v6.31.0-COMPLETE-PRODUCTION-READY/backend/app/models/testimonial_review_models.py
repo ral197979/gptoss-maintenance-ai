@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSON
 class Testimonial(db.Model):
     """Client testimonials and reviews"""
     __tablename__ = 'testimonials'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -185,6 +186,7 @@ class Testimonial(db.Model):
 class TestimonialRequest(db.Model):
     """Testimonial requests sent to clients"""
     __tablename__ = 'testimonial_requests'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -289,6 +291,7 @@ class TestimonialRequest(db.Model):
 class ReviewPlatform(db.Model):
     """External review platform integrations"""
     __tablename__ = 'review_platforms'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
@@ -385,6 +388,7 @@ class ReviewPlatform(db.Model):
 class TestimonialWidget(db.Model):
     """Embeddable testimonial widgets for websites"""
     __tablename__ = 'testimonial_widgets'
+    __table_args__ = {'extend_existing': True}
     
     id = db.Column(db.Integer, primary_key=True)
     coach_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
