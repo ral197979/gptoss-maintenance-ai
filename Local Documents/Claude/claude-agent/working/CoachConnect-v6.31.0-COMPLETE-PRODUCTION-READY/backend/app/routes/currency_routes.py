@@ -4,7 +4,7 @@ Currency Routes - API endpoints for multi-currency support
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.services.currency_service import CurrencyService
-from app.middleware.rate_limit import limiter
+from app import limiter
 
 
 currency_bp = Blueprint('currency', __name__, url_prefix='/api/v1/currency')

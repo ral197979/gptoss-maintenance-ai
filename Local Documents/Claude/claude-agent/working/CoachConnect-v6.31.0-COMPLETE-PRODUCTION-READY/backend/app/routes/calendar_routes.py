@@ -8,7 +8,7 @@ Handles calendar connections (Google, Outlook) and event syncing
 from flask import Blueprint, request, jsonify, redirect
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from app.models.user import User
+from app.models.marketplace_models import User
 from app.models.calendar_connection import CalendarConnection, CalendarEvent
 from app.services.google_calendar_service import GoogleCalendarService
 from datetime import datetime

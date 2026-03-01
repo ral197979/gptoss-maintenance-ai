@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from functools import wraps
 from app.services.language_service import LanguageService
-from app.middleware.rate_limit import limiter
+from app import limiter
 from app.models.marketplace_models import User
 
 

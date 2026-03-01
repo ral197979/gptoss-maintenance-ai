@@ -6,7 +6,7 @@ CoachConnect v6.0.0
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from app.models.user import User
+from app.models.marketplace_models import User
 from app.models.zoom_meeting import ZoomMeeting
 from datetime import datetime
 import os

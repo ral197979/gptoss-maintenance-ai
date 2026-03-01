@@ -13,7 +13,7 @@ from flask_jwt_extended import (
     jwt_required, get_jwt_identity
 )
 from app.models.marketplace_models import db
-from app.models.user import User
+from app.models.marketplace_models import User
 from app.email.email_service import EmailService
 
 logger = logging.getLogger(__name__)

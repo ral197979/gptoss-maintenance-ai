@@ -8,8 +8,7 @@ Handles reporting of inappropriate content
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from app.models.user import User
-from app.models.listing import Listing
+from app.models.marketplace_models import User, Listing
 from app.models.report import Report
 from datetime import datetime
 

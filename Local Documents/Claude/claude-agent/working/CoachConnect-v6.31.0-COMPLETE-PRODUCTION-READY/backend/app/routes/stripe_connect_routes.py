@@ -8,7 +8,7 @@ Handles Stripe Connect onboarding and payouts
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from app.models.user import User
+from app.models.marketplace_models import User
 from app.models.stripe_account import StripeAccount
 from app.services.stripe_connect_service import StripeConnectService
 from datetime import datetime

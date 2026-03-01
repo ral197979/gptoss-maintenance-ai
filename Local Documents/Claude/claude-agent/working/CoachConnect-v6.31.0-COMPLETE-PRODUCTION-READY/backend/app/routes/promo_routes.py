@@ -8,7 +8,7 @@ Handles promo code creation, validation, and redemption
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
-from app.models.user import User
+from app.models.marketplace_models import User
 from app.models.promo_code import PromoCode, PromoRedemption
 from datetime import datetime
 

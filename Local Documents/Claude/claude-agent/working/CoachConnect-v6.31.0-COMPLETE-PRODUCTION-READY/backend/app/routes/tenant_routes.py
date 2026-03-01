@@ -3,7 +3,7 @@ from flask import Blueprint, request, jsonify, g
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
 from app.models.tenant import Tenant
-from app.models.user import User
+from app.models.marketplace_models import User
 from app.middleware.tenant_middleware import require_tenant
 from datetime import datetime, timedelta
 

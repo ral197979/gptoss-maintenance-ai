@@ -9,7 +9,7 @@ from flask import Blueprint, request, jsonify, send_file
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from werkzeug.utils import secure_filename
 from app import db
-from app.models.user import User
+from app.models.marketplace_models import User
 from app.models.video_recording import VideoRecording, VideoView
 from app.services.video_service import VideoService
 from datetime import datetime
