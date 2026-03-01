@@ -1,14 +1,41 @@
 /**
  * Authentication Context
- *
+ * Version: 3.0.0
+ * 
  * Manages user authentication state and provides auth methods
  */
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI, userAPI } from '../services/api';
+import { storage } from '../utils/storage';
 import { toast } from 'react-toastify';
 
 const AuthContext = createContext(null);
+
+// Storage-backed auth persistence (web: localStorage, native: Capacitor Preferences)
+async function getStoredAuth() {
+  const token = await storage.get('token');
+  const refreshToken = await storage.get('refreshToken');
+  const userRaw = await storage.get('user');
+  return {
+    token,
+    refreshToken,
+    user: userRaw ? JSON.parse(userRaw) : null
+  };
+}
+
+async function setStoredAuth({ token, refreshToken, user }) {
+  if (token) await storage.set('token', token);
+  if (refreshToken) await storage.set('refreshToken', refreshToken);
+  if (user) await storage.set('user', JSON.stringify(user));
+}
+
+async function clearStoredAuth() {
+  await storage.remove('token');
+  await storage.remove('refreshToken');
+  await storage.remove('user');
+}
+
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -24,6 +51,7 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
+    // Check if user is logged in on mount
     const token = localStorage.getItem('access_token');
     if (token) {
       loadUser();
@@ -37,7 +65,7 @@ export const AuthProvider = ({ children }) => {
       const response = await userAPI.getProfile();
       setUser(response.data.user);
       setIsAuthenticated(true);
-    } catch {
+    } catch (error) {
       logout();
     } finally {
       setLoading(false);
@@ -48,13 +76,13 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authAPI.login({ email, password });
       const { access_token, refresh_token, user } = response.data;
-
+      
       localStorage.setItem('access_token', access_token);
-      if (refresh_token) localStorage.setItem('refresh_token', refresh_token);
-
+      localStorage.setItem('refresh_token', refresh_token);
+      
       setUser(user);
       setIsAuthenticated(true);
-
+      
       toast.success('Login successful!');
       return { success: true, user };
     } catch (error) {
@@ -68,13 +96,13 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authAPI.register(userData);
       const { access_token, refresh_token, user } = response.data;
-
+      
       localStorage.setItem('access_token', access_token);
-      if (refresh_token) localStorage.setItem('refresh_token', refresh_token);
-
+      localStorage.setItem('refresh_token', refresh_token);
+      
       setUser(user);
       setIsAuthenticated(true);
-
+      
       toast.success('Registration successful!');
       return { success: true, user };
     } catch (error) {
@@ -87,14 +115,14 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await authAPI.logout();
-    } catch {
-      // Ignore logout API errors
+    } catch (e) {
+      // Ignore logout API errors — clear local state regardless
     }
     setUser(null);
     setIsAuthenticated(false);
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
-    toast.success('Logged out successfully');
+    await clearStoredAuth();
   };
 
   const updateProfile = async (data) => {
