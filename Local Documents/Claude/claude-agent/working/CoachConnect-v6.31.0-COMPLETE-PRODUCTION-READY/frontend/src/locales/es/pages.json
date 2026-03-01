@@ -1,0 +1,131 @@
+{
+  "home": {
+    "title": "Encuentra Tu Entrenador Perfecto",
+    "subtitle": "Conéctate con entrenadores profesionales en todo el mundo",
+    "searchPlaceholder": "Buscar entrenadores, categorías o especialidades...",
+    "categories": "Categorías Populares",
+    "featuredCoaches": "Entrenadores Destacados",
+    "howItWorks": "Cómo Funciona",
+    "step1": "Explorar y Buscar",
+    "step1Desc": "Encuentra entrenadores que se ajusten a tus necesidades",
+    "step2": "Reservar una Sesión",
+    "step2Desc": "Programa según tu conveniencia",
+    "step3": "Alcanza Tus Metas",
+    "step3Desc": "Obtén coaching personalizado para tener éxito",
+    "ctaTitle": "¿Listo para Comenzar Tu Viaje?",
+    "ctaButton": "Comenzar"
+  },
+  "listings": {
+    "title": "Buscar Entrenadores",
+    "filters": "Filtros",
+    "results": "{{count}} entrenadores encontrados",
+    "noResults": "No se encontraron entrenadores que coincidan con tus criterios",
+    "sortBy": "Ordenar por",
+    "sortOptions": {
+      "relevance": "Relevancia",
+      "rating": "Mejor Calificados",
+      "price_low": "Precio: Menor a Mayor",
+      "price_high": "Precio: Mayor a Menor",
+      "newest": "Más Recientes"
+    }
+  },
+  "listingDetail": {
+    "about": "Acerca de",
+    "specialties": "Especialidades",
+    "experience": "Experiencia",
+    "reviews": "Reseñas",
+    "availability": "Disponibilidad",
+    "pricing": "Precios",
+    "bookNow": "Reservar Ahora",
+    "sendMessage": "Enviar Mensaje",
+    "shareProfile": "Compartir Perfil",
+    "reportProfile": "Reportar Perfil",
+    "noReviews": "Aún no hay reseñas"
+  },
+  "dashboard": {
+    "welcome": "¡Bienvenido de nuevo, {{name}}!",
+    "overview": "Resumen",
+    "upcomingSessions": "Sesiones Próximas",
+    "recentMessages": "Mensajes Recientes",
+    "stats": "Estadísticas",
+    "quickActions": "Acciones Rápidas",
+    "noSessions": "No hay sesiones próximas",
+    "noMessages": "No hay mensajes recientes"
+  },
+  "messages": {
+    "title": "Mensajes",
+    "conversations": "Conversaciones",
+    "newMessage": "Nuevo Mensaje",
+    "searchMessages": "Buscar mensajes...",
+    "typeMessage": "Escribe un mensaje...",
+    "noConversations": "Aún no hay conversaciones",
+    "startConversation": "Iniciar una nueva conversación"
+  },
+  "profile": {
+    "title": "Perfil",
+    "editProfile": "Editar Perfil",
+    "personalInfo": "Información Personal",
+    "professionalInfo": "Información Profesional",
+    "portfolio": "Portafolio",
+    "certifications": "Certificaciones",
+    "languages": "Idiomas",
+    "videoIntro": "Video de Presentación",
+    "successStories": "Historias de Éxito"
+  },
+  "settings": {
+    "title": "Configuración",
+    "account": "Configuración de Cuenta",
+    "notifications": "Notificaciones",
+    "privacy": "Privacidad y Seguridad",
+    "billing": "Facturación y Pagos",
+    "preferences": "Preferencias",
+    "language": "Idioma",
+    "theme": "Tema",
+    "timezone": "Zona Horaria",
+    "deleteAccount": "Eliminar Cuenta",
+    "dangerZone": "Zona de Peligro"
+  },
+  "transactions": {
+    "title": "Transacciones",
+    "history": "Historial de Transacciones",
+    "pending": "Pendientes",
+    "completed": "Completadas",
+    "failed": "Fallidas",
+    "amount": "Monto",
+    "date": "Fecha",
+    "status": "Estado",
+    "details": "Detalles",
+    "downloadReceipt": "Descargar Recibo"
+  },
+  "admin": {
+    "dashboard": "Panel de Administración",
+    "users": "Usuarios",
+    "listings": "Listados",
+    "transactions": "Transacciones",
+    "reports": "Reportes",
+    "analytics": "Analíticas",
+    "settings": "Configuración",
+    "promoCodes": "Códigos Promocionales",
+    "campaigns": "Campañas",
+    "announcements": "Anuncios",
+    "reviews": "Moderación de Reseñas"
+  },
+  "referral": {
+    "title": "Programa de Referidos",
+    "yourCode": "Tu Código de Referido",
+    "shareCode": "Comparte Tu Código",
+    "earnings": "Tus Ganancias",
+    "totalReferrals": "Total de Referidos",
+    "activeReferrals": "Referidos Activos",
+    "totalEarned": "Total Ganado",
+    "pendingRewards": "Recompensas Pendientes",
+    "howItWorks": "Cómo Funciona",
+    "recentReferrals": "Referidos Recientes",
+    "redeemRewards": "Canjear Recompensas",
+    "shareViaEmail": "Compartir por Email",
+    "shareViaSMS": "Compartir por SMS",
+    "shareOnSocial": "Compartir en Redes Sociales",
+    "copyLink": "Copiar Enlace",
+    "qrCode": "Código QR"
+  }
+}

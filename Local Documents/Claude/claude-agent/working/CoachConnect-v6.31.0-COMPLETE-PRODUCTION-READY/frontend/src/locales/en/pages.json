@@ -1,0 +1,131 @@
+{
+  "home": {
+    "title": "Find Your Perfect Coach",
+    "subtitle": "Connect with professional coaches worldwide",
+    "searchPlaceholder": "Search for coaches, categories, or specialties...",
+    "categories": "Popular Categories",
+    "featuredCoaches": "Featured Coaches",
+    "howItWorks": "How It Works",
+    "step1": "Browse & Search",
+    "step1Desc": "Find coaches that match your needs",
+    "step2": "Book a Session",
+    "step2Desc": "Schedule at your convenience",
+    "step3": "Achieve Your Goals",
+    "step3Desc": "Get personalized coaching to succeed",
+    "ctaTitle": "Ready to Start Your Journey?",
+    "ctaButton": "Get Started"
+  },
+  "listings": {
+    "title": "Find Coaches",
+    "filters": "Filters",
+    "results": "{{count}} coaches found",
+    "noResults": "No coaches found matching your criteria",
+    "sortBy": "Sort by",
+    "sortOptions": {
+      "relevance": "Relevance",
+      "rating": "Highest Rated",
+      "price_low": "Price: Low to High",
+      "price_high": "Price: High to Low",
+      "newest": "Newest First"
+    }
+  },
+  "listingDetail": {
+    "about": "About",
+    "specialties": "Specialties",
+    "experience": "Experience",
+    "reviews": "Reviews",
+    "availability": "Availability",
+    "pricing": "Pricing",
+    "bookNow": "Book Now",
+    "sendMessage": "Send Message",
+    "shareProfile": "Share Profile",
+    "reportProfile": "Report Profile",
+    "noReviews": "No reviews yet"
+  },
+  "dashboard": {
+    "welcome": "Welcome back, {{name}}!",
+    "overview": "Overview",
+    "upcomingSessions": "Upcoming Sessions",
+    "recentMessages": "Recent Messages",
+    "stats": "Statistics",
+    "quickActions": "Quick Actions",
+    "noSessions": "No upcoming sessions",
+    "noMessages": "No recent messages"
+  },
+  "messages": {
+    "title": "Messages",
+    "conversations": "Conversations",
+    "newMessage": "New Message",
+    "searchMessages": "Search messages...",
+    "typeMessage": "Type a message...",
+    "noConversations": "No conversations yet",
+    "startConversation": "Start a new conversation"
+  },
+  "profile": {
+    "title": "Profile",
+    "editProfile": "Edit Profile",
+    "personalInfo": "Personal Information",
+    "professionalInfo": "Professional Information",
+    "portfolio": "Portfolio",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "videoIntro": "Video Introduction",
+    "successStories": "Success Stories"
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account Settings",
+    "notifications": "Notifications",
+    "privacy": "Privacy & Security",
+    "billing": "Billing & Payments",
+    "preferences": "Preferences",
+    "language": "Language",
+    "theme": "Theme",
+    "timezone": "Timezone",
+    "deleteAccount": "Delete Account",
+    "dangerZone": "Danger Zone"
+  },
+  "transactions": {
+    "title": "Transactions",
+    "history": "Transaction History",
+    "pending": "Pending",
+    "completed": "Completed",
+    "failed": "Failed",
+    "amount": "Amount",
+    "date": "Date",
+    "status": "Status",
+    "details": "Details",
+    "downloadReceipt": "Download Receipt"
+  },
+  "admin": {
+    "dashboard": "Admin Dashboard",
+    "users": "Users",
+    "listings": "Listings",
+    "transactions": "Transactions",
+    "reports": "Reports",
+    "analytics": "Analytics",
+    "settings": "Settings",
+    "promoCodes": "Promo Codes",
+    "campaigns": "Campaigns",
+    "announcements": "Announcements",
+    "reviews": "Review Moderation"
+  },
+  "referral": {
+    "title": "Referral Program",
+    "yourCode": "Your Referral Code",
+    "shareCode": "Share Your Code",
+    "earnings": "Your Earnings",
+    "totalReferrals": "Total Referrals",
+    "activeReferrals": "Active Referrals",
+    "totalEarned": "Total Earned",
+    "pendingRewards": "Pending Rewards",
+    "howItWorks": "How It Works",
+    "recentReferrals": "Recent Referrals",
+    "redeemRewards": "Redeem Rewards",
+    "shareViaEmail": "Share via Email",
+    "shareViaSMS": "Share via SMS",
+    "shareOnSocial": "Share on Social Media",
+    "copyLink": "Copy Link",
+    "qrCode": "QR Code"
+  }
+}
