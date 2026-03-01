@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Booking Confirmed</title></head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+<h2 style="color: #667eea;">Your Session is Confirmed!</h2>
+<p>Your coaching session has been booked successfully.</p>
+<div style="background: #f3f4f6; padding: 20px; border-radius: 8px; margin: 20px 0;">
+<p><strong>Date:</strong> {{booking.date}}</p>
+<p><strong>Time:</strong> {{booking.time}}</p>
+<p><strong>Coach:</strong> {{booking.coach.name}}</p>
+</div>
+<a href="https://coachconnect.com/sessions/{{booking.id}}" style="background: #667eea; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">View Details</a>
+</body>
+</html>
