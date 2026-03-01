@@ -33,6 +33,7 @@ class PromoCodeEngine {
         error: response.data.error || 'Invalid promo code'
       };
     } catch (error) {
+      // Validation failed — return error to caller
       return {
         valid: false,
         error: error.response?.data?.error || 'Failed to validate code'
@@ -41,7 +42,7 @@ class PromoCodeEngine {
   }
 
   // Calculate discount amount
-  calculateDiscount(code Data, orderAmount) {
+  calculateDiscount(codeData, orderAmount) {
     const { discount_type, discount_value, min_purchase, max_discount } = codeData;
 
     // Check minimum purchase requirement
@@ -127,6 +128,7 @@ class PromoCodeEngine {
         error: response.data.error || 'Failed to apply promo code'
       };
     } catch (error) {
+      // Apply failed — return error to caller
       return {
         success: false,
         error: error.response?.data?.error || 'Failed to apply code'
@@ -154,6 +156,7 @@ class PromoCodeEngine {
         error: 'Failed to remove promo code'
       };
     } catch (error) {
+      // Remove failed — return error to caller
       return {
         success: false,
         error: error.response?.data?.error || 'Failed to remove code'
@@ -188,6 +191,7 @@ class PromoCodeEngine {
         error: response.data.error || 'Failed to create promo code'
       };
     } catch (error) {
+      // Create failed — return error to caller
       return {
         success: false,
         error: error.response?.data?.error || 'Failed to create code'
@@ -204,6 +208,7 @@ class PromoCodeEngine {
 
       return response.data.codes || [];
     } catch (error) {
+      // List failed — return empty array
       return [];
     }
   }
@@ -218,6 +223,7 @@ class PromoCodeEngine {
         error: response.data.error
       };
     } catch (error) {
+      // Update failed — return error to caller
       return {
         success: false,
         error: error.response?.data?.error || 'Failed to update code'
@@ -235,6 +241,7 @@ class PromoCodeEngine {
         error: response.data.error
       };
     } catch (error) {
+      // Deactivation failed — return error to caller
       return {
         success: false,
         error: error.response?.data?.error || 'Failed to deactivate code'
@@ -254,6 +261,7 @@ class PromoCodeEngine {
         unique_users: 0
       };
     } catch (error) {
+      // Analytics fetch failed — return defaults
       return {
         total_uses: 0,
         total_revenue: 0,
