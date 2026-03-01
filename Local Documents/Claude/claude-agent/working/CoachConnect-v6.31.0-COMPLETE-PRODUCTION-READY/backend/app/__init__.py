@@ -1,8 +1,5 @@
 """
-Marketplace Template - Flask Application Factory
-Version: 1.0.0
-
-Production-ready Flask application with all standard middleware and configurations.
+CoachConnect - Flask Application Factory
 """
 
 from flask import Flask, jsonify, request
@@ -20,6 +17,7 @@ from datetime import timedelta
 from app.models.marketplace_models import db
 from app.config.marketplace_config import marketplace_config
 
+APP_VERSION = '1.0.0'
 
 # Initialize extensions
 jwt = JWTManager()
@@ -32,8 +30,10 @@ limiter = Limiter(
 
 def create_app(config_name='development'):
     """Application factory pattern"""
-    
+
     app = Flask(__name__)
+
+    is_production = config_name == 'production' or os.getenv('FLASK_ENV') == 'production'
 
     # Sentry (errors + performance)
     if os.getenv('SENTRY_DSN'):
@@ -42,12 +42,10 @@ def create_app(config_name='development'):
             integrations=[FlaskIntegration()],
             traces_sample_rate=float(os.getenv('SENTRY_TRACES_SAMPLE_RATE', '0.1')),
             environment=os.getenv('FLASK_ENV', 'production'),
-            release=os.getenv('RELEASE', 'coachconnect-backend@6.31.0')
+            release=os.getenv('RELEASE', f'coachconnect-backend@{APP_VERSION}')
         )
-    
-    # ===== CONFIGURATION =====
-    is_production = config_name == 'production' or os.getenv('FLASK_ENV') == 'production'
 
+    # ===== CONFIGURATION =====
     secret_key = os.getenv('SECRET_KEY')
     jwt_secret = os.getenv('JWT_SECRET_KEY')
     if is_production and (not secret_key or not jwt_secret):
@@ -56,7 +54,7 @@ def create_app(config_name='development'):
     app.config['JWT_SECRET_KEY'] = jwt_secret or 'dev-only-jwt-secret'
     app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)
     app.config['JWT_REFRESH_TOKEN_EXPIRES'] = timedelta(days=30)
-    
+
     # Database
     app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
         'DATABASE_URL',
@@ -68,43 +66,41 @@ def create_app(config_name='development'):
         'pool_recycle': 3600,
         'pool_pre_ping': True
     }
-    
-    # CORS
-    app.config['CORS_HEADERS'] = 'Content-Type'
-    
+
     # File Upload
     app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
     app.config['UPLOAD_FOLDER'] = os.getenv('UPLOAD_FOLDER', '/tmp/uploads')
-    
+
     # Redis (for caching and rate limiting)
     app.config['REDIS_URL'] = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
-    
-    # Stripe (if using payments)
+
+    # Stripe
     app.config['STRIPE_SECRET_KEY'] = os.getenv('STRIPE_SECRET_KEY')
     app.config['STRIPE_PUBLISHABLE_KEY'] = os.getenv('STRIPE_PUBLISHABLE_KEY')
     app.config['STRIPE_WEBHOOK_SECRET'] = os.getenv('STRIPE_WEBHOOK_SECRET')
-    
+
     # Email
     app.config['MAIL_SERVER'] = os.getenv('MAIL_SERVER', 'smtp.gmail.com')
     app.config['MAIL_PORT'] = int(os.getenv('MAIL_PORT', 587))
     app.config['MAIL_USE_TLS'] = os.getenv('MAIL_USE_TLS', 'True') == 'True'
     app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
     app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
-    
+
     # Logging
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
     )
-    
+
     # ===== INITIALIZE EXTENSIONS =====
     db.init_app(app)
     jwt.init_app(app)
     migrate.init_app(app, db)
     limiter.init_app(app)
+
     allowed_origins = os.getenv('ALLOWED_ORIGINS', '')
     if is_production and (not allowed_origins or allowed_origins == '*'):
-        app.logger.warning('ALLOWED_ORIGINS not set — defaulting to localhost only')
+        app.logger.warning('ALLOWED_ORIGINS not set - defaulting to localhost only')
         allowed_origins = 'http://localhost:3000'
     origins = allowed_origins.split(',') if allowed_origins else ['*']
     CORS(app, resources={
@@ -114,9 +110,8 @@ def create_app(config_name='development'):
             "allow_headers": ["Content-Type", "Authorization"]
         }
     })
-    
+
     # ===== REGISTER BLUEPRINTS =====
-    # Import all route blueprints with their correct variable names
     from app.routes.ab_testing_routes import ab_testing_bp
     from app.routes.admin_routes import admin_bp
     from app.routes.analytics_routes import analytics_bp
@@ -165,8 +160,7 @@ def create_app(config_name='development'):
     from app.routes.video_routes import video_bp
     from app.routes.whiteboard_routes import whiteboard_bp
     from app.routes.zoom_routes import zoom_bp
-    
-    # Register all blueprints (note: some blueprints define their own url_prefix)
+
     app.register_blueprint(ab_testing_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(analytics_bp)
@@ -215,85 +209,80 @@ def create_app(config_name='development'):
     app.register_blueprint(video_bp)
     app.register_blueprint(whiteboard_bp)
     app.register_blueprint(zoom_bp)
-    
-    app.logger.info('All 47 route blueprints registered successfully')
-    
+
+    app.logger.info('All 47 route blueprints registered')
+
     # ===== HEALTH CHECK =====
     @app.route('/health')
     def health_check():
-        """Health check endpoint"""
         return jsonify({
             'status': 'healthy',
             'marketplace': marketplace_config.marketplace_name,
             'type': marketplace_config.marketplace_type.value,
-            'version': '1.0.0-rc'
+            'version': APP_VERSION
         })
-    
+
     # ===== MARKETPLACE INFO =====
     @app.route('/api/v1/marketplace/info')
     def marketplace_info():
-        """Get marketplace configuration info (public)"""
         return jsonify(marketplace_config.to_dict())
-    
+
     # ===== ERROR HANDLERS =====
     @app.errorhandler(400)
     def bad_request(error):
         return jsonify({'error': 'Bad request', 'message': 'The request was malformed'}), 400
-    
+
     @app.errorhandler(401)
     def unauthorized(error):
         return jsonify({'error': 'Unauthorized', 'message': 'Authentication required'}), 401
-    
+
     @app.errorhandler(403)
     def forbidden(error):
         return jsonify({'error': 'Forbidden', 'message': 'Insufficient permissions'}), 403
-    
+
     @app.errorhandler(404)
     def not_found(error):
         return jsonify({'error': 'Not found', 'message': 'Resource not found'}), 404
-    
+
     @app.errorhandler(429)
     def rate_limit_exceeded(error):
         return jsonify({'error': 'Rate limit exceeded', 'message': 'Too many requests'}), 429
-    
+
     @app.errorhandler(500)
     def internal_error(error):
-        app.logger.error(f'Internal error: {str(error)}')
+        app.logger.error(f'Internal error: {error}')
         return jsonify({'error': 'Internal server error', 'message': 'Something went wrong'}), 500
-    
+
     # ===== REQUEST LOGGING =====
     @app.before_request
     def log_request():
-        """Log incoming requests at DEBUG level to avoid production noise"""
-        app.logger.debug(f'{request.method} {request.path} - {request.remote_addr}')
+        app.logger.debug(f'{request.method} {request.path}')
 
     @app.after_request
     def log_response(response):
-        """Log responses at DEBUG level"""
         app.logger.debug(f'Response: {response.status_code}')
         return response
-    
+
     # ===== JWT HANDLERS =====
     @jwt.expired_token_loader
     def expired_token_callback(jwt_header, jwt_payload):
         return jsonify({'error': 'Token expired', 'message': 'The token has expired'}), 401
-    
+
     @jwt.invalid_token_loader
     def invalid_token_callback(error):
         return jsonify({'error': 'Invalid token', 'message': 'Token verification failed'}), 401
-    
+
     @jwt.unauthorized_loader
     def missing_token_callback(error):
         return jsonify({'error': 'Missing token', 'message': 'Authorization token required'}), 401
-    
+
     # ===== CREATE TABLES =====
     with app.app_context():
         db.create_all()
         app.logger.info('Database tables created')
-    
-    app.logger.info(f'Marketplace app initialized: {marketplace_config.marketplace_name}')
-    app.logger.info(f'Type: {marketplace_config.marketplace_type.value}')
-    
+
+    app.logger.info(f'CoachConnect initialized: {marketplace_config.marketplace_name}')
+
     return app
 
 
