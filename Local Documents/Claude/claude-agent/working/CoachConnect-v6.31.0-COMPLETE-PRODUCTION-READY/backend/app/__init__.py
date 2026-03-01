@@ -19,6 +19,10 @@ from app.config.marketplace_config import marketplace_config
 
 APP_VERSION = '1.0.0'
 
+def get_version():
+    """Return the application version"""
+    return APP_VERSION
+
 # Initialize extensions
 jwt = JWTManager()
 migrate = Migrate()

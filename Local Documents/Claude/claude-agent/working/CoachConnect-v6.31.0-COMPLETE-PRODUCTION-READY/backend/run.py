@@ -18,7 +18,8 @@ if __name__ == '__main__':
     debug = os.getenv('DEBUG', 'False').lower() == 'true'
     env = os.getenv('FLASK_ENV', 'development')
 
-    logger.info(f"CoachConnect Backend v1.0.0")
+    from app import APP_VERSION
+    logger.info(f"CoachConnect Backend v{APP_VERSION}")
     logger.info(f"Starting on http://{host}:{port} [env={env}, debug={debug}]")
 
     try:

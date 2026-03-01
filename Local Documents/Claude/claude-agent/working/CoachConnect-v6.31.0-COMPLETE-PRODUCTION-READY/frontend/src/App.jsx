@@ -1,10 +1,3 @@
-/**
- * Main App Component
- * Version: 4.0.0 - with Analytics & Monitoring
- * 
- * Complete marketplace frontend with routing, state management, and analytics
- */
-
 import React, { useEffect, useState, Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
@@ -100,7 +93,7 @@ function App() {
               <WebSocketProvider>
                 <PerformanceMonitor />
                 
-                <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+                <div className="min-h-screen flex flex-col bg-gray-50">
                   <Navbar marketplaceInfo={marketplaceInfo} />
                   <OfflineIndicator />
                   
