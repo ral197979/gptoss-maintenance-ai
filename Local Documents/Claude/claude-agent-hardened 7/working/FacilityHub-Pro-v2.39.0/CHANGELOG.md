@@ -1,3 +1,13 @@
+## [2.57.0] — 2026-03-04 — Procurement Table & Calendar Accessibility
+
+### Accessibility
+
+- **Procurement table `aria-label`** — Added `aria-label` to both `<table>` elements in ProcurementPage: "Line items" (form editor) and "Purchase order line items" (detail view). Screen readers now announce table purpose when navigating.
+- **Calendar legend group** — Wrapped event type filter buttons in `role="group"` with `aria-label="Event type filter"`. Added `aria-pressed` to each button to announce active filter state. Added `aria-hidden="true"` to decorative color dot `<span>` elements.
+- **Calendar overflow button** — Added `aria-label="Show N more events"` to the "+N more" button in calendar day cells. Screen readers now announce the event count with context.
+
+---
+
 ## [2.56.0] — 2026-03-04 — Procurement Accessibility & Clipboard Error Handling
 
 ### Accessibility

@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.56.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.57.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -96,11 +96,15 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **44. Clipboard error handling** — Added `.catch()` to 2 clipboard operations in SettingsPage (API key card copy button, new key copy button). Prevents unhandled Promise rejections on insecure contexts or permission denial. *(v2.56.0)*
 
+- [x] **45. Procurement table accessibility** — Added `aria-label` to both `<table>` elements in ProcurementPage (form line items editor and detail view line items). Screen readers now announce "Line items" and "Purchase order line items" when navigating these tables. *(v2.57.0)*
+
+- [x] **46. Calendar accessibility improvements** — Added `role="group"` with `aria-label="Event type filter"` to Legend filter buttons. Added `aria-pressed` to each filter button so screen readers announce active state. Added `aria-hidden` to decorative color dots. Added `aria-label` to "+N more" overflow button with event count context. *(v2.57.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **45. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **47. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **46. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **48. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **47. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **49. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

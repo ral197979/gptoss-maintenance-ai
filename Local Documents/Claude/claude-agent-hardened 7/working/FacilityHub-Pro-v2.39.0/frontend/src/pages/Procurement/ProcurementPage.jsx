@@ -67,7 +67,7 @@ const LineItemEditor = ({ value, onChange }) => {
       </div>
       {items.length > 0 && (
         <div className="border border-gray-200 dark:border-slate-600 rounded-lg overflow-hidden">
-          <table className="w-full text-xs">
+          <table className="w-full text-xs" aria-label="Line items">
             <thead className="bg-gray-50 dark:bg-slate-700">
               <tr>
                 <th className="px-2 py-1.5 text-left text-gray-500 font-medium">Description</th>
@@ -218,7 +218,7 @@ const PODetail = ({ po, onEdit, onDelete, onSubmit, onApprove, submitM, approveM
             <p className="text-sm text-gray-400 text-center py-6">No line items recorded on this PO</p>
           ) : (
             <div className="border border-gray-200 dark:border-slate-600 rounded-lg overflow-hidden">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Purchase order line items">
                 <thead className="bg-gray-50 dark:bg-slate-700">
                   <tr>
                     <th className="px-4 py-2 text-left text-xs font-semibold text-gray-500">#</th>

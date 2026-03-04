@@ -266,11 +266,12 @@ export default function CalendarPage() {
 
   // ── Legend ───────────────────────────────────────────────────
   const Legend = () => (
-    <div className="flex flex-wrap gap-x-4 gap-y-1">
+    <div className="flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Event type filter">
       {Object.entries(EVENT_TYPE_META).map(([type, meta]) => (
         <button key={type} onClick={() => setTypeFilter(f => f === type ? '' : type)}
+          aria-pressed={typeFilter === type}
           className={`flex items-center gap-1.5 text-xs transition-opacity ${typeFilter && typeFilter !== type ? 'opacity-40' : 'opacity-100'}`}>
-          <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ backgroundColor: meta.color }} />
+          <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ backgroundColor: meta.color }} aria-hidden="true" />
           <span className="text-gray-600 dark:text-slate-400">{meta.label}</span>
         </button>
       ))}
@@ -401,6 +402,7 @@ export default function CalendarPage() {
                   {overflow && (
                     <button
                       onClick={e => { e.stopPropagation(); setSelected({ _group: dayEvs, date: key }); }}
+                      aria-label={`Show ${dayEvs.length - 3} more events`}
                       className="text-[10px] text-blue-600 hover:underline pl-1">
                       +{dayEvs.length - 3} more
                     </button>

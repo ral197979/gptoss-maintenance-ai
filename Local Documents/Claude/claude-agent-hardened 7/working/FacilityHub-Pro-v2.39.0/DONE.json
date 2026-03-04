@@ -1,16 +1,16 @@
 {
   "status": "done",
-  "version": "2.56.0",
+  "version": "2.57.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.70s, zero errors",
+    "Frontend build: 3.62s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Procurement line items: 4 aria-labels added (description, qty, unit_cost, remove button)",
-    "Clipboard: 2 copy operations now have .catch() error handling"
+    "Procurement: aria-label on both <table> elements (line items editor + detail view)",
+    "Calendar: Legend group role + aria-pressed + decorative aria-hidden + overflow button aria-label"
   ]
 }

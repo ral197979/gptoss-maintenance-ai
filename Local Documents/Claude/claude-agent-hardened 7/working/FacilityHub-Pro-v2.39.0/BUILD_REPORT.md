@@ -1,28 +1,28 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.56.0
+# BUILD_REPORT.md — FacilityHub Pro v2.57.0
 
 ## Summary
 
-Eighteenth iteration: Procurement line item accessibility and clipboard error handling.
+Nineteenth iteration: Procurement table aria-labels and Calendar accessibility improvements.
 
 ---
 
 ## What Changed
 
-### Accessibility — Procurement Line Item Inputs
+### Accessibility — Procurement Tables
 
 | Element | aria-label | File |
 |---------|-----------|------|
-| Description input | `Line item {n} description` | ProcurementPage.jsx |
-| Quantity input | `Line item {n} quantity` | ProcurementPage.jsx |
-| Unit cost input | `Line item {n} unit cost` | ProcurementPage.jsx |
-| Remove button | `Remove line item {n}` | ProcurementPage.jsx |
+| Line items editor table | `Line items` | ProcurementPage.jsx:70 |
+| Detail view table | `Purchase order line items` | ProcurementPage.jsx:221 |
 
-### UX — Clipboard Error Handling
+### Accessibility — Calendar
 
-| Location | Change | File |
-|----------|--------|------|
-| API key card copy | Added `.catch(() => {})` | SettingsPage.jsx:72 |
-| New key copy button | Added `.catch(() => toast('Failed to copy', 'error'))` | SettingsPage.jsx:795 |
+| Element | Change | File |
+|---------|--------|------|
+| Legend wrapper | `role="group" aria-label="Event type filter"` | CalendarPage.jsx:269 |
+| Filter buttons | `aria-pressed={typeFilter === type}` | CalendarPage.jsx:271 |
+| Color dots | `aria-hidden="true"` | CalendarPage.jsx:273 |
+| "+N more" button | `aria-label="Show N more events"` | CalendarPage.jsx:403 |
 
 ---
 
@@ -30,7 +30,7 @@ Eighteenth iteration: Procurement line item accessibility and clipboard error ha
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.70s, zero errors) |
+| Frontend build | Pass (3.62s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |
