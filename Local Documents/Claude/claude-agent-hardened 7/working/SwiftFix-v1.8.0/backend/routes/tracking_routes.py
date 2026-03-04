@@ -69,7 +69,7 @@ def update_provider_location(provider_id):
         return jsonify(result), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @tracking_bp.route('/provider/<provider_id>/location', methods=['GET'])
@@ -87,7 +87,7 @@ def get_provider_location(provider_id):
         return jsonify(location), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @tracking_bp.route('/provider/<provider_id>/route', methods=['GET'])
@@ -120,7 +120,7 @@ def get_provider_route(provider_id):
         }), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @tracking_bp.route('/provider/<provider_id>/arrive', methods=['POST'])
@@ -154,7 +154,7 @@ def mark_provider_arrived(provider_id):
         return jsonify(result), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 # ============= BOOKING ENDPOINTS =============
@@ -185,7 +185,7 @@ def start_tracking(booking_id):
         return jsonify(result), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @tracking_bp.route('/booking/<booking_id>/stop', methods=['POST'])
@@ -203,7 +203,7 @@ def stop_tracking(booking_id):
         return jsonify(result), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @tracking_bp.route('/booking/<booking_id>/status', methods=['GET'])
@@ -232,7 +232,7 @@ def get_tracking_status(booking_id):
         return jsonify(status), 200
         
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 # ============= ADMIN/MONITORING ENDPOINTS =============
@@ -267,7 +267,7 @@ def cleanup_old_locations():
         }), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 # ============= HEALTH CHECK =============
@@ -291,5 +291,5 @@ def health_check():
     except Exception as e:
         return jsonify({
             'status': 'unhealthy',
-            'error': str(e)
+            'error': 'Health check failed'
         }), 500

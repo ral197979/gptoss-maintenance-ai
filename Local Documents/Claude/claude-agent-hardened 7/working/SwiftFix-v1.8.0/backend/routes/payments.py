@@ -68,7 +68,7 @@ def create_payment_intent():
         return jsonify(result), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @payments_bp.route('/confirm/<int:payment_id>', methods=['POST'])
@@ -105,7 +105,7 @@ def confirm_payment(payment_id):
             return jsonify({'error': 'Payment not completed'}), 400
 
     except stripe.error.StripeError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid request'}), 400
     except Exception as e:
         return jsonify({'error': 'Payment confirmation failed'}), 500
 
@@ -117,7 +117,7 @@ def confirm_payment_intent(payment_intent_id):
         result = PaymentService.confirm_payment(payment_intent_id)
         return jsonify(result), 200
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @payments_bp.route('/refund/<int:payment_id>', methods=['POST'])
@@ -157,7 +157,7 @@ def refund_payment(payment_id):
             return jsonify({'error': 'Refund failed'}), 400
 
     except stripe.error.StripeError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid request'}), 400
     except Exception as e:
         return jsonify({'error': 'Refund processing failed'}), 500
 
@@ -200,7 +200,7 @@ def create_refund():
         return jsonify(result), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @payments_bp.route('/history', methods=['GET'])
@@ -336,9 +336,9 @@ def create_setup_intent():
         }), 200
 
     except stripe.error.StripeError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid request'}), 400
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @payments_bp.route('/cards', methods=['POST'])
@@ -398,10 +398,10 @@ def save_card():
 
     except stripe.error.StripeError as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid request'}), 400
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @payments_bp.route('/cards/<int:card_id>', methods=['DELETE'])
@@ -422,7 +422,7 @@ def delete_card(card_id):
         return jsonify({'message': 'Card removed'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @payments_bp.route('/cards/<int:card_id>/set-default', methods=['PUT'])
@@ -512,13 +512,13 @@ def pay_with_saved_card(card_id):
 
     except stripe.error.CardError as e:
         db.session.rollback()
-        return jsonify({'error': e.user_message or str(e)}), 402
+        return jsonify({'error': e.user_message or 'Payment failed'}), 402
     except stripe.error.StripeError as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid request'}), 400
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @payments_bp.route('/publishable-key', methods=['GET'])

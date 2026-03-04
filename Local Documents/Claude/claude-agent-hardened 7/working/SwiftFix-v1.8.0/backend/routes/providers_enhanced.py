@@ -307,7 +307,7 @@ def start_request(request_id):
         }), 200
         
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid request'}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': 'Failed to start request'}), 500
@@ -364,7 +364,7 @@ def complete_request(request_id):
         }), 200
         
     except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid request'}), 400
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': 'Failed to complete request'}), 500
@@ -515,7 +515,7 @@ def stripe_connect_onboard():
         }), 200
 
     except stripe.error.StripeError as e:
-        return jsonify({'error': f'Stripe error: {e.user_message or str(e)}'}), 400
+        return jsonify({'error': f'Stripe error: {e.user_message or "Payment failed"}'}), 400
     except Exception as e:
         return jsonify({'error': 'Connect onboarding failed'}), 500
 
@@ -554,4 +554,4 @@ def stripe_connect_status():
         }), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500

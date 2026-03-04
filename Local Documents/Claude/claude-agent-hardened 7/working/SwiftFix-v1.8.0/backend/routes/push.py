@@ -207,7 +207,7 @@ def subscribe():
         db.session.commit()
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Push subscription failed'}), 500
 
     logger.info(f'Push subscription saved: user {uid} role {role}')
     return jsonify({'success': True, 'subscription_id': existing.id}), 201

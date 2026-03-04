@@ -93,7 +93,7 @@ def list_requirements():
         }), 200
     except Exception as e:
         logger.error('list_requirements error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @booking_inventory_bp.route('/booking-requirements', methods=['POST'])
@@ -154,7 +154,7 @@ def upsert_requirement():
     except Exception as e:
         _db().session.rollback()
         logger.error('upsert_requirement error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @booking_inventory_bp.route('/booking-requirements/<req_id>', methods=['DELETE'])
@@ -171,7 +171,7 @@ def delete_requirement(req_id):
         return jsonify({'message': 'Requirement removed'}), 200
     except Exception as e:
         _db().session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 # ─── Booking lifecycle actions ─────────────────────────────────────────────────
@@ -265,7 +265,7 @@ def reserve_items(booking_id):
     except Exception as e:
         _db().session.rollback()
         logger.error('reserve_items error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @booking_inventory_bp.route('/bookings/<booking_id>/consume', methods=['POST'])
@@ -341,7 +341,7 @@ def consume_items(booking_id):
     except Exception as e:
         _db().session.rollback()
         logger.error('consume_items error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @booking_inventory_bp.route('/bookings/<booking_id>/return', methods=['POST'])
@@ -390,7 +390,7 @@ def return_items(booking_id):
 
     except Exception as e:
         _db().session.rollback()
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @booking_inventory_bp.route('/bookings/<booking_id>/usage', methods=['GET'])
@@ -410,7 +410,7 @@ def get_booking_usage(booking_id):
             'count':               len(usages),
         }), 200
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 @booking_inventory_bp.route('/bookings/usage/summary', methods=['GET'])
@@ -474,7 +474,7 @@ def usage_summary():
 
     except Exception as e:
         logger.error('usage_summary error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Operation failed'}), 500
 
 
 # ─── Internal webhook — called by ServiceRequest lifecycle ────────────────────

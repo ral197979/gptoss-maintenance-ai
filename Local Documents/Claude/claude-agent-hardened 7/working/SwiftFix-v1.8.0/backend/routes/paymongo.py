@@ -97,11 +97,11 @@ def _pm_request(method, path, payload=None, secret_key=None):
         try:
             err_body = json.loads(e.read())
         except Exception:
-            err_body = {'error': str(e)}
+            err_body = {'error': 'Payment gateway error'}
         return e.code, err_body
     except Exception as exc:
         logger.error(f'PayMongo {method} {path} failed: {exc}')
-        return 0, {'error': str(exc)}
+        return 0, {'error': 'Payment gateway error'}
 
 
 # ── Amount helpers ─────────────────────────────────────────────────────────────

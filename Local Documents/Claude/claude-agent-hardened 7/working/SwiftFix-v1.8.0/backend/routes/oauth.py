@@ -188,7 +188,7 @@ def google_login():
         return jsonify({'error': 'Google verification timed out'}), 503
     except Exception as e:
         logger.error('Google OAuth error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'OAuth operation failed'}), 500
 
     try:
         user, created = _find_or_create_user('google', google_id, email, full_name, avatar_url)
@@ -201,7 +201,7 @@ def google_login():
         }), 201 if created else 200
     except Exception as e:
         logger.error('Google login DB error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'OAuth operation failed'}), 500
 
 
 # ─── Facebook ─────────────────────────────────────────────────────────────────
@@ -255,7 +255,7 @@ def facebook_login():
         return jsonify({'error': 'Facebook verification timed out'}), 503
     except Exception as e:
         logger.error('Facebook OAuth error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'OAuth operation failed'}), 500
 
     try:
         user, created = _find_or_create_user('facebook', fb_id, email, full_name, avatar_url)
@@ -268,7 +268,7 @@ def facebook_login():
         }), 201 if created else 200
     except Exception as e:
         logger.error('Facebook login DB error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'OAuth operation failed'}), 500
 
 
 # ─── Apple ────────────────────────────────────────────────────────────────────
@@ -331,7 +331,7 @@ def apple_login():
         return jsonify({'error': 'Apple key fetch timed out'}), 503
     except Exception as e:
         logger.error('Apple OAuth error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'OAuth operation failed'}), 500
 
     try:
         user, created = _find_or_create_user('apple', apple_id, email, full_name, avatar_url=None)
@@ -344,7 +344,7 @@ def apple_login():
         }), 201 if created else 200
     except Exception as e:
         logger.error('Apple login DB error: %s', e)
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'OAuth operation failed'}), 500
 
 
 # ─── Config endpoint ──────────────────────────────────────────────────────────

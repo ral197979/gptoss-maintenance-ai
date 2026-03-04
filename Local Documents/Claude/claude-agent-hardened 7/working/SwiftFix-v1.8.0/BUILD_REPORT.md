@@ -1,53 +1,54 @@
-# SwiftFix v1.20.0 — Build Report
+# SwiftFix v1.21.0 — Build Report
 
 ## Summary
 
-Added null-safety (`or {}`) to 19 `request.get_json()` calls across 7 route files and fixed 3 unguarded numeric field assignments in staffing.py's worker profile creation.
+Fixed information leakage vulnerability: 86 error responses across 13 route files exposed raw `str(e)` exception strings to API clients. Replaced all with generic error messages while preserving server-side logging.
 
 ## Changes
 
-### Fix staffing.py Null-Safety (5) + Numeric Validation (3)
+### Fix str(e) Information Leakage (86 instances across 13 files)
 
-**Problem:** 5 `request.get_json()` calls lacked `or {}` guard. `hourly_rate`, `daily_rate`, `years_experience` passed directly to model without type conversion.
+**Problem:** Exception objects converted to strings in JSON error responses can leak database query syntax, internal function/module names, file paths, and stack trace fragments. This is an OWASP-classified information disclosure vulnerability.
 
-**Fix:** Added `or {}` to all 5 calls. Added float()/int() conversion with try/except for the 3 numeric fields.
+**Patterns fixed:**
+- `'details': str(e)` — removed 'details' key entirely (v24_routes.py, reviews.py, search.py)
+- `'error': str(e)` — replaced with contextual generic messages (booking_inventory.py, tracking_routes.py, payments.py, etc.)
+- `e.user_message or str(e)` — kept user_message, replaced str(e) fallback with generic text (payments.py, providers_enhanced.py)
+- Multi-line `'error': str(e)` — replaced in regional_pricing.py, tracking_routes.py
 
-### Fix reviews.py Null-Safety (3)
-
-**Problem:** submit, update, and report review endpoints' `request.get_json()` could return None.
-
-**Fix:** Added `or {}` guard to all 3.
-
-### Fix providers_enhanced.py Null-Safety (4)
-
-**Problem:** register, login, update profile, and set availability endpoints' `request.get_json()` could return None.
-
-**Fix:** Added `or {}` guard to all 4.
-
-### Fix navigation.py, features.py, tracking_routes.py Null-Safety (6)
-
-**Problem:** 6 endpoints across 3 files called `request.get_json()` without `or {}`.
-
-**Fix:** Added `or {}` guard to all 6.
-
-### Fix payments.py Remaining Null-Safety (1)
-
-**Problem:** create refund endpoint at line 174 lacked `or {}` (line 46 already had it).
-
-**Fix:** Added `or {}` guard.
+**Instance counts by file:**
+- v24_routes.py: 29 (all `'details': str(e)`)
+- payments.py: 13 (5x 500, 5x 400, 1x 402, 2x mixed)
+- tracking_routes.py: 9 (8 single-line + 1 multi-line)
+- booking_inventory.py: 8
+- reviews.py: 6 (2 ValueError + 4 details)
+- oauth.py: 6
+- notifications_enhanced.py: 4
+- providers_enhanced.py: 4 (2x 400, 1x Stripe, 1x 500)
+- regional_pricing.py: 3
+- paymongo.py: 2
+- search.py: 1
+- push.py: 1
+- calendar.py: 1
 
 ## Files Modified
 
-- `backend/routes/staffing.py` — 5 null-safety + 3 numeric validations
-- `backend/routes/reviews.py` — 3 null-safety guards
-- `backend/routes/providers_enhanced.py` — 4 null-safety guards
-- `backend/routes/navigation.py` — 1 null-safety guard
-- `backend/routes/features.py` — 2 null-safety guards
-- `backend/routes/tracking_routes.py` — 3 null-safety guards
-- `backend/routes/payments.py` — 1 null-safety guard
+- `backend/routes/v24_routes.py`
+- `backend/routes/payments.py`
+- `backend/routes/tracking_routes.py`
+- `backend/routes/booking_inventory.py`
+- `backend/routes/reviews.py`
+- `backend/routes/oauth.py`
+- `backend/routes/notifications_enhanced.py`
+- `backend/routes/providers_enhanced.py`
+- `backend/routes/regional_pricing.py`
+- `backend/routes/paymongo.py`
+- `backend/routes/search.py`
+- `backend/routes/push.py`
+- `backend/routes/calendar.py`
 
 ## Verification
 
-- All 7 modified Python files pass `py_compile`
+- All 13 modified Python files pass `py_compile`
 - No new dependencies introduced
-- 94 improvements done, 5 deferred
+- 107 improvements done, 5 deferred

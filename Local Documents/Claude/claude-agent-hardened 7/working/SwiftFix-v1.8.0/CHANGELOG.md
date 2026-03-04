@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.21.0] — 2026-03-04
+
+### Security
+- **S-28:** Fixed information leakage via `str(e)` in error responses across 13 route files (86 instances total). Raw exception strings — which can expose internal file paths, SQL syntax, module names, and stack trace fragments — were replaced with generic error messages. Server-side logging of full exceptions is preserved where logger calls already existed.
+- **Files fixed:** v24_routes.py (29), payments.py (13), tracking_routes.py (9), booking_inventory.py (8), reviews.py (6), oauth.py (6), notifications_enhanced.py (4), providers_enhanced.py (4), regional_pricing.py (3), paymongo.py (2), search.py (1), push.py (1), calendar.py (1)
+
 ## [1.20.0] — 2026-03-04
 
 ### Fixed

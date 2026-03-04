@@ -126,7 +126,7 @@ def calculate_task_price():
     except Exception as e:
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': 'Operation failed'
         }), 500
 
 
@@ -187,7 +187,7 @@ def calculate_request_total():
     except Exception as e:
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': 'Operation failed'
         }), 500
 
 
@@ -236,7 +236,7 @@ def get_service_catalog():
     except Exception as e:
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': 'Operation failed'
         }), 500
 
 

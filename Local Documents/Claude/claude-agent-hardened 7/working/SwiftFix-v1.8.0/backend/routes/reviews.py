@@ -248,8 +248,8 @@ def submit_review():
         db.session.commit()
         return jsonify({'message': 'Review submitted successfully', 'review': review.to_dict()}), 201
 
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+    except ValueError:
+        return jsonify({'error': 'Invalid review data'}), 400
     except Exception as e:
         db.session.rollback()
         current_app.logger.error("submit_review error: %s", e, exc_info=True)
@@ -370,8 +370,8 @@ def update_review(review_id):
         db.session.commit()
 
         return jsonify({'message': 'Review updated', 'review': review.to_dict()}), 200
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 400
+    except ValueError:
+        return jsonify({'error': 'Invalid review data'}), 400
     except Exception:
         db.session.rollback()
         return jsonify({'error': 'Failed to update review'}), 500
@@ -540,7 +540,7 @@ def upload_review_photos(review_id):
     except Exception as e:
         db.session.rollback()
         current_app.logger.error("upload_review_photos error: %s", e, exc_info=True)
-        return jsonify({'error': 'Photo upload failed', 'details': str(e)}), 500
+        return jsonify({'error': 'Photo upload failed'}), 500
 
 
 @reviews_bp.route('/<int:review_id>/photos/<int:photo_id>', methods=['DELETE'])
@@ -582,7 +582,7 @@ def delete_review_photo(review_id, photo_id):
     except Exception as e:
         db.session.rollback()
         current_app.logger.error("delete_review_photo error: %s", e, exc_info=True)
-        return jsonify({'error': 'Failed to delete photo', 'details': str(e)}), 500
+        return jsonify({'error': 'Failed to delete photo'}), 500
 
 
 @reviews_bp.route('/<int:review_id>/photos/<int:photo_id>/caption', methods=['PATCH'])
@@ -609,7 +609,7 @@ def update_photo_caption(review_id, photo_id):
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': 'Failed to update caption', 'details': str(e)}), 500
+        return jsonify({'error': 'Failed to update caption'}), 500
 
 
 @reviews_bp.route('/<int:review_id>/photos/reorder', methods=['PUT'])
@@ -640,4 +640,4 @@ def reorder_review_photos(review_id):
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': 'Failed to reorder photos', 'details': str(e)}), 500
+        return jsonify({'error': 'Failed to reorder photos'}), 500

@@ -58,7 +58,7 @@ def send_notification():
         return jsonify(result), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Notification operation failed'}), 500
 
 
 @notifications_bp.route('/test-email', methods=['POST'])
@@ -81,7 +81,7 @@ def test_email():
         return jsonify(result), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Notification operation failed'}), 500
 
 
 @notifications_bp.route('/booking-confirmation', methods=['POST'])
@@ -104,7 +104,7 @@ def send_booking_confirmation():
         return jsonify(result), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Notification operation failed'}), 500
 
 
 @notifications_bp.route('/payment-receipt', methods=['POST'])
@@ -127,7 +127,7 @@ def send_payment_receipt():
         return jsonify(result), 200
 
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'error': 'Notification operation failed'}), 500
 
 
 @notifications_bp.route('/channels/status', methods=['GET'])

@@ -536,4 +536,4 @@ def providers_nearby():
 
     except Exception as e:
         current_app.logger.error('providers_nearby error: %s', e, exc_info=True)
-        return jsonify({'error': 'Failed to fetch nearby providers', 'details': str(e)}), 500
+        return jsonify({'error': 'Failed to fetch nearby providers'}), 500

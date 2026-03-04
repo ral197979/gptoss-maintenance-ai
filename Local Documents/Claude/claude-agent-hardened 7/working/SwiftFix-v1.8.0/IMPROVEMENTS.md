@@ -94,8 +94,21 @@
 ## [DONE] 92. Fix features.py null-safety — 2 request.get_json() calls (create/update recurring schedule) could return None
 ## [DONE] 93. Fix tracking_routes.py null-safety — 3 request.get_json() calls (update location, mark arrived, start tracking) could return None
 ## [DONE] 94. Fix payments.py remaining null-safety — 1 request.get_json() call (create refund) could return None (inconsistent with line 46 which already had `or {}`)
-## [DEFERRED] 95. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 96. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 97. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 98. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 99. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 95. Fix v24_routes.py str(e) info leakage — 29 error responses exposed raw exception strings via 'details' key
+## [DONE] 96. Fix reviews.py str(e) info leakage — 6 error responses exposed raw exception strings
+## [DONE] 97. Fix search.py str(e) info leakage — 1 error response exposed exception via 'details' key
+## [DONE] 98. Fix booking_inventory.py str(e) info leakage — 8 error responses used str(e) as error message
+## [DONE] 99. Fix tracking_routes.py str(e) info leakage — 9 error responses exposed exception strings
+## [DONE] 100. Fix payments.py str(e) info leakage — 13 error responses exposed exception/Stripe internals
+## [DONE] 101. Fix oauth.py str(e) info leakage — 6 error responses exposed OAuth exception strings
+## [DONE] 102. Fix notifications_enhanced.py str(e) info leakage — 4 error responses exposed exception strings
+## [DONE] 103. Fix providers_enhanced.py str(e) info leakage — 4 error responses exposed exception strings
+## [DONE] 104. Fix regional_pricing.py str(e) info leakage — 3 error responses exposed exception strings
+## [DONE] 105. Fix push.py str(e) info leakage — 1 error response exposed exception string
+## [DONE] 106. Fix paymongo.py str(e) info leakage — 2 error responses exposed exception strings
+## [DONE] 107. Fix calendar.py str(e) info leakage — 1 error response exposed exception string
+## [DEFERRED] 108. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 109. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 110. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 111. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 112. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
