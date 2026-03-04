@@ -135,8 +135,12 @@ def delete_policy(policy_id: int):
             "error": "System policies cannot be deleted. Set is_active=false to disable.",
         }), 403
 
-    db.session.delete(policy)
-    db.session.commit()
+    try:
+        db.session.delete(policy)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to delete policy"}), 500
     return jsonify({"success": True, "deleted_id": policy_id}), 200
 
 

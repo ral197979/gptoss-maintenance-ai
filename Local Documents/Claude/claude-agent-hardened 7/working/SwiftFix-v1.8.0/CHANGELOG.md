@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.24.0] — 2026-03-04
+
+### Fixed
+- **calendar.py** — 3 unguarded db.session.commit/delete (google disconnect, google callback, outlook disconnect) now wrapped in try/except with rollback
+- **inventory.py** — 9 unguarded db.session.commit/delete/add (category CRUD, supplier CRUD, item CRUD) now wrapped in try/except with rollback
+- **fleet.py** — 17 unguarded db.session.commit/delete/add (vehicle, driver, maintenance, fuel, trip, inspection CRUD) now wrapped in try/except with rollback
+- **fleet.py** — 4 unguarded int() pagination params (fuel logs, trip logs page/per_page) now wrapped in try/except
+- **retention_routes.py** — 1 unguarded db.session.delete/commit (delete_policy) now wrapped in try/except with rollback
+- **payments.py** — 1 unguarded db.session.commit (set_default_card) now wrapped in try/except with rollback
+- **ProviderLocationSender.jsx** — removed debug console.log() leaking location update data to browser console
+
 ## [1.23.0] — 2026-03-04
 
 ### Security

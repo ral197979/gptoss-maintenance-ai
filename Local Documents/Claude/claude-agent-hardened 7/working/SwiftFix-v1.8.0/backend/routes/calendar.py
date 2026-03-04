@@ -227,7 +227,12 @@ def google_auth_callback():
     token_row.is_active       = True
     token_row.sync_error      = None
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        frontend = current_app.config.get('FRONTEND_BASE_URL', '')
+        return redirect(f"{frontend}/customer-dashboard.html?calendar=error&provider=google")
 
     logger.info(f"Google Calendar connected for user {uid} ({calendar_email})")
     frontend = current_app.config.get('FRONTEND_BASE_URL', '')
@@ -259,8 +264,12 @@ def google_disconnect():
     except Exception as e:
         logger.warning(f"Token revoke failed (non-fatal): {e}")
 
-    db.session.delete(token_row)
-    db.session.commit()
+    try:
+        db.session.delete(token_row)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to disconnect Google Calendar'}), 500
 
     return jsonify({'success': True, 'message': 'Google Calendar disconnected'}), 200
 
@@ -757,8 +766,12 @@ def outlook_disconnect():
     if not token_row:
         return jsonify({'error': 'No Outlook Calendar connected'}), 404
 
-    db.session.delete(token_row)
-    db.session.commit()
+    try:
+        db.session.delete(token_row)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to disconnect Outlook Calendar'}), 500
     return jsonify({'success': True, 'message': 'Outlook Calendar disconnected'}), 200
 
 

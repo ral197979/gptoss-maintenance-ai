@@ -153,8 +153,12 @@ def create_vehicle():
         image_url=data.get('image_url'),
         notes=data.get('notes')
     )
-    db.session.add(v)
-    db.session.commit()
+    try:
+        db.session.add(v)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create vehicle'}), 500
     return jsonify(v.to_dict()), 201
 
 
@@ -193,7 +197,11 @@ def update_vehicle(vehicle_id):
     if 'odometer_km' in data:
         v.last_odometer_update = datetime.utcnow()
     v.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update vehicle'}), 500
     return jsonify(v.to_dict())
 
 
@@ -202,7 +210,11 @@ def update_vehicle(vehicle_id):
 def deactivate_vehicle(vehicle_id):
     v = Vehicle.query.get_or_404(vehicle_id)
     v.is_active = False
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to deactivate vehicle'}), 500
     return jsonify({'success': True})
 
 
@@ -216,7 +228,11 @@ def update_vehicle_status(vehicle_id):
         v.odometer_km = data['odometer_km']
         v.last_odometer_update = datetime.utcnow()
     v.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update vehicle status'}), 500
     return jsonify(v.to_dict())
 
 
@@ -252,8 +268,12 @@ def create_driver():
         department=data.get('department'),
         notes=data.get('notes')
     )
-    db.session.add(d)
-    db.session.commit()
+    try:
+        db.session.add(d)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create driver'}), 500
     return jsonify(d.to_dict()), 201
 
 
@@ -282,7 +302,11 @@ def update_driver(driver_id):
     if 'hire_date' in data and data['hire_date']:
         d.hire_date = datetime.fromisoformat(data['hire_date']).date()
     d.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update driver'}), 500
     return jsonify(d.to_dict())
 
 
@@ -291,7 +315,11 @@ def update_driver(driver_id):
 def deactivate_driver(driver_id):
     d = FleetDriver.query.get_or_404(driver_id)
     d.is_active = False
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to deactivate driver'}), 500
     return jsonify({'success': True})
 
 
@@ -345,7 +373,11 @@ def create_maintenance():
         if v:
             v.status = 'maintenance'
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create maintenance record'}), 500
     return jsonify(m.to_dict()), 201
 
 
@@ -374,7 +406,11 @@ def update_maintenance(record_id):
             v.status = 'available'
 
     m.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update maintenance record'}), 500
     return jsonify(m.to_dict())
 
 
@@ -382,8 +418,12 @@ def update_maintenance(record_id):
 @require_auth
 def delete_maintenance(record_id):
     m = MaintenanceRecord.query.get_or_404(record_id)
-    db.session.delete(m)
-    db.session.commit()
+    try:
+        db.session.delete(m)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to delete maintenance record'}), 500
     return jsonify({'success': True})
 
 
@@ -394,8 +434,11 @@ def list_fuel_logs():
     q = FuelLog.query
     vehicle_id = request.args.get('vehicle_id')
     driver_id = request.args.get('driver_id')
-    page = int(request.args.get('page', 1))
-    per_page = int(request.args.get('per_page', 50))
+    try:
+        page = int(request.args.get('page', 1))
+        per_page = int(request.args.get('per_page', 50))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'page and per_page must be integers'}), 400
     if vehicle_id:
         q = q.filter_by(vehicle_id=vehicle_id)
     if driver_id:
@@ -464,7 +507,11 @@ def create_fuel_log():
             else:
                 v.avg_fuel_consumption = round((v.avg_fuel_consumption * 0.7 + consumption * 0.3), 2)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create fuel log'}), 500
     return jsonify(log.to_dict()), 201
 
 
@@ -472,8 +519,12 @@ def create_fuel_log():
 @require_auth
 def delete_fuel_log(log_id):
     log = FuelLog.query.get_or_404(log_id)
-    db.session.delete(log)
-    db.session.commit()
+    try:
+        db.session.delete(log)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to delete fuel log'}), 500
     return jsonify({'success': True})
 
 
@@ -485,8 +536,11 @@ def list_trips():
     vehicle_id = request.args.get('vehicle_id')
     driver_id = request.args.get('driver_id')
     status = request.args.get('status')
-    page = int(request.args.get('page', 1))
-    per_page = int(request.args.get('per_page', 50))
+    try:
+        page = int(request.args.get('page', 1))
+        per_page = int(request.args.get('per_page', 50))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'page and per_page must be integers'}), 400
     if vehicle_id:
         q = q.filter_by(vehicle_id=vehicle_id)
     if driver_id:
@@ -535,7 +589,11 @@ def create_trip():
             if d:
                 d.status = 'on_trip'
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create trip'}), 500
     return jsonify(trip.to_dict()), 201
 
 
@@ -574,7 +632,11 @@ def update_trip(trip_id):
                     d.total_km = round(d.total_km + trip.distance_km, 2)
 
     trip.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update trip'}), 500
     return jsonify(trip.to_dict())
 
 
@@ -595,7 +657,11 @@ def start_trip(trip_id):
         if d:
             d.status = 'on_trip'
     trip.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to start trip'}), 500
     return jsonify(trip.to_dict())
 
 
@@ -621,7 +687,11 @@ def complete_trip(trip_id):
             if trip.distance_km:
                 d.total_km = round(d.total_km + trip.distance_km, 2)
     trip.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to complete trip'}), 500
     return jsonify(trip.to_dict())
 
 
@@ -670,8 +740,12 @@ def create_inspection():
         inspector_signature=data.get('inspector_signature'),
         **kwargs
     )
-    db.session.add(insp)
-    db.session.commit()
+    try:
+        db.session.add(insp)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create inspection'}), 500
     return jsonify(insp.to_dict()), 201
 
 

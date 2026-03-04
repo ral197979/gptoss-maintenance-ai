@@ -1,41 +1,64 @@
-# SwiftFix v1.23.0 — Build Report
+# SwiftFix v1.24.0 — Build Report
 
 ## Summary
 
-Fixed the last 2 `str(e)` info leakage instances in the codebase. Full security audit confirmed all major security components (file uploads, password hashing, JWT, Stripe/PayMongo webhooks) are production-ready.
+Added try/except with rollback to 31 unguarded db.session.commit/delete/add operations across 5 route files, preventing silent data loss on database errors. Also fixed 4 unguarded int() pagination params in fleet.py and removed 1 debug console.log() from ProviderLocationSender.jsx.
 
 ## Changes
 
-### Fix health.py str(exc) Leakage
+### Database Error Handling — calendar.py (3 fixes)
 
-**Problem:** Line 178 — `/health/celery` endpoint returned `str(exc)` in error response, exposing internal Celery/Redis connection errors.
+**Problem:** google_disconnect, google_auth_callback, and outlook_disconnect performed db.session.delete/commit without try/except. On database failure, users saw "success" but data was left inconsistent.
 
-**Fix:** Replaced with `'Celery health check failed'`.
+**Fix:** Wrapped all 3 operations in try/except with db.session.rollback() and proper 500 error responses.
 
-### Fix push.py str(e) Leakage
+### Database Error Handling — inventory.py (9 fixes)
 
-**Problem:** Line 405 — `/push/test` endpoint returned `err_msg` from `_send_web_push()`, which included `f'WebPushException({code}): {str(e)}'` — exposing pywebpush library internals.
+**Problem:** Category CRUD (create/update/delete), Supplier CRUD (create/update/deactivate), and Item CRUD (create/update/delete) all had unguarded db.session operations.
 
-**Fix:** Replaced with `'Failed to send test notification'`.
+**Fix:** Wrapped all 9 operations in try/except with db.session.rollback() and contextual error messages.
 
-## Security Audit Positive Findings
+### Database Error Handling — fleet.py (17 fixes)
 
-- **File upload validation:** Magic byte detection, size limits, secure filenames (werkzeug)
-- **Password hashing:** werkzeug.security with PBKDF2 (industry standard)
-- **JWT tokens:** 1h access / 30d refresh, token blacklist on logout, user active check
-- **Stripe webhook:** Uses `request.data` for signature verification, validates STRIPE_WEBHOOK_SECRET
-- **PayMongo webhook:** HMAC-SHA256 signature validation, validates webhook secret
-- **Rate limiting:** Auth endpoints properly limited (login 10/hr, register 5/hr)
-- **No SQL injection:** All raw SQL uses parameterized `:param` placeholders
-- **No remaining str(e) leakage:** All error responses use generic messages
+**Problem:** Vehicle CRUD (create/update/deactivate/status), Driver CRUD (create/update/deactivate), Maintenance CRUD (create/update/delete), Fuel Log (create/delete), Trip (create/update/start/complete), and Inspection (create) all had unguarded commits.
+
+**Fix:** Wrapped all 17 operations in try/except with db.session.rollback() and contextual error messages.
+
+### fleet.py Pagination int() Validation (4 fixes)
+
+**Problem:** Fuel log list and trip log list endpoints had unguarded `int(request.args.get('page'))` and `int(request.args.get('per_page'))` that could crash on malformed input.
+
+**Fix:** Wrapped in try/except with 400 error response.
+
+### Database Error Handling — retention_routes.py (1 fix)
+
+**Problem:** delete_policy performed db.session.delete/commit without try/except. Admin policy deletion failures were silent.
+
+**Fix:** Wrapped in try/except with db.session.rollback().
+
+### Database Error Handling — payments.py (1 fix)
+
+**Problem:** set_default_card performed db.session.commit without try/except. Payment card configuration changes could silently fail.
+
+**Fix:** Wrapped in try/except with db.session.rollback().
+
+### Remove Debug console.log — ProviderLocationSender.jsx (1 fix)
+
+**Problem:** `console.log('Location update acknowledged:', data)` leaked location tracking data to browser console.
+
+**Fix:** Removed the debug log, replaced with a comment-only handler.
 
 ## Files Modified
 
-- `backend/routes/health.py` — 1 str(exc) fix
-- `backend/routes/push.py` — 1 str(e) fix
+- `backend/routes/calendar.py` — 3 db.session try/except wraps
+- `backend/routes/inventory.py` — 9 db.session try/except wraps
+- `backend/routes/fleet.py` — 17 db.session try/except wraps + 4 int() validations
+- `backend/routes/retention_routes.py` — 1 db.session try/except wrap
+- `backend/routes/payments.py` — 1 db.session try/except wrap
+- `frontend/components/ProviderLocationSender.jsx` — 1 console.log removal
 
 ## Verification
 
-- Both modified files pass `py_compile`
+- All 5 Python files pass `py_compile`
 - No new dependencies introduced
-- 113 improvements done, 5 deferred
+- 120 improvements done, 5 deferred

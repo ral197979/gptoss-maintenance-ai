@@ -113,8 +113,15 @@
 ## [DONE] 111. Fix audit_routes.py unguarded int() — hours and batch_size params could raise ValueError on malformed input
 ## [DONE] 112. Fix health.py str(exc) info leakage — Celery health check endpoint exposed raw exception string to clients
 ## [DONE] 113. Fix push.py str(e) info leakage — test push endpoint returned internal WebPushException details via err_msg
-## [DEFERRED] 114. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
-## [DEFERRED] 115. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 116. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 117. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 118. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 114. Fix calendar.py unguarded db.session ops — google disconnect, google callback, outlook disconnect had no try/except, risking silent data loss on commit failure
+## [DONE] 115. Fix inventory.py unguarded db.session ops — 9 CRUD operations (category create/update/delete, supplier create/update/deactivate, item create/update/delete) had no try/except
+## [DONE] 116. Fix fleet.py unguarded db.session ops — 17 CRUD operations (vehicle, driver, maintenance, fuel, trip, inspection) had no try/except with rollback
+## [DONE] 117. Fix fleet.py unguarded int() — 4 pagination params (fuel logs page/per_page, trip logs page/per_page) could raise ValueError on malformed input
+## [DONE] 118. Fix retention_routes.py unguarded db.session delete — delete_policy commit had no try/except with rollback
+## [DONE] 119. Fix payments.py unguarded db.session commit — set_default_card had no try/except with rollback
+## [DONE] 120. Remove ProviderLocationSender.jsx debug console.log — location update acknowledgment data leaked to browser console
+## [DEFERRED] 121. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 122. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 123. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 124. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 125. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

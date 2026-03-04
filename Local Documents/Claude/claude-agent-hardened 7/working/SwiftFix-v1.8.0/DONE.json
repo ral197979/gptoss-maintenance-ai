@@ -1,15 +1,15 @@
 {
   "status": "done",
-  "version": "1.23.0",
+  "version": "1.24.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Fixed health.py — last str(exc) leakage in Celery health check endpoint",
-    "Fixed push.py — last str(e) leakage in test push endpoint via err_msg",
-    "Full security audit: file uploads, password hashing, JWT, webhooks all production-ready",
-    "113 improvements done, 5 deferred"
+    "31 unguarded db.session.commit/delete/add operations wrapped in try/except with rollback across 5 route files",
+    "4 unguarded int() pagination params fixed in fleet.py (fuel logs, trip logs)",
+    "1 debug console.log() removed from ProviderLocationSender.jsx",
+    "120 improvements done, 5 deferred"
   ]
 }

@@ -435,7 +435,11 @@ def set_default_card(card_id):
         return jsonify({'error': 'Card not found'}), 404
     SavedCard.query.filter_by(user_id=current_user.id, is_default=True).update({'is_default': False})
     card.is_default = True
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update default card'}), 500
     return jsonify({'message': 'Default updated', 'card': card.to_dict()}), 200
 
 

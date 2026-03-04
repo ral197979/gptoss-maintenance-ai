@@ -86,8 +86,12 @@ def create_category():
         icon=data.get('icon', 'inventory_2'),
         color=data.get('color', '#3B82F6')
     )
-    db.session.add(cat)
-    db.session.commit()
+    try:
+        db.session.add(cat)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create category'}), 500
     return jsonify(cat.to_dict()), 201
 
 
@@ -99,7 +103,11 @@ def update_category(cat_id):
     for field in ['name', 'description', 'icon', 'color']:
         if field in data:
             setattr(cat, field, data[field])
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update category'}), 500
     return jsonify(cat.to_dict())
 
 
@@ -107,8 +115,12 @@ def update_category(cat_id):
 @require_auth
 def delete_category(cat_id):
     cat = InventoryCategory.query.get_or_404(cat_id)
-    db.session.delete(cat)
-    db.session.commit()
+    try:
+        db.session.delete(cat)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to delete category'}), 500
     return jsonify({'success': True})
 
 
@@ -135,8 +147,12 @@ def create_supplier():
         lead_time_days=data.get('lead_time_days', 7),
         notes=data.get('notes')
     )
-    db.session.add(supplier)
-    db.session.commit()
+    try:
+        db.session.add(supplier)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create supplier'}), 500
     return jsonify(supplier.to_dict()), 201
 
 
@@ -157,7 +173,11 @@ def update_supplier(supplier_id):
         if field in data:
             setattr(supplier, field, data[field])
     supplier.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update supplier'}), 500
     return jsonify(supplier.to_dict())
 
 
@@ -166,7 +186,11 @@ def update_supplier(supplier_id):
 def deactivate_supplier(supplier_id):
     supplier = Supplier.query.get_or_404(supplier_id)
     supplier.is_active = False
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to deactivate supplier'}), 500
     return jsonify({'success': True})
 
 
@@ -258,7 +282,11 @@ def create_item():
             notes='Initial stock entry'
         )
         db.session.add(txn)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create item'}), 500
     return jsonify(item.to_dict()), 201
 
 
@@ -286,7 +314,11 @@ def update_item(item_id):
         if field in data:
             setattr(item, field, data[field])
     item.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update item'}), 500
     return jsonify(item.to_dict())
 
 
@@ -295,7 +327,11 @@ def update_item(item_id):
 def delete_item(item_id):
     item = InventoryItem.query.get_or_404(item_id)
     item.is_active = False
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to delete item'}), 500
     return jsonify({'success': True})
 
 
