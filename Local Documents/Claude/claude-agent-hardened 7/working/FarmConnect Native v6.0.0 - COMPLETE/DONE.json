@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.8.0",
+  "version": "6.9.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,10 +8,12 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: migrated console.log/error/warn to Winston logger across 14 production service files",
-    "Backend: product controller sortBy allowlist validation (createdAt, price, name, stock, updatedAt)",
-    "Backend: fixed SQL injection in analytics controller $queryRaw (parameterized Date objects)",
-    "mock-services.ts intentionally excluded from logger migration (dev/mock code)",
-    "60 total improvements completed across 8 releases"
+    "Backend: removed as any cast on riskCategory in fintech controller (+ 2 redundant as string casts)",
+    "Backend: created VersionedRequest interface in apiVersioning middleware (5 (req as any) -> typed)",
+    "Backend: created InstrumentedRequest/PerformanceMark/PerformanceData interfaces in performance.ts (6 casts -> typed)",
+    "Backend: replaced where: any with Record<string, unknown> in product, order, harvest, analytics controllers",
+    "Backend: typed harvest controller helper method params (createMarketAlert, notifyBuyers)",
+    "Backend: stripped emoji prefixes from 6 logger messages in performance.ts",
+    "65 total improvements completed across 9 releases"
   ]
 }

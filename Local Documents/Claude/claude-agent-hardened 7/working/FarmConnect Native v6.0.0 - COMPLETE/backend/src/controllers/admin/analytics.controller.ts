@@ -277,7 +277,7 @@ export class AnalyticsController {
     try {
       const { startDate, endDate } = req.query;
       
-      const whereClause: any = {
+      const whereClause: Record<string, unknown> = {
         status: { in: ['DELIVERED', 'COMPLETED'] }
       };
       
@@ -363,7 +363,7 @@ export class AnalyticsController {
     try {
       const { type, format } = req.query;
       
-      let data: any;
+      let data: unknown;
       
       switch (type) {
         case 'users':
@@ -399,7 +399,7 @@ export class AnalyticsController {
 
       if (format === 'csv') {
         // Convert to CSV
-        const csv = this.convertToCSV(data);
+        const csv = this.convertToCSV(data as Record<string, unknown>[]);
         res.setHeader('Content-Type', 'text/csv');
         res.setHeader('Content-Disposition', `attachment; filename=${type}-export.csv`);
         res.send(csv);
@@ -413,7 +413,7 @@ export class AnalyticsController {
     }
   }
 
-  private convertToCSV(data: any[]): string {
+  private convertToCSV(data: Record<string, unknown>[]): string {
     if (data.length === 0) return '';
     
     const headers = Object.keys(data[0]);

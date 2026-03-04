@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.8.0
+# IMPROVEMENTS.md - FarmConnect Native v6.9.0
 
 Ranked by impact, descending.
 
@@ -61,6 +61,10 @@ Ranked by impact, descending.
 - [x] **Backend: console.log -> logger (services)** - Migrated all console.log/error/warn to Winston logger across 14 production service files (websocket, subscription, cloud-storage, auction, paymaya, gcash, kyc-verification, price-forecasting, external-apis, free-currency, exchange-rate, free-weather, parametric-insurance, loan-management).
 - [x] **Backend: product sortBy injection** - Added allowlist validation for sortBy query param (`createdAt`, `price`, `name`, `stock`, `updatedAt`) to prevent arbitrary Prisma field access.
 - [x] **Backend: SQL injection in analytics** - Fixed string interpolation in `prisma.$queryRaw` for date range filter. Now uses parameterized tagged template literal with `Date` objects instead of raw string concatenation.
+- [x] **Backend: `as any` type safety** - Removed `as any` cast on riskCategory in fintech.controller.ts, replaced `as string` casts with direct assignment. Replaced `where: any` with `Record<string, unknown>` in product, order, harvest, and analytics controllers.
+- [x] **Backend: `(req as any)` middleware type safety** - Created `VersionedRequest` interface for apiVersioning.middleware.ts (5 casts). Created `InstrumentedRequest` with `PerformanceMark`/`PerformanceData` interfaces for performance.ts (4 casts + 2 `m: any` in measure method).
+- [x] **Backend: harvest controller helper types** - Replaced `any` params with `Record<string, unknown>` in `createMarketAlert()` and `notifyBuyers()` helper methods.
+- [x] **Backend: performance.ts emoji cleanup** - Stripped emoji prefixes from 6 logger messages.
 
 ## Pending
 

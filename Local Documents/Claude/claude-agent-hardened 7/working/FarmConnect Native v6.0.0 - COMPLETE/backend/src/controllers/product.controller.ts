@@ -117,7 +117,7 @@ export class ProductController {
       const safeSortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
 
       // Build where clause
-      const where: any = {
+      const where: Record<string, unknown> = {
         isActive: true
       };
 

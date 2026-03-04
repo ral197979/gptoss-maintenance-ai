@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.8.0
+# BUILD_REPORT.md - FarmConnect Native v6.9.0
 
 ## Build Status: PASS
 
@@ -41,6 +41,31 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.9.0
+
+### Type Safety
+
+1. **Fintech controller `as any` removal** - Removed `as any` on `riskCategory` in `getCreditProfile`, removed redundant `as string` casts in `updateCreditScore` (2 occurrences).
+2. **Middleware `(req as any)` elimination** - Created `VersionedRequest` interface in `apiVersioning.middleware.ts` (5 casts replaced). Created `InstrumentedRequest`, `PerformanceMark`, `PerformanceData` interfaces in `performance.ts` (6 casts replaced).
+3. **Controller `where: any` replacement** - Replaced `where: any` with `Record<string, unknown>` in `product.controller.ts`, `order.controller.ts`, `harvest.controller.ts`, `analytics.controller.ts`.
+4. **Harvest controller helper types** - Replaced `any` params with `Record<string, unknown>` in `createMarketAlert()` and `notifyBuyers()`.
+5. **Analytics controller `data: any` replacement** - Changed `let data: any` to `let data: unknown`, `convertToCSV(data: any[])` to `convertToCSV(data: Record<string, unknown>[])`.
+6. **Logger emoji cleanup** - Stripped emoji prefixes from 6 logger messages in `performance.ts`.
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/controllers/fintech.controller.ts | Removed `as any` and `as string` casts on riskCategory (3 lines) |
+| backend/src/middleware/apiVersioning.middleware.ts | Created VersionedRequest interface, replaced 5 `(req as any)` casts |
+| backend/src/utils/performance.ts | Created InstrumentedRequest/PerformanceMark/PerformanceData interfaces, replaced 6 casts, 6 emoji removals |
+| backend/src/controllers/harvest/harvest.controller.ts | `where: any` -> Record, helper method `any` params -> Record |
+| backend/src/controllers/order.controller.ts | `where: any` -> Record |
+| backend/src/controllers/product.controller.ts | `where: any` -> Record |
+| backend/src/controllers/admin/analytics.controller.ts | `whereClause: any` -> Record, `data: any` -> unknown, convertToCSV typed |
 
 ---
 

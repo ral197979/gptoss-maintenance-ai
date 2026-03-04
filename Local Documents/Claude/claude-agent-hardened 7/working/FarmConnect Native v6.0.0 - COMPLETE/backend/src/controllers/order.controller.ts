@@ -182,7 +182,7 @@ export class OrderController {
       const skip = (Number(page) - 1) * Number(limit);
 
       // Build where clause
-      const where: any = {};
+      const where: Record<string, unknown> = {};
 
       // Check user role
       const user = await prisma.user.findUnique({

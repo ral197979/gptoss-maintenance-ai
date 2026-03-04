@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.9.0] - 2026-03-04
+
+### Security
+
+- **Type safety: `as any` removal** - Removed `as any` cast on `riskCategory` in fintech controller, removed redundant `as string` casts. Replaced `where: any` with `Record<string, unknown>` across product, order, harvest, and analytics controllers.
+- **Type safety: middleware `(req as any)` removal** - Created `VersionedRequest` interface in apiVersioning.middleware.ts (replaced 5 casts). Created `InstrumentedRequest`, `PerformanceMark`, `PerformanceData` interfaces in performance.ts (replaced 6 casts).
+- **Type safety: harvest controller helpers** - Replaced `any` params with `Record<string, unknown>` in `createMarketAlert()` and `notifyBuyers()`.
+- **Logger emoji cleanup** - Stripped emoji prefixes from 6 logger messages in performance.ts.
+
+---
+
 ## [6.8.0] - 2026-03-04
 
 ### Security
@@ -519,5 +530,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.8.0
+**Current Version:** 6.9.0
 **Status:** Production Ready

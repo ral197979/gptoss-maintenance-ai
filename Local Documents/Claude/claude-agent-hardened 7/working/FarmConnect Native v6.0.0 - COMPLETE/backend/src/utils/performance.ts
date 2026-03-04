@@ -2,6 +2,21 @@ import { Request, Response, NextFunction } from 'express';
 import { logger } from '../utils/logger';
 import os from 'os';
 
+interface PerformanceMark {
+  name: string;
+  timestamp: number;
+}
+
+interface PerformanceData {
+  startTime: number;
+  marks: PerformanceMark[];
+}
+
+interface InstrumentedRequest extends Request {
+  requestId?: string;
+  performance?: PerformanceData;
+}
+
 interface PerformanceMetrics {
   requestCount: number;
   errorCount: number;
@@ -42,10 +57,10 @@ class PerformanceMonitor {
       this.requestTimings.set(requestId, startTime);
 
       // Add request ID to request object
-      (req as any).requestId = requestId;
+      (req as InstrumentedRequest).requestId = requestId;
 
       // Attach performance data to request
-      (req as any).performance = {
+      (req as InstrumentedRequest).performance = {
         startTime,
         marks: [] as Array<{ name: string; timestamp: number }>,
       };
@@ -67,7 +82,7 @@ class PerformanceMonitor {
 
         if (duration > this.slowRequestThreshold) {
           this.metrics.slowRequests++;
-          logger.warn(`⚠️  Slow request: ${req.method} ${req.path} took ${duration}ms`, {
+          logger.warn(`Slow request: ${req.method} ${req.path} took ${duration}ms`, {
             duration,
             method: req.method,
             path: req.path,
@@ -97,7 +112,7 @@ class PerformanceMonitor {
    * Mark a performance checkpoint
    */
   mark(req: Request, name: string) {
-    const perf = (req as any).performance;
+    const perf = (req as InstrumentedRequest).performance;
     if (perf) {
       perf.marks.push({
         name,
@@ -110,11 +125,11 @@ class PerformanceMonitor {
    * Measure time between marks
    */
   measure(req: Request, startMark: string, endMark: string): number | null {
-    const perf = (req as any).performance;
+    const perf = (req as InstrumentedRequest).performance;
     if (!perf) return null;
 
-    const start = perf.marks.find((m: any) => m.name === startMark);
-    const end = perf.marks.find((m: any) => m.name === endMark);
+    const start = perf.marks.find((m: PerformanceMark) => m.name === startMark);
+    const end = perf.marks.find((m: PerformanceMark) => m.name === endMark);
 
     if (start && end) {
       return end.timestamp - start.timestamp;
@@ -236,7 +251,7 @@ class PerformanceMonitor {
   startPeriodicLogging(intervalMs: number = 60000) {
     setInterval(() => {
       const metrics = this.getMetrics();
-      logger.info('📊 Performance Metrics', metrics);
+      logger.info('Performance Metrics', metrics);
     }, intervalMs);
   }
 
@@ -249,13 +264,13 @@ class PerformanceMonitor {
       
       // Log warnings for high resource usage
       if (parseFloat(system.memory.usagePercent) > 80) {
-        logger.warn('⚠️  High memory usage detected', {
+        logger.warn('High memory usage detected', {
           usagePercent: system.memory.usagePercent,
         });
       }
 
       if (system.cpu.loadAverage[0] > system.cpu.count) {
-        logger.warn('⚠️  High CPU load detected', {
+        logger.warn('High CPU load detected', {
           loadAverage: system.cpu.loadAverage,
           cpuCount: system.cpu.count,
         });
@@ -277,7 +292,7 @@ export async function timeAsync<T>(
   const duration = Date.now() - start;
 
   if (duration > 100) {
-    logger.debug(`⏱️  ${name} took ${duration}ms`);
+    logger.debug(`${name} took ${duration}ms`);
   }
 
   return { result, duration };
@@ -293,7 +308,7 @@ export function timeSync<T>(
   const duration = Date.now() - start;
 
   if (duration > 100) {
-    logger.debug(`⏱️  ${name} took ${duration}ms`);
+    logger.debug(`${name} took ${duration}ms`);
   }
 
   return { result, duration };

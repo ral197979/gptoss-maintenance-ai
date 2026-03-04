@@ -3,6 +3,10 @@ import { logger } from '../utils/logger';
 
 export type ApiVersion = 'v1' | 'v2';
 
+interface VersionedRequest extends Request {
+  apiVersion?: ApiVersion;
+}
+
 interface VersionedRoute {
   [version: string]: RequestHandler;
 }
@@ -57,7 +61,7 @@ export class ApiVersioning {
       const version = this.extractVersion(req);
       
       // Attach version to request
-      (req as any).apiVersion = version;
+      (req as VersionedRequest).apiVersion = version;
       
       // Add version header to response
       res.setHeader('X-API-Version', version);
@@ -73,7 +77,7 @@ export class ApiVersioning {
    */
   static versionedRoute(handlers: VersionedRoute): RequestHandler {
     return (req: Request, res: Response, next: NextFunction) => {
-      const version = (req as any).apiVersion || 'v1';
+      const version = (req as VersionedRequest).apiVersion || 'v1';
       const handler = handlers[version];
 
       if (!handler) {
@@ -93,7 +97,7 @@ export class ApiVersioning {
    */
   static deprecationWarning(version: ApiVersion, deprecationDate: string, removalDate: string): RequestHandler {
     return (req: Request, res: Response, next: NextFunction) => {
-      const currentVersion = (req as any).apiVersion;
+      const currentVersion = (req as VersionedRequest).apiVersion;
       
       if (currentVersion === version) {
         res.setHeader('X-API-Deprecation-Warning', `This version will be removed on ${removalDate}`);
@@ -112,7 +116,7 @@ export class ApiVersioning {
    */
   static requireVersion(...allowedVersions: ApiVersion[]): RequestHandler {
     return (req: Request, res: Response, next: NextFunction) => {
-      const version = (req as any).apiVersion || 'v1';
+      const version = (req as VersionedRequest).apiVersion || 'v1';
       
       if (!allowedVersions.includes(version as ApiVersion)) {
         return res.status(400).json({
@@ -132,7 +136,7 @@ export const apiVersioning = new ApiVersioning('v1');
 
 // Helper to get version from request in controllers
 export const getApiVersion = (req: Request): ApiVersion => {
-  return (req as any).apiVersion || 'v1';
+  return (req as VersionedRequest).apiVersion || 'v1';
 };
 
 // Export for use in routes

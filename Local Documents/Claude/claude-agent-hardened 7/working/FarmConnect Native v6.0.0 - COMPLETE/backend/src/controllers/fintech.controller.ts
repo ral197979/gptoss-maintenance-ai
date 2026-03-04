@@ -44,7 +44,7 @@ export const fintechController = {
           data: {
             farmerId,
             creditScore: creditScore.creditScore,
-            riskCategory: creditScore.riskCategory as any,
+            riskCategory: creditScore.riskCategory,
             riskScore: creditScore.riskScore,
             defaultProbability: creditScore.defaultProbability,
             maxLoanAmount: creditScore.maxLoanAmount,
@@ -91,7 +91,7 @@ export const fintechController = {
         where: { farmerId },
         update: {
           creditScore: result.creditScore,
-          riskCategory: result.riskCategory as string,
+          riskCategory: result.riskCategory,
           riskScore: result.riskScore,
           defaultProbability: result.defaultProbability,
           maxLoanAmount: result.maxLoanAmount,
@@ -103,7 +103,7 @@ export const fintechController = {
         create: {
           farmerId,
           creditScore: result.creditScore,
-          riskCategory: result.riskCategory as string,
+          riskCategory: result.riskCategory,
           riskScore: result.riskScore,
           defaultProbability: result.defaultProbability,
           maxLoanAmount: result.maxLoanAmount,

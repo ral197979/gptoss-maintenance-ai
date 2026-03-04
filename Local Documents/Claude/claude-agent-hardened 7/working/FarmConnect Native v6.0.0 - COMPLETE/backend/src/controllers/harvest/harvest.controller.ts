@@ -109,7 +109,7 @@ export class HarvestController {
       const farmerId = req.user!.userId;
       const { status, cropType } = req.query;
 
-      const where: any = { farmerId };
+      const where: Record<string, unknown> = { farmerId };
       if (status) where.status = status;
       if (cropType) where.cropType = cropType;
 
@@ -351,7 +351,7 @@ export class HarvestController {
 
   // Helper methods
   
-  private async createMarketAlert(alertData: any) {
+  private async createMarketAlert(alertData: Record<string, unknown>) {
     return prisma.marketAlert.create({
       data: {
         ...alertData,
@@ -360,7 +360,7 @@ export class HarvestController {
     });
   }
 
-  private async notifyBuyers(harvest: any, forecast: any) {
+  private async notifyBuyers(harvest: Record<string, unknown>, forecast: Record<string, unknown>) {
     // Find buyers interested in this crop type
     const interestedBuyers = await prisma.buyerRequest.findMany({
       where: {
