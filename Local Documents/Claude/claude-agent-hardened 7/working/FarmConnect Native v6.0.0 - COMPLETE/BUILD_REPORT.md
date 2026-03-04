@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.9.0
+# BUILD_REPORT.md - FarmConnect Native v6.10.0
 
 ## Build Status: PASS
 
@@ -41,6 +41,30 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.10.0
+
+### Code Quality
+
+1. **Emoji cleanup (8 files, ~40 removals)** - Stripped all emoji prefixes from logger.info/warn/error messages and API response strings in: loan-management.service.ts (3), parametric-insurance.service.ts (3), prisma-optimized.ts (5), cache.middleware.ts (4), cache.service.ts (7), server.ts (10), email.service.ts (1 HTML template), free-weather.service.ts (7 recommendation/summary strings).
+2. **loan-management `as any` removal** - Removed `riskCategory: creditScore.riskCategory as any` cast (line 130).
+3. **performance.ts typed `res.end` override** - Replaced `(...args: any[]) => {...} as any` with `(...args: unknown[]) => {...} as typeof res.end`, using `Parameters<typeof originalEnd>` for type-safe spread.
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/services/fintech/loan-management.service.ts | 3 emoji removals, `as any` removal |
+| backend/src/services/fintech/parametric-insurance.service.ts | 3 emoji removals |
+| backend/src/lib/prisma-optimized.ts | 5 emoji removals |
+| backend/src/middleware/cache.middleware.ts | 4 emoji removals |
+| backend/src/services/cache.service.ts | 7 emoji removals |
+| backend/src/server.ts | 10 emoji removals |
+| backend/src/services/email.service.ts | 1 emoji removal (HTML template) |
+| backend/src/services/weather/free-weather.service.ts | 7 emoji removals (recommendations + summaries) |
+| backend/src/utils/performance.ts | Typed `res.end` override |
 
 ---
 

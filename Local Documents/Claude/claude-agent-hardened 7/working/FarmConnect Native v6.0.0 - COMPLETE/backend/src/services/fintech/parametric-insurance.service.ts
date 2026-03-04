@@ -54,7 +54,7 @@ class ParametricInsuranceService {
       }
     }
 
-    logger.info('✅ Trigger monitoring complete');
+    logger.info('Trigger monitoring complete');
   }
 
   /**
@@ -314,7 +314,7 @@ class ParametricInsuranceService {
       },
     });
 
-    logger.info(`✅ Automatic claim created: ${claim.claimNumber} for $${checkResult.payoutAmount}`);
+    logger.info(`Automatic claim created: ${claim.claimNumber} for $${checkResult.payoutAmount}`);
 
     // Auto-approve and process payout for parametric claims
     await this.approveAndPayClaim(claim.id, checkResult.payoutAmount!);
@@ -350,7 +350,7 @@ class ParametricInsuranceService {
       },
     });
 
-    logger.info(`💰 Claim paid: ${transactionId} - $${amount}`);
+    logger.info(`Claim paid: ${transactionId} - $${amount}`);
   }
 
   /**

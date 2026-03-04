@@ -127,7 +127,7 @@ class LoanManagementService {
       data: {
         farmerId,
         creditScore: creditScore.creditScore,
-        riskCategory: creditScore.riskCategory as any,
+        riskCategory: creditScore.riskCategory,
         riskScore: creditScore.riskScore,
         defaultProbability: creditScore.defaultProbability,
         maxLoanAmount: creditScore.maxLoanAmount,
@@ -340,7 +340,7 @@ class LoanManagementService {
     });
 
     // Notify farmer
-    logger.info(`💰 Loan ${loan.loanNumber} disbursed: $${loan.amount} to ${loan.farmer.email}`);
+    logger.info(`Loan ${loan.loanNumber} disbursed: $${loan.amount} to ${loan.farmer.email}`);
   }
 
   /**
@@ -495,7 +495,7 @@ class LoanManagementService {
       },
     });
 
-    logger.info(`⚠️ Late fee charged: ${loan.loanNumber} - $${lateFee}`);
+    logger.info(`Late fee charged: ${loan.loanNumber} - $${lateFee}`);
   }
 
   /**
@@ -532,7 +532,7 @@ class LoanManagementService {
       }
     }
 
-    logger.info(`❌ Loan defaulted: ${loan?.loanNumber}`);
+    logger.info(`Loan defaulted: ${loan?.loanNumber}`);
   }
 
   /**

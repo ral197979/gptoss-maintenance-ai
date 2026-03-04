@@ -53,7 +53,7 @@ export const cacheMiddleware = (options: CacheOptions = {}) => {
 
       if (cachedResponse) {
         // Return cached response
-        logger.debug(`✅ Cache HIT: ${cacheKey}`);
+        logger.debug(`Cache HIT: ${cacheKey}`);
         
         // Set cached headers
         Object.entries(cachedResponse.headers).forEach(([key, value]) => {
@@ -67,7 +67,7 @@ export const cacheMiddleware = (options: CacheOptions = {}) => {
         return res.status(cachedResponse.status).json(cachedResponse.body);
       }
 
-      logger.debug(`❌ Cache MISS: ${cacheKey}`);
+      logger.debug(`Cache MISS: ${cacheKey}`);
 
       // Override res.json to cache the response
       const originalJson = res.json.bind(res);
@@ -190,12 +190,12 @@ export const warmAPICache = async (routes: Array<{
   query?: Record<string, any>;
   ttl: number;
 }>) => {
-  logger.info('🔥 Warming API cache...');
+  logger.info('Warming API cache...');
   
   // This would typically make internal requests to warm the cache
   // Implementation depends on your specific needs
   
-  logger.info('✅ API cache warming complete');
+  logger.info('API cache warming complete');
 };
 
 export default cacheMiddleware;

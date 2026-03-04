@@ -23,17 +23,17 @@ class CacheService {
         });
 
         this.client.on('connect', () => {
-          logger.info('✅ Redis cache connected');
+          logger.info('Redis cache connected');
           this.isEnabled = true;
         });
 
         this.client.on('error', (err) => {
-          logger.error('❌ Redis cache error:', err);
+          logger.error('Redis cache error:', err);
           this.isEnabled = false;
         });
 
         this.client.on('close', () => {
-          logger.warn('⚠️  Redis cache connection closed');
+          logger.warn('Redis cache connection closed');
           this.isEnabled = false;
         });
 
@@ -43,10 +43,10 @@ class CacheService {
           this.isEnabled = false;
         });
       } else {
-        logger.warn('⚠️  Redis URL not configured - caching disabled');
+        logger.warn('Redis URL not configured - caching disabled');
       }
     } catch (error) {
-      logger.error('❌ Failed to initialize Redis:', error);
+      logger.error('Failed to initialize Redis:', error);
       this.isEnabled = false;
     }
   }
@@ -203,7 +203,7 @@ class CacheService {
 
   // Cache warming for frequently accessed data
   async warmCache(warmingFunctions: Array<{ key: string; fn: () => Promise<any>; ttl: number }>) {
-    logger.info('🔥 Warming cache...');
+    logger.info('Warming cache...');
     
     const results = await Promise.allSettled(
       warmingFunctions.map(async ({ key, fn, ttl }) => {
@@ -219,7 +219,7 @@ class CacheService {
     );
 
     const succeeded = results.filter((r) => r.status === 'fulfilled').length;
-    logger.info(`✅ Cache warming complete: ${succeeded}/${results.length} succeeded`);
+    logger.info(`Cache warming complete: ${succeeded}/${results.length} succeeded`);
   }
 }
 

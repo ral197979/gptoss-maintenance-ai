@@ -319,16 +319,16 @@ export class FreeWeatherService {
       // Generate recommendations
       const recommendations: string[] = [];
       if (frostRisk) {
-        recommendations.push('⚠️ Frost risk detected. Consider frost protection measures.');
+        recommendations.push('Frost risk detected. Consider frost protection measures.');
       }
       if (heatStressRisk) {
-        recommendations.push('🌡️ Heat stress risk. Ensure adequate irrigation and shade.');
+        recommendations.push('Heat stress risk. Ensure adequate irrigation and shade.');
       }
       if (irrigationNeeded) {
-        recommendations.push('💧 Soil moisture low. Irrigation recommended.');
+        recommendations.push('Soil moisture low. Irrigation recommended.');
       }
       if (gdd > 0) {
-        recommendations.push(`📈 Growing degree days: ${gdd.toFixed(1)}°C. Good conditions for growth.`);
+        recommendations.push(`Growing degree days: ${gdd.toFixed(1)}. Good conditions for growth.`);
       }
 
       const agWeather: AgriculturalWeather = {
@@ -521,15 +521,15 @@ export class FreeWeatherService {
     let summary = `Current conditions: ${current.weatherDescription}, ${current.temperature}°C. `;
     
     if (alerts.length > 0) {
-      summary += `⚠️ ${alerts.length} weather alert(s) active. `;
+      summary += `${alerts.length} weather alert(s) active. `;
     }
     
     if (agricultural.irrigationNeeded) {
-      summary += `💧 Irrigation recommended. `;
+      summary += `Irrigation recommended. `;
     }
     
     if (agricultural.frostRisk) {
-      summary += `❄️ Frost risk tonight. `;
+      summary += `Frost risk tonight. `;
     }
 
     const avgTemp = forecast.slice(0, 7).reduce((sum, day) => 

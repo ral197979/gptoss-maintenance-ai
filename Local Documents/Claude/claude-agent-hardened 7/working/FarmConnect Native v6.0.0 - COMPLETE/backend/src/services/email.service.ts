@@ -105,7 +105,7 @@ export const sendHarvestAlert = async (email: string, name: string, alertTitle: 
     text: `Hello ${name},\n\n${alertTitle}\n\n${alertMessage}\n\nBest regards,\nFarmConnect Team`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #059669;">📊 Market Alert</h2>
+        <h2 style="color: #059669;">Market Alert</h2>
         <p>Hello ${name},</p>
         <h3>${alertTitle}</h3>
         <p>${alertMessage}</p>

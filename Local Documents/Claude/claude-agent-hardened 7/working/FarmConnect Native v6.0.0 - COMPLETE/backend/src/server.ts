@@ -226,17 +226,17 @@ const gracefulShutdown = async (signal: string) => {
         await cacheService.disconnect();
       }
 
-      logger.info('✅ Graceful shutdown completed');
+      logger.info('Graceful shutdown completed');
       process.exit(0);
     } catch (error) {
-      logger.error('❌ Error during graceful shutdown:', error);
+      logger.error('Error during graceful shutdown:', error);
       process.exit(1);
     }
   });
 
   // Force shutdown after 30 seconds
   setTimeout(() => {
-    logger.error('⚠️  Forced shutdown after timeout');
+    logger.error('Forced shutdown after timeout');
     process.exit(1);
   }, 30000);
 };
@@ -263,14 +263,14 @@ process.on('uncaughtException', (error: Error) => {
 
 const server = app.listen(PORT, () => {
   logger.info('=================================');
-  logger.info('🚀 FarmConnect Server Started');
+  logger.info('FarmConnect Server Started');
   logger.info('=================================');
-  logger.info(`📡 Port: ${PORT}`);
-  logger.info(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-  logger.info(`🔗 API: http://localhost:${PORT}/api/v1`);
-  logger.info(`❤️  Health: http://localhost:${PORT}/health`);
-  logger.info(`📊 Metrics: http://localhost:${PORT}/metrics`);
-  logger.info(`✅ Cache: ${cacheService.isConnected() ? 'Connected' : 'Disabled'}`);
+  logger.info(`Port: ${PORT}`);
+  logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  logger.info(`API: http://localhost:${PORT}/api/v1`);
+  logger.info(`Health: http://localhost:${PORT}/health`);
+  logger.info(`Metrics: http://localhost:${PORT}/metrics`);
+  logger.info(`Cache: ${cacheService.isConnected() ? 'Connected' : 'Disabled'}`);
   logger.info('=================================');
 });
 

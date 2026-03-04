@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.10.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Comprehensive emoji cleanup** - Stripped all remaining emojis from production logger messages and API response strings across 8 backend files (~40 occurrences). Only mock-services.ts retains emojis (intentional dev code).
+- **loan-management `as any` removal** - Removed unsafe `riskCategory as any` cast in loan creation.
+- **performance.ts typed `res.end` override** - Replaced `any[]` args and `as any` cast with proper `unknown[]`/`typeof res.end` typing.
+
+---
+
 ## [6.9.0] - 2026-03-04
 
 ### Security
@@ -530,5 +540,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.9.0
+**Current Version:** 6.10.0
 **Status:** Production Ready

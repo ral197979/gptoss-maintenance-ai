@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.9.0",
+  "version": "6.10.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,12 +8,10 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: removed as any cast on riskCategory in fintech controller (+ 2 redundant as string casts)",
-    "Backend: created VersionedRequest interface in apiVersioning middleware (5 (req as any) -> typed)",
-    "Backend: created InstrumentedRequest/PerformanceMark/PerformanceData interfaces in performance.ts (6 casts -> typed)",
-    "Backend: replaced where: any with Record<string, unknown> in product, order, harvest, analytics controllers",
-    "Backend: typed harvest controller helper method params (createMarketAlert, notifyBuyers)",
-    "Backend: stripped emoji prefixes from 6 logger messages in performance.ts",
-    "65 total improvements completed across 9 releases"
+    "Backend: stripped all remaining emojis from production logger messages and API response strings (~40 removals across 8 files)",
+    "Backend: removed riskCategory as any cast in loan-management.service.ts",
+    "Backend: typed res.end override in performance.ts (any[] -> unknown[], as any -> as typeof res.end)",
+    "Only mock-services.ts retains emojis (intentional dev/mock code)",
+    "68 total improvements completed across 10 releases"
   ]
 }

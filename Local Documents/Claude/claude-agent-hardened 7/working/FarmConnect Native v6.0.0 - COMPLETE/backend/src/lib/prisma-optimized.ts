@@ -43,18 +43,18 @@ if (process.env.NODE_ENV !== 'production') {
 // Connection lifecycle management
 prisma.$connect()
   .then(() => {
-    logger.info('✅ Database connected with optimized connection pool');
+    logger.info('Database connected with optimized connection pool');
   })
   .catch((error) => {
-    logger.error('❌ Database connection failed:', error);
+    logger.error('Database connection failed:', error);
     process.exit(1);
   });
 
 // Graceful shutdown handler
 const gracefulShutdown = async () => {
-  logger.info('🔌 Disconnecting database...');
+  logger.info('Disconnecting database...');
   await prisma.$disconnect();
-  logger.info('✅ Database disconnected');
+  logger.info('Database disconnected');
 };
 
 process.on('SIGINT', gracefulShutdown);
@@ -70,7 +70,7 @@ prisma.$use(async (params, next) => {
 
   // Log slow queries
   if (duration > 1000) {
-    logger.warn(`⚠️  Slow query detected: ${params.model}.${params.action} took ${duration}ms`);
+    logger.warn(`Slow query detected: ${params.model}.${params.action} took ${duration}ms`);
   }
 
   return result;

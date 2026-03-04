@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.9.0
+# IMPROVEMENTS.md - FarmConnect Native v6.10.0
 
 Ranked by impact, descending.
 
@@ -65,6 +65,9 @@ Ranked by impact, descending.
 - [x] **Backend: `(req as any)` middleware type safety** - Created `VersionedRequest` interface for apiVersioning.middleware.ts (5 casts). Created `InstrumentedRequest` with `PerformanceMark`/`PerformanceData` interfaces for performance.ts (4 casts + 2 `m: any` in measure method).
 - [x] **Backend: harvest controller helper types** - Replaced `any` params with `Record<string, unknown>` in `createMarketAlert()` and `notifyBuyers()` helper methods.
 - [x] **Backend: performance.ts emoji cleanup** - Stripped emoji prefixes from 6 logger messages.
+- [x] **Backend: comprehensive emoji cleanup** - Stripped all remaining emojis from logger messages and API response strings across 8 files: loan-management, parametric-insurance, prisma-optimized, cache.middleware, cache.service, server.ts, email.service (HTML template), free-weather.service (recommendation strings + summaries). 40+ total emoji removals.
+- [x] **Backend: loan-management `as any` fix** - Removed `riskCategory: creditScore.riskCategory as any` cast in loan-management.service.ts (same pattern as fintech controller fix).
+- [x] **Backend: performance.ts `res.end` type safety** - Replaced `(...args: any[]) => ... as any` override with typed `(...args: unknown[]) => ... as typeof res.end` using `Parameters<typeof originalEnd>`.
 
 ## Pending
 

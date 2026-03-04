@@ -68,7 +68,7 @@ class PerformanceMonitor {
       // Override res.end to capture timing
       const originalEnd = res.end.bind(res);
       
-      res.end = ((...args: any[]) => {
+      res.end = ((...args: unknown[]) => {
         const duration = Date.now() - startTime;
 
         // Update metrics
@@ -101,8 +101,8 @@ class PerformanceMonitor {
           requestId,
         });
 
-        return originalEnd(...args);
-      }) as any;
+        return originalEnd(...(args as Parameters<typeof originalEnd>));
+      }) as typeof res.end;
 
       next();
     };
