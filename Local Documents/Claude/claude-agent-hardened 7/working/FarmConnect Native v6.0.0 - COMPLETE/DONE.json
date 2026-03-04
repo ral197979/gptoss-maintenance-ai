@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.15.0",
+  "version": "6.16.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,9 +8,11 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: parametric-insurance 13 any types removed (InsuranceTriggerRecord interface) + 3 emoji removals",
-    "Backend: price-forecasting 10 any types removed (HistoricalPriceData, PricePrediction, PromiseFulfilledResult)",
-    "Backend: credit-scoring 7 any types removed (CreditFactor, FarmHistory interfaces)",
-    "100 total improvements completed across 15 releases"
+    "Backend: websocket.service 17 any types removed (AuthSocket, ChatMessageData, AuctionBidData, QueuedNotification)",
+    "Backend: aggregation.service 6 any types removed (HarvestRecord, AggregationGroupRecord)",
+    "Backend: cache.middleware 5 any types removed (body/getNestedProperty/warmAPICache typed)",
+    "Backend: security.middleware 3 any types removed (sanitizeObject unknown typed)",
+    "Backend: rateLimiter-enhanced 1 any type removed (res.send body unknown)",
+    "106 total improvements completed across 16 releases"
   ]
 }

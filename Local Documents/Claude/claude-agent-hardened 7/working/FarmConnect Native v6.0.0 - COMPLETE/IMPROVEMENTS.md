@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.15.0
+# IMPROVEMENTS.md - FarmConnect Native v6.16.0
 
 Ranked by impact, descending.
 
@@ -98,6 +98,11 @@ Ranked by impact, descending.
 - [x] **Backend: parametric-insurance emoji cleanup** - Removed 3 emojis from logger messages (monitoring start, trigger activated, farmer notification).
 - [x] **Backend: price-forecasting type safety** - Created `HistoricalPriceData` and `PricePrediction` interfaces. Fixed `Promise.allSettled` type narrowing with `PromiseFulfilledResult` type predicate. Typed `predictPrice`, `calculateOptimalStrategy`, `generateRecommendations`, `identifyTargetMarkets`, `calculateConfidence`, `determineSeasonalTrend`, `calculateStorageValue` params. Typed `parseUSDAData` and `aggregateHistoricalData` data params. 10 `any` types removed.
 - [x] **Backend: credit-scoring type safety** - Created `CreditFactor` and `FarmHistory` interfaces. Updated `CreditScoreResult.factors` to use `CreditFactor[]`. Typed `calculateHistoricalPerformanceScore`, `calculateRepaymentHistoryScore` with `FarmHistory`. Typed `calculateMarketExposureScore` with `Record<string, unknown>`. Replaced 4 `factors: any[]` params with `CreditFactor[]`. 7 `any` types removed.
+- [x] **Backend: websocket.service type safety** - Created `AuthSocket` type (Socket + userId/role), `ChatMessageData`, `AuctionBidData`, `QueuedNotification` interfaces. Replaced 5 `socket: any` params, 4 `data: any` broadcast methods, 3 event callback data params, `alert: any`, `price: any`, `notification: any`. 17 `any` types removed.
+- [x] **Backend: aggregation.service type safety** - Created `HarvestRecord` and `AggregationGroupRecord` interfaces. Replaced 3 `harvest: any` and 3 `group: any` params with typed interfaces. 6 `any` types removed.
+- [x] **Backend: cache.middleware type safety** - Replaced cached response `body: any` with `unknown`, `res.json`/`res.send` body params with `unknown`, `getNestedProperty` param/return with `Record<string, unknown>`/`unknown`, warmAPICache query with `Record<string, string>`. 5 `any` types removed.
+- [x] **Backend: security.middleware sanitize typing** - Replaced `sanitizeObject(obj: any): any` with `(obj: unknown): unknown`, `sanitized: any` with `Record<string, unknown>`, added `Record<string, unknown>` cast for safe object iteration. 3 `any` types removed.
+- [x] **Backend: rateLimiter-enhanced body typing** - Replaced `res.send` body param from `any` to `unknown`. 1 `any` type removed.
 
 ## Pending
 

@@ -1,5 +1,21 @@
 import prisma from '../../lib/prisma';
 
+interface HarvestRecord {
+  id: string;
+  cropType: string;
+  farmLocation: string;
+  expectedDate: Date;
+  quantity: number;
+  quality?: string;
+}
+
+interface AggregationGroupRecord {
+  farmerIds: string[];
+  totalQuantity: number;
+  avgQuality: string;
+  deliveryWindow?: Date[];
+}
+
 interface AggregationOpportunity {
   groupId?: string;
   farmerCount: number;
@@ -14,7 +30,7 @@ export class AggregationService {
   /**
    * Find aggregation opportunity for a harvest
    */
-  async findAggregationOpportunity(harvest: any): Promise<AggregationOpportunity | null> {
+  async findAggregationOpportunity(harvest: HarvestRecord): Promise<AggregationOpportunity | null> {
     // Find existing groups for same crop type and region
     const existingGroups = await prisma.aggregationGroup.findMany({
       where: {
@@ -60,7 +76,7 @@ export class AggregationService {
   /**
    * Find or create aggregation group
    */
-  async findOrCreateGroup(harvest: any) {
+  async findOrCreateGroup(harvest: HarvestRecord) {
     // Try to find existing group
     const existingGroup = await prisma.aggregationGroup.findFirst({
       where: {
@@ -100,7 +116,7 @@ export class AggregationService {
   /**
    * Calculate price increase from aggregation
    */
-  calculatePriceIncrease(group: any): number {
+  calculatePriceIncrease(group: AggregationGroupRecord): number {
     const baseIncrease = 10; // 10% base increase
     
     // Size bonus: larger groups get better prices
@@ -118,7 +134,7 @@ export class AggregationService {
   /**
    * Calculate negotiating power score (1-100)
    */
-  calculateNegotiatingPower(group: any): number {
+  calculateNegotiatingPower(group: AggregationGroupRecord): number {
     let power = 50; // Base power
     
     // Farmer count impact
@@ -135,7 +151,7 @@ export class AggregationService {
   /**
    * Find potential group members (nearby farmers with similar harvests)
    */
-  private async findPotentialGroupMembers(harvest: any) {
+  private async findPotentialGroupMembers(harvest: HarvestRecord) {
     const dateRange = {
       start: new Date(harvest.expectedDate.getTime() - 14 * 24 * 60 * 60 * 1000),
       end: new Date(harvest.expectedDate.getTime() + 14 * 24 * 60 * 60 * 1000)
@@ -159,7 +175,7 @@ export class AggregationService {
   /**
    * Check if harvest delivery date matches group window
    */
-  private checkDeliveryDateMatch(group: any, harvestDate: Date): boolean {
+  private checkDeliveryDateMatch(group: AggregationGroupRecord, harvestDate: Date): boolean {
     if (!group.deliveryWindow || group.deliveryWindow.length !== 2) {
       return false;
     }

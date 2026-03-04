@@ -48,7 +48,7 @@ export const cacheMiddleware = (options: CacheOptions = {}) => {
       const cachedResponse = await cacheService.get<{
         status: number;
         headers: Record<string, string>;
-        body: any;
+        body: unknown;
       }>(cacheKey);
 
       if (cachedResponse) {
@@ -72,7 +72,7 @@ export const cacheMiddleware = (options: CacheOptions = {}) => {
       // Override res.json to cache the response
       const originalJson = res.json.bind(res);
       
-      res.json = function (body: any) {
+      res.json = function (body: unknown) {
         // Cache the response
         const responseData = {
           status: res.statusCode,
@@ -113,7 +113,7 @@ export const invalidateCacheMiddleware = (patterns: string[]) => {
       // Store original send function
       const originalSend = res.send.bind(res);
 
-      res.send = function (body: any) {
+      res.send = function (body: unknown) {
         // Invalidate cache after successful write operations
         if (res.statusCode >= 200 && res.statusCode < 300) {
           Promise.all(
@@ -178,7 +178,7 @@ function generateCacheKey(
 /**
  * Get nested property from object using dot notation
  */
-function getNestedProperty(obj: any, path: string): any {
+function getNestedProperty(obj: Record<string, unknown>, path: string): unknown {
   return path.split('.').reduce((current, prop) => current?.[prop], obj);
 }
 
@@ -187,7 +187,7 @@ function getNestedProperty(obj: any, path: string): any {
  */
 export const warmAPICache = async (routes: Array<{
   path: string;
-  query?: Record<string, any>;
+  query?: Record<string, string>;
   ttl: number;
 }>) => {
   logger.info('Warming API cache...');

@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.16.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **WebSocket service type safety** - Created `AuthSocket` type extending Socket.IO `Socket`, `ChatMessageData`, `AuctionBidData`, `QueuedNotification` interfaces. Typed all socket params, event data, broadcast methods. 17 `any` types removed.
+- **Aggregation service type safety** - Created `HarvestRecord`/`AggregationGroupRecord` interfaces. Typed all harvest and group params. 6 `any` types removed.
+- **Cache middleware type safety** - Replaced `body: any` with `unknown` in cached response, `res.json`/`res.send` overrides, `getNestedProperty`. Typed warmAPICache query. 5 `any` types removed.
+- **Security middleware sanitize typing** - Typed `sanitizeObject` param/return as `unknown`, `sanitized` as `Record<string, unknown>`. 3 `any` types removed.
+- **Rate limiter body typing** - Replaced `res.send` body param from `any` to `unknown`. 1 `any` type removed.
+
+---
+
 ## [6.15.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -602,5 +614,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.15.0
+**Current Version:** 6.16.0
 **Status:** Production Ready

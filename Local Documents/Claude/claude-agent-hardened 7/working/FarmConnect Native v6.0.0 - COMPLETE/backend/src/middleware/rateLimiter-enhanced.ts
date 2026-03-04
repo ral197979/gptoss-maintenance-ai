@@ -150,7 +150,7 @@ export class RateLimiter {
   private wrapResponse(res: Response, key: string, count: number, next: NextFunction) {
     const originalSend = res.send.bind(res);
 
-    res.send = function (body: any) {
+    res.send = function (body: unknown) {
       const shouldSkip =
         (this.statusCode >= 400 && this.statusCode < 600 && this.skipFailedRequests) ||
         (this.statusCode < 400 && this.skipSuccessfulRequests);

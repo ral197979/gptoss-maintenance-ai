@@ -1,14 +1,32 @@
 // Real-time WebSocket Service
-import { Server as SocketIOServer } from 'socket.io';
+import { Server as SocketIOServer, Socket } from 'socket.io';
 import { Server as HTTPServer } from 'http';
 import jwt from 'jsonwebtoken';
 import prisma from '@/lib/prisma';
 import logger from '../utils/logger';
 
-interface AuthenticatedSocket {
+type AuthSocket = Socket & {
   userId: string;
   role: string;
   farmId?: string;
+};
+
+interface ChatMessageData {
+  chatId: string;
+  message: string;
+  recipientId: string;
+}
+
+interface AuctionBidData {
+  auctionId: string;
+  amount: number;
+}
+
+interface QueuedNotification {
+  type: string;
+  title: string;
+  body: string;
+  data?: Record<string, unknown>;
 }
 
 class WebSocketService {
@@ -49,7 +67,7 @@ class WebSocketService {
 
     // Connection handling
     this.io.on('connection', (socket) => {
-      this.handleConnection(socket);
+      this.handleConnection(socket as AuthSocket);
     });
 
     logger.info('WebSocket service initialized');
@@ -59,7 +77,7 @@ class WebSocketService {
   /**
    * Handle new socket connection
    */
-  private handleConnection(socket: any): void {
+  private handleConnection(socket: AuthSocket): void {
     const userId = socket.userId;
     logger.info(`User connected: ${userId}`);
 
@@ -84,11 +102,11 @@ class WebSocketService {
   /**
    * Setup event handlers for socket
    */
-  private setupEventHandlers(socket: any): void {
+  private setupEventHandlers(socket: AuthSocket): void {
     const userId = socket.userId;
 
     // Cart updates
-    socket.on('cart:update', (data: any) => {
+    socket.on('cart:update', (data: Record<string, unknown>) => {
       this.broadcastToUser(userId, 'cart:updated', data);
     });
 
@@ -107,7 +125,7 @@ class WebSocketService {
     });
 
     // Chat messages
-    socket.on('chat:message', async (data: any) => {
+    socket.on('chat:message', async (data: ChatMessageData) => {
       await this.handleChatMessage(socket, data);
     });
 
@@ -120,7 +138,7 @@ class WebSocketService {
       socket.join(`auction:${auctionId}`);
     });
 
-    socket.on('auction:bid', async (data: any) => {
+    socket.on('auction:bid', async (data: AuctionBidData) => {
       await this.handleAuctionBid(socket, data);
     });
 
@@ -152,7 +170,7 @@ class WebSocketService {
   /**
    * Handle socket disconnection
    */
-  private handleDisconnection(socket: any): void {
+  private handleDisconnection(socket: AuthSocket): void {
     const userId = socket.userId;
     logger.info(`User disconnected: ${userId}`);
 
@@ -172,7 +190,7 @@ class WebSocketService {
   /**
    * Handle chat message
    */
-  private async handleChatMessage(socket: any, data: any): Promise<void> {
+  private async handleChatMessage(socket: AuthSocket, data: ChatMessageData): Promise<void> {
     const { chatId, message, recipientId } = data;
     const senderId = socket.userId;
 
@@ -216,7 +234,7 @@ class WebSocketService {
   /**
    * Handle auction bid
    */
-  private async handleAuctionBid(socket: any, data: any): Promise<void> {
+  private async handleAuctionBid(socket: AuthSocket, data: AuctionBidData): Promise<void> {
     const { auctionId, amount } = data;
     const bidderId = socket.userId;
 
@@ -283,7 +301,7 @@ class WebSocketService {
   /**
    * Broadcast to specific user (all their sockets)
    */
-  broadcastToUser(userId: string, event: string, data: any): void {
+  broadcastToUser(userId: string, event: string, data: Record<string, unknown>): void {
     if (this.io) {
       this.io.to(`user:${userId}`).emit(event, data);
     }
@@ -292,14 +310,14 @@ class WebSocketService {
   /**
    * Notify specific user
    */
-  notifyUser(userId: string, event: string, data: any): void {
+  notifyUser(userId: string, event: string, data: Record<string, unknown>): void {
     this.broadcastToUser(userId, event, data);
   }
 
   /**
    * Broadcast to room
    */
-  broadcastToRoom(room: string, event: string, data: any): void {
+  broadcastToRoom(room: string, event: string, data: Record<string, unknown>): void {
     if (this.io) {
       this.io.to(room).emit(event, data);
     }
@@ -308,7 +326,7 @@ class WebSocketService {
   /**
    * Broadcast order update
    */
-  broadcastOrderUpdate(orderId: string, status: string, data: any): void {
+  broadcastOrderUpdate(orderId: string, status: string, data: Record<string, unknown>): void {
     this.broadcastToRoom(`order:${orderId}`, 'order:status-changed', {
       orderId,
       status,
@@ -329,14 +347,14 @@ class WebSocketService {
   /**
    * Broadcast weather alert
    */
-  broadcastWeatherAlert(location: string, alert: any): void {
+  broadcastWeatherAlert(location: string, alert: Record<string, unknown>): void {
     this.broadcastToRoom(`weather:${location}`, 'weather:alert', alert);
   }
 
   /**
    * Broadcast market price update
    */
-  broadcastMarketPrice(cropType: string, price: any): void {
+  broadcastMarketPrice(cropType: string, price: Record<string, unknown>): void {
     this.broadcastToRoom(`market:${cropType}`, 'market:price-updated', price);
   }
 
@@ -357,7 +375,7 @@ class WebSocketService {
   /**
    * Queue notification for offline user
    */
-  private async queueNotification(userId: string, notification: any): Promise<void> {
+  private async queueNotification(userId: string, notification: QueuedNotification): Promise<void> {
     await prisma.notification.create({
       data: {
         userId,

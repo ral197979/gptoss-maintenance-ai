@@ -157,7 +157,7 @@ export const secureCorsOptions = {
  */
 export const sanitizeRequest = (req: Request, res: Response, next: NextFunction) => {
   // Remove null bytes from all string inputs
-  const sanitizeObject = (obj: any): any => {
+  const sanitizeObject = (obj: unknown): unknown => {
     if (typeof obj === 'string') {
       return obj.replace(/\0/g, '');
     }
@@ -165,9 +165,10 @@ export const sanitizeRequest = (req: Request, res: Response, next: NextFunction)
       return obj.map(sanitizeObject);
     }
     if (obj && typeof obj === 'object') {
-      const sanitized: any = {};
-      for (const key in obj) {
-        sanitized[key] = sanitizeObject(obj[key]);
+      const sanitized: Record<string, unknown> = {};
+      const record = obj as Record<string, unknown>;
+      for (const key in record) {
+        sanitized[key] = sanitizeObject(record[key]);
       }
       return sanitized;
     }
