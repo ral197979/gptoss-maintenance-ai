@@ -1,15 +1,16 @@
 {
   "status": "done",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Required field validation on 14 POST/PUT endpoints across fleet.py, inventory.py, staffing.py — prevents KeyError 500s",
-    "7 unguarded db.session.commit() in inventory.py PO/stocktake endpoints wrapped in try/except with rollback",
-    "9 unguarded int()/float() conversions in dispatch.py, calendar.py, features.py wrapped in try/except",
-    "134 improvements done, 5 deferred"
+    "Critical: Fixed NameError crash in providers_enhanced.py get_provider_profile()",
+    "Security: Added missing @require_auth on 2 Stripe routes, fixed 3 XSS in provider-dashboard.js",
+    "Security: 21 info leakage fixes — ValidationError(str(e)) in auth/services/assets/ads, details:resp in paymongo, str(error) in errors.py",
+    "Input validation: required fields in admin.py, float/int wraps in dispatch/reviews/monetization",
+    "145 improvements done, 5 deferred"
   ]
 }

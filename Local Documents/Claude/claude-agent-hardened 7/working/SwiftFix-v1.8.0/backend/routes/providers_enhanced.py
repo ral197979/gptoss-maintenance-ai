@@ -399,6 +399,9 @@ def get_my_jobs():
 @require_auth
 def get_provider_profile():
     """Get provider profile"""
+    current_provider = _get_current_provider()
+    if not current_provider:
+        return jsonify({'error': 'Provider account not found'}), 403
     return jsonify({'provider': current_provider.to_dict(include_sensitive=True)}), 200
 
 
@@ -461,6 +464,7 @@ def toggle_availability():
 
 @providers_enhanced_bp.route('/stripe-connect/onboard', methods=['POST'])
 @providers_enhanced_bp.route('/stripe-connect', methods=['POST'])
+@require_auth
 def stripe_connect_onboard():
     """
     POST /api/providers/stripe-connect/onboard
@@ -521,6 +525,7 @@ def stripe_connect_onboard():
 
 
 @providers_enhanced_bp.route('/stripe-connect/status', methods=['GET'])
+@require_auth
 def stripe_connect_status():
     """GET /api/providers/stripe-connect/status — check payout readiness"""
     import stripe, os

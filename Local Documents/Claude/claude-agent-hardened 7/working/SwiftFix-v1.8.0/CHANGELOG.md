@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.27.0] — 2026-03-04
+
+### Critical
+- **providers_enhanced.py** — Fixed NameError in `get_provider_profile()` — undefined `current_provider` variable crashed every GET /api/providers/profile request
+
+### Security
+- **providers_enhanced.py** — Added missing `@require_auth` decorator to `stripe_connect_onboard()` and `stripe_connect_status()` routes
+- **provider-dashboard.js** — Fixed XSS: `customer_name`, `location` (innerHTML) and `customer_phone` (onclick) now escaped with `h()` function
+- **auth.py** — 4 `ValidationError(str(e))` info leakage instances replaced with generic messages
+- **services.py** — 5 `ValidationError(str(e))` info leakage instances replaced with generic messages
+- **assets.py** — 6 `ValidationError(str(e))` info leakage instances replaced with generic messages
+- **ads.py** — 2 `ValidationError(str(e))` info leakage instances replaced with generic messages
+- **paymongo.py** — 3 `details: resp` removed — raw PayMongo API error body no longer returned to clients
+- **calendar.py** — `_cal_request()` helper `str(exc)` replaced with generic error message
+- **errors.py** — Global `ValueError` handler no longer sends raw `str(error)` to clients
+
+### Fixed
+- **admin.py** — Required field validation on promo code creation (code, discount_type, discount_value) and notification sending (title, message)
+- **dispatch.py** — Unguarded `float()` on `base_fare` and `urgency_multiplier` in `create_trip` now wrapped in try/except
+- **reviews.py** — Unguarded `int()` pagination params (page, per_page) in `get_provider_reviews` now wrapped in try/except
+- **monetization.py** — `Decimal(str(None))` crash in `calculate_commission` fixed with required field check; missing `db.session.rollback()` added to `track_featured_listing`
+
 ## [1.26.0] — 2026-03-04
 
 ### Fixed

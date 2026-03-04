@@ -474,6 +474,7 @@ def track_featured_listing(listing_id):
         return jsonify({'message': 'Tracked'}), 200
         
     except Exception as e:
+        db.session.rollback()
         return jsonify({'error': 'Tracking failed'}), 500
 
 
@@ -745,7 +746,12 @@ def calculate_commission():
     """Calculate commission for a service (internal use)"""
     try:
         data = request.get_json() or {}
-        service_amount = Decimal(str(data.get('service_amount')))
+        if 'service_amount' not in data:
+            return jsonify({'error': 'service_amount is required'}), 400
+        try:
+            service_amount = Decimal(str(data['service_amount']))
+        except Exception:
+            return jsonify({'error': 'service_amount must be a valid number'}), 400
         provider_id = data.get('provider_id')
         
         # Get provider's subscription to determine commission rate

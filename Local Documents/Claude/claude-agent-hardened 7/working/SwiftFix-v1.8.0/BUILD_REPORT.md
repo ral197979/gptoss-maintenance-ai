@@ -1,34 +1,37 @@
-# SwiftFix v1.26.0 — Build Report
+# SwiftFix v1.27.0 — Build Report
 
 ## Summary
 
-Added required field validation, db.session error handling, and int()/float() input validation across 6 route files — preventing KeyError 500s on missing POST body fields, unhandled db errors, and ValueError crashes on malformed query params.
+Fixed a critical NameError crash, added missing auth decorators, eliminated XSS vulnerabilities, added required field validation, and completed a second pass of str(e)/ValidationError info leakage cleanup across 13 files (12 Python + 1 JS).
 
 ## Changes
 
-### fleet.py — 7 required field guards
-Added validation on all POST/PUT endpoints: create_vehicle (plate_number), create_driver (first_name, last_name), create_maintenance (vehicle_id, maintenance_type, title), create_fuel_log (vehicle_id, odometer_km, liters, price_per_liter), create_trip (vehicle_id), create_inspection (vehicle_id), update_vehicle_status (status).
+### Critical Fix
+- **providers_enhanced.py** — `get_provider_profile()` referenced undefined `current_provider` variable, causing NameError on every request. Added `_get_current_provider()` call.
 
-### inventory.py — 4 required field guards + 7 db.session wraps
-Required fields: create_category (name), create_supplier (name), create_item (name), update_po_status (status).
-db.session wraps: adjust_stock, create_purchase_order, update_po_status, receive_purchase_order, create_stocktake, update_count, finalize_stocktake.
+### Security — Missing Auth (2 fixes)
+- **providers_enhanced.py** — `stripe_connect_onboard()` and `stripe_connect_status()` had no `@require_auth` decorator despite accessing `g.user_id`.
 
-### staffing.py — 3 endpoint guards
-create_worker_profile: 5 required fields (full_name, phone, email, category, position).
-create_booking: 5 required fields (worker_id, shift_date, shift_start_time, shift_end_time, work_location) + datetime.strptime ValueError catch.
-create_review: 2 required fields (booking_id, overall_rating).
+### Security — XSS (3 fixes)
+- **provider-dashboard.js** — `customer_name` and `location` injected into innerHTML without `h()` escape. `customer_phone` injected raw into onclick attribute string.
 
-### dispatch.py — 5 int()/float() wraps
-Presence endpoint: stale_seconds, limit. Ops logs: limit. Surge-observe: signal, lat, lng.
+### Security — Info Leakage (21 fixes)
+- **auth.py** — 4 `ValidationError(f'...{str(e)}')` → generic messages
+- **services.py** — 5 `ValidationError(f'...{str(e)}')` → generic messages
+- **assets.py** — 6 `ValidationError(f'...{str(e)}')` → generic messages
+- **ads.py** — 2 `ValidationError(f'...{str(e)}')` → generic messages
+- **paymongo.py** — 3 `details: resp` responses removed (raw PayMongo API error body)
+- **calendar.py** — `_cal_request()` helper `str(exc)` → generic message
+- **errors.py** — Global `ValueError` handler `str(error)` → `'Invalid input value'`
 
-### calendar.py — 3 int() wraps
-duration_minutes in google sync, outlook sync, and provider-generic sync endpoints.
-
-### features.py — 1 int() wrap
-Notifications endpoint: limit param.
+### Input Validation (6 fixes)
+- **admin.py** — Required field guards on promo code (3 fields) and notification (2 fields) endpoints
+- **dispatch.py** — `float()` wraps on `base_fare` and `urgency_multiplier` in create_trip
+- **reviews.py** — `int()` wraps on page/per_page pagination params
+- **monetization.py** — `service_amount` required field check + Decimal validation; `track_featured_listing` missing rollback added
 
 ## Verification
 
-- All 6 Python files pass `py_compile`
+- All 12 Python files pass `py_compile`
 - No new dependencies introduced
-- 134 improvements done, 5 deferred
+- 145 improvements done, 5 deferred

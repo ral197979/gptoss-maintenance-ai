@@ -58,7 +58,7 @@ def track_ad_click():
         
     except Exception as e:
         db.session.rollback()
-        raise ValidationError(f'Failed to track ad click: {str(e)}')
+        raise ValidationError('Failed to track ad click')
 
 
 @ads_bp.route('/click/<int:click_id>/convert', methods=['POST'])
@@ -86,7 +86,7 @@ def mark_conversion(click_id):
         
     except Exception as e:
         db.session.rollback()
-        raise ValidationError(f'Failed to track conversion: {str(e)}')
+        raise ValidationError('Failed to track conversion')
 
 
 @ads_bp.route('/analytics', methods=['GET'])

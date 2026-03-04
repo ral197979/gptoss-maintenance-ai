@@ -134,8 +134,19 @@
 ## [DONE] 132. Fix dispatch.py unguarded int()/float() — presence stale_seconds/limit, ops_logs limit, surge-observe signal/lat/lng could raise ValueError on malformed input
 ## [DONE] 133. Fix calendar.py unguarded int() — duration_minutes in 3 sync endpoints (google/outlook/provider) could raise ValueError on malformed input
 ## [DONE] 134. Fix features.py unguarded int() — notifications limit param could raise ValueError on malformed input
-## [DEFERRED] 135. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
-## [DEFERRED] 136. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 137. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 138. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 139. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 135. Fix providers_enhanced.py critical NameError — get_provider_profile() referenced undefined `current_provider` variable, crashing every GET /api/providers/profile request
+## [DONE] 136. Fix providers_enhanced.py missing @require_auth — stripe_connect_onboard() and stripe_connect_status() had no auth decorator despite accessing g.user_id
+## [DONE] 137. Fix provider-dashboard.js XSS — customer_name, location (innerHTML), customer_phone (onclick attribute) injected without h() escape function
+## [DONE] 138. Fix admin.py required field validation — promo code (code, discount_type, discount_value) and notification (title, message) endpoints had unguarded bracket access
+## [DONE] 139. Fix dispatch.py create_trip unguarded float() — base_fare, urgency_multiplier could raise ValueError on malformed input
+## [DONE] 140. Fix reviews.py unguarded int() pagination — page, per_page in get_provider_reviews could raise ValueError
+## [DONE] 141. Fix monetization.py Decimal(str(None)) crash — calculate_commission service_amount validated + track_featured_listing missing db.session.rollback() added
+## [DONE] 142. Fix errors.py global ValueError handler — str(error) sent to client replaced with generic 'Invalid input value'
+## [DONE] 143. Fix ValidationError(str(e)) info leakage — auth.py (4), services.py (5), assets.py (6), ads.py (2) replaced with generic messages
+## [DONE] 144. Fix paymongo.py details:resp leakage — 3 endpoints returned raw PayMongo API error body to clients, now removed
+## [DONE] 145. Fix calendar.py _cal_request helper — str(exc) returned in error dict potentially forwarded to clients, replaced with generic message
+## [DEFERRED] 146. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 147. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 148. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 149. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 150. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

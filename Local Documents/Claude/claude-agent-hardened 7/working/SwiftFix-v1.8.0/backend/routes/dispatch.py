@@ -230,8 +230,11 @@ def create_trip():
     if existing:
         return jsonify({"error": "Trip already exists for this request", "trip_id": existing.id}), 409
 
-    base_fare           = float(data.get("base_fare", 0))
-    urgency_multiplier  = float(data.get("urgency_multiplier", 1.0))
+    try:
+        base_fare           = float(data.get("base_fare", 0))
+        urgency_multiplier  = float(data.get("urgency_multiplier", 1.0))
+    except (TypeError, ValueError):
+        return jsonify({"error": "base_fare and urgency_multiplier must be numbers"}), 400
 
     # M-NEW-01 FIX: was hardcoded 1.0 with a # TODO comment.
     # Now reads live EMA surge multiplier from SurgeCellStat for the customer's cell.

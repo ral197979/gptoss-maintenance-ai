@@ -81,7 +81,7 @@ def register():
         
     except Exception as e:
         db.session.rollback()
-        raise ValidationError(f'Registration failed: {str(e)}')
+        raise ValidationError('Registration failed')
 
 
 @auth_bp.route('/login', methods=['POST'])
@@ -230,7 +230,7 @@ def update_profile():
         
     except Exception as e:
         db.session.rollback()
-        raise ValidationError(f'Update failed: {str(e)}')
+        raise ValidationError('Profile update failed')
 
 
 @auth_bp.route('/change-password', methods=['POST'])
@@ -264,11 +264,11 @@ def change_password():
             'message': 'Password changed successfully'
         }), 200
         
-    except ValueError as e:
-        raise ValidationError(str(e))
+    except ValueError:
+        raise ValidationError('Invalid password format')
     except Exception as e:
         db.session.rollback()
-        raise ValidationError(f'Password change failed: {str(e)}')
+        raise ValidationError('Password change failed')
 
 
 @auth_bp.route('/logout', methods=['POST'])
@@ -348,8 +348,8 @@ def reset_password():
     try:
         user.set_password(new_password)
         db.session.commit()
-    except ValueError as e:
-        raise ValidationError(str(e))
+    except ValueError:
+        raise ValidationError('Invalid password format')
     except Exception:
         db.session.rollback()
         return jsonify({'success': False, 'error': 'Password reset failed'}), 500

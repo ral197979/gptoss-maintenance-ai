@@ -260,8 +260,11 @@ def submit_review():
 def get_provider_reviews(provider_id):
     """Get all reviews for a provider"""
     try:
-        page    = int(request.args.get('page', 1))
-        per_page = int(request.args.get('per_page', 20))
+        try:
+            page    = int(request.args.get('page', 1))
+            per_page = int(request.args.get('per_page', 20))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'page and per_page must be integers'}), 400
         sort    = request.args.get('sort', 'recent')
 
         query = Review.query.filter_by(provider_id=provider_id, is_hidden=False)

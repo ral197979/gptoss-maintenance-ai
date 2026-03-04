@@ -463,6 +463,10 @@ def create_promo_code():
     try:
         data = request.get_json() or {}
 
+        for field in ('code', 'discount_type', 'discount_value'):
+            if field not in data:
+                return jsonify({'error': f'{field} is required'}), 400
+
         code = PromotionalCode(
             code=data['code'].upper(),
             discount_type=data['discount_type'],
@@ -515,10 +519,12 @@ def send_admin_notification():
         data = request.get_json() or {}
         title = data.get('title')
         message = data.get('message')
+        if not title or not message:
+            return jsonify({'error': 'title and message are required'}), 400
         target = data.get('target', 'all')  # all, active, specific
         user_ids = data.get('user_ids', [])
         action_url = data.get('action_url')
-        
+
         if target == 'all':
             user_ids = [u.id for u in User.query.all()]
         elif target == 'active':

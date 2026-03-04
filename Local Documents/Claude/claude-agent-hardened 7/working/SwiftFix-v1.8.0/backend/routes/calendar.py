@@ -84,7 +84,7 @@ def _http(method, url, data=None, headers=None, timeout=10):
         return e.code, body_err
     except Exception as exc:
         logger.error(f"HTTP error {method} {url}: {exc}")
-        return 0, {'error': str(exc)}
+        return 0, {'error': 'Calendar API request failed'}
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

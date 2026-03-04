@@ -207,7 +207,7 @@ def create_source():
 
     if status_code not in (200, 201):
         logger.error(f'PayMongo create-source failed {status_code}: {resp}')
-        return jsonify({'error': 'PayMongo source creation failed', 'details': resp}), 502
+        return jsonify({'error': 'PayMongo source creation failed'}), 502
 
     source_data   = resp['data']
     source_id     = source_data['id']
@@ -302,7 +302,7 @@ def create_payment_intent():
 
     if status_code not in (200, 201):
         logger.error(f'PayMongo create-intent failed {status_code}: {resp}')
-        return jsonify({'error': 'PaymentIntent creation failed', 'details': resp}), 502
+        return jsonify({'error': 'PaymentIntent creation failed'}), 502
 
     intent_data = resp['data']
     intent_id   = intent_data['id']
@@ -661,7 +661,7 @@ def refund_payment(payment_id):
         }), 200
     else:
         logger.error(f'PayMongo refund failed {status_code}: {resp}')
-        return jsonify({'error': 'Refund failed', 'details': resp}), 502
+        return jsonify({'error': 'Refund failed'}), 502
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
