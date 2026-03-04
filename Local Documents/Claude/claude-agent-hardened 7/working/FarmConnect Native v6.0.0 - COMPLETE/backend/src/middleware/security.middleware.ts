@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
 import helmet from 'helmet';
 import { AuthRequest } from './auth.middleware';
 import logger from '../utils/logger';
@@ -96,7 +97,7 @@ export const customSecurityHeaders = (req: Request, res: Response, next: NextFun
 
   // X-Request-ID for tracking
   if (!req.headers['x-request-id']) {
-    res.setHeader('X-Request-ID', `${Date.now()}-${Math.random()}`);
+    res.setHeader('X-Request-ID', crypto.randomUUID());
   }
 
   // Server header (hide version info)

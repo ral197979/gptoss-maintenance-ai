@@ -56,7 +56,7 @@ export const fintechController = {
 
       res.json({ success: true, profile });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Get credit profile error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -115,7 +115,7 @@ export const fintechController = {
 
       res.json({ success: true, profile, analysis: result });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Update credit score error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -152,7 +152,7 @@ export const fintechController = {
 
       res.json({ success: true, ...result });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Loan application error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -168,7 +168,7 @@ export const fintechController = {
 
       res.json({ success: true, ...summary });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Get loans error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -190,7 +190,7 @@ export const fintechController = {
 
       res.json({ success: true, ...details });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Get loan details error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -223,7 +223,7 @@ export const fintechController = {
 
       res.json({ success: true, payment });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Loan payment error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -260,7 +260,7 @@ export const fintechController = {
 
       res.json({ success: true, quote });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Insurance quote error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -325,7 +325,7 @@ export const fintechController = {
 
       res.json({ success: true, policy });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Purchase insurance error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -367,7 +367,7 @@ export const fintechController = {
         },
       });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Get insurance policies error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -396,7 +396,7 @@ export const fintechController = {
 
       res.json({ success: true, policy });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Get policy details error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -409,6 +409,22 @@ export const fintechController = {
       const { policyId } = req.params;
       const farmerId = req.user!.userId;
       const { claimReason, evidenceDescription, photos } = req.body;
+
+      if (!claimReason || typeof claimReason !== 'string' || claimReason.trim().length === 0) {
+        return res.status(400).json({ error: 'Claim reason is required' });
+      }
+
+      if (claimReason.length > 1000) {
+        return res.status(400).json({ error: 'Claim reason must be under 1000 characters' });
+      }
+
+      if (evidenceDescription && typeof evidenceDescription === 'string' && evidenceDescription.length > 2000) {
+        return res.status(400).json({ error: 'Evidence description must be under 2000 characters' });
+      }
+
+      if (photos && !Array.isArray(photos)) {
+        return res.status(400).json({ error: 'Photos must be an array' });
+      }
 
       // Verify ownership
       const policy = await prisma.insurancePolicy.findUnique({
@@ -436,7 +452,7 @@ export const fintechController = {
 
       res.json({ success: true, claim });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('File insurance claim error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -475,7 +491,7 @@ export const fintechController = {
         },
       });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Get claims error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -494,7 +510,7 @@ export const fintechController = {
 
       res.json({ success: true, message: 'Trigger monitoring completed' });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Monitor triggers error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -508,7 +524,7 @@ export const fintechController = {
 
       res.json({ success: true, message: 'Overdue loans checked' });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Check overdue loans error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -581,7 +597,7 @@ export const fintechController = {
         },
       });
     } catch (error) {
-      logger.error('Fintech operation failed:', error);
+      logger.error('Get fintech statistics error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },

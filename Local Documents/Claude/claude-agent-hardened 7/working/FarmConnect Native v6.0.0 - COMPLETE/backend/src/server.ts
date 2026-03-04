@@ -97,6 +97,7 @@ app.use(apiVersioning.middleware());
 // ========================================
 
 // Apply different rate limiters to different route groups
+app.use('/api/v1/auth', rateLimiters.auth.middleware());
 app.use('/api/auth', rateLimiters.auth.middleware());
 app.use('/api', rateLimiters.api.middleware());
 

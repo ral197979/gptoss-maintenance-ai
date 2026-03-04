@@ -55,6 +55,14 @@ export const createPayment = async (req: AuthRequest, res: Response) => {
       });
     }
 
+    // Validate amount matches order total
+    if (Math.abs(amount - Number(order.total)) > 0.01) {
+      return res.status(400).json({
+        success: false,
+        message: 'Payment amount does not match order total',
+      });
+    }
+
     // Create payment
     const payment = await unifiedPaymentService.createPayment({
       method: method as PaymentMethod,
@@ -128,6 +136,14 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({
         success: false,
         message: 'Payment not found',
+      });
+    }
+
+    // Verify ownership
+    if (payment.order && payment.order.customerId !== req.user!.userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to view this payment',
       });
     }
 

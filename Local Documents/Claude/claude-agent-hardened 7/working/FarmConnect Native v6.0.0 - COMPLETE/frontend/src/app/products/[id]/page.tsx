@@ -39,6 +39,7 @@ export default function ProductDetailPage() {
   const router = useRouter();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [quantity, setQuantity] = useState(1);
   const addItem = useCartStore((state) => state.addItem);
 
@@ -51,10 +52,11 @@ export default function ProductDetailPage() {
   const fetchProduct = async () => {
     try {
       setLoading(true);
+      setError('');
       const response = await api.products.getOne(params.id as string);
       setProduct(response.data.data.product);
     } catch {
-      // Product not found
+      setError('Failed to load product. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -82,6 +84,22 @@ export default function ProductDetailPage() {
     return (
       <div className="min-h-screen flex items-center justify-center" role="status" aria-label="Loading">
         <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">{error}</h2>
+          <button
+            onClick={() => fetchProduct()}
+            className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }

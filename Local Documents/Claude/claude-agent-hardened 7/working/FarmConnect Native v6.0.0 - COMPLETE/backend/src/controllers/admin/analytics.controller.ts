@@ -91,7 +91,7 @@ export class AnalyticsController {
       const topProductIds = topProducts.map(p => p.productId);
       const productDetails = await prisma.product.findMany({
         where: { id: { in: topProductIds } },
-        select: { id: true, name: true, price: true, imageUrl: true }
+        select: { id: true, name: true, price: true, images: true }
       });
 
       const topProductsWithDetails = topProducts.map(tp => ({

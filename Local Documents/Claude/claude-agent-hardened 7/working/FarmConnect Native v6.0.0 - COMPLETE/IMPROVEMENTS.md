@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.24.0
+# IMPROVEMENTS.md - FarmConnect Native v6.25.0
 
 Ranked by impact, descending.
 
@@ -134,6 +134,16 @@ Ranked by impact, descending.
 - [x] **Backend: harvest getAlerts/getAggregationOpportunities take limits** - Added `take: 100` to getAlerts and `take: 50` to getAggregationOpportunities farmer harvests query to prevent unbounded results.
 - [x] **Backend: harvest notifyBuyers date fix** - Fixed `.toLocaleDateString()` call on unknown type by wrapping in `new Date()` constructor.
 - [x] **Backend: analytics exportData pagination** - Added `take: 10000` limit to all three findMany calls (users, orders, products) in exportData to prevent unbounded result sets.
+- [x] **Backend: verifyPayment ownership check** - Added `order.customerId !== req.user.userId` guard to `GET /payments/verify/:paymentId`. Previously any authenticated user could read any payment details.
+- [x] **Backend: createPayment amount-order total validation** - Added `Math.abs(amount - order.total) > 0.01` guard. Prevents clients from submitting a lower payment amount than the order total.
+- [x] **Backend: two-factor.controller.ts user field fix** - Replaced all `req.user?.id` (always undefined) with `req.user?.userId` across 6 methods. 2FA setup/verify/disable/status were silently returning 401 for all users.
+- [x] **Backend: analytics dashboard imageUrl field fix** - Changed `imageUrl` to `images` in product select for top products. `imageUrl` does not exist on Product model, causing runtime Prisma error.
+- [x] **Backend: X-Request-ID crypto.randomUUID()** - Replaced `Date.now()-Math.random()` with `crypto.randomUUID()` for unpredictable, standards-compliant request tracking IDs.
+- [x] **Backend: 2FA backup codes crypto.randomBytes** - Replaced `Math.random().toString(36)` with `crypto.randomBytes(5).toString('hex')` for cryptographically secure backup codes (80 bits entropy).
+- [x] **Backend: auth rate limiter on /api/v1/auth** - Added strict auth rate limiter to `/api/v1/auth` path. Previously only `/api/auth` was rate-limited, leaving primary v1 auth routes at 100 req/15 min instead of 5.
+- [x] **Backend: fintech controller specific logger messages** - Replaced all 15 generic `'Fintech operation failed:'` with operation-specific messages (e.g., `'Loan application error:'`, `'Insurance quote error:'`).
+- [x] **Backend: fileInsuranceClaim input validation** - Added required/length validation on claimReason (max 1000), evidenceDescription (max 2000), and Array.isArray guard on photos.
+- [x] **Frontend: product detail page error state** - Added error state with retry button. API failures no longer silently show "Product Not Found".
 
 ## Pending
 

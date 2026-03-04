@@ -8,7 +8,7 @@ export class TwoFactorController {
    */
   async setup(req: Request, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
       const email = req.user?.email;
 
       if (!userId || !email) {
@@ -34,7 +34,7 @@ export class TwoFactorController {
    */
   async verify(req: Request, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
       const { token } = req.body;
 
       if (!userId) {
@@ -98,7 +98,7 @@ export class TwoFactorController {
    */
   async disable(req: Request, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
       const { password } = req.body;
 
       if (!userId) {
@@ -126,7 +126,7 @@ export class TwoFactorController {
    */
   async regenerateBackupCodes(req: Request, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
@@ -149,7 +149,7 @@ export class TwoFactorController {
    */
   async getStatus(req: Request, res: Response) {
     try {
-      const userId = req.user?.id;
+      const userId = req.user?.userId;
 
       if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });

@@ -1,5 +1,6 @@
 import * as speakeasy from 'speakeasy';
 import * as QRCode from 'qrcode';
+import crypto from 'crypto';
 import prisma from '../../lib/prisma';
 
 export class TwoFactorAuthService {
@@ -166,7 +167,7 @@ export class TwoFactorAuthService {
   private generateBackupCodes(count: number = 10): string[] {
     const codes: string[] = [];
     for (let i = 0; i < count; i++) {
-      const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+      const code = crypto.randomBytes(5).toString('hex').toUpperCase();
       codes.push(code);
     }
     return codes;

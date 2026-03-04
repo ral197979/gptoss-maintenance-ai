@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.25.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **verifyPayment ownership check** - Added ownership guard (`order.customerId !== req.user.userId`) to payment verification endpoint. Any authenticated user could previously read any payment's full details.
+- **createPayment amount validation** - Payment amount is now validated against `order.total`. Prevents clients from submitting manipulated lower amounts.
+- **2FA controller user field fix** - All 6 methods in `two-factor.controller.ts` referenced `req.user?.id` (always `undefined`); fixed to `req.user?.userId`. 2FA was completely non-functional.
+- **Analytics dashboard field fix** - Changed `imageUrl` (non-existent) to `images` in product select query. Admin dashboard endpoint was throwing Prisma runtime error.
+- **X-Request-ID uses crypto.randomUUID()** - Replaced predictable `Date.now()-Math.random()` with cryptographic UUIDs for request tracking.
+- **2FA backup codes use crypto.randomBytes** - Replaced `Math.random().toString(36)` with `crypto.randomBytes(5).toString('hex')` for 80-bit entropy backup codes.
+- **Auth rate limiter on /api/v1/auth** - Strict auth rate limiter (5 req/15 min) now applies to `/api/v1/auth` in addition to `/api/auth`. Previously brute-force against v1 routes was limited to 100 req/15 min.
+- **Fintech controller specific logger messages** - Replaced all 15 generic `'Fintech operation failed:'` messages with operation-specific messages for log-based debugging.
+- **Insurance claim input validation** - Added required/length validation on `claimReason` (max 1000), `evidenceDescription` (max 2000), and `Array.isArray` guard on `photos`.
+- **Product detail page error state** - Added error state with retry button. API failures no longer silently show "Product Not Found".
+
+---
+
 ## [6.24.0] - 2026-03-04
 
 ### Security / Code Quality
