@@ -366,9 +366,9 @@ export default function ServiceRequestsPage() {
                   <td className="px-4 py-3 text-xs text-gray-500">{new Date(sr.created_at).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1">
-                      <button onClick={()=>setSelected(sr)} className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
-                      <button onClick={()=>openEdit(sr)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
-                      <button onClick={()=>setDeleteItem(sr)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>setSelected(sr)} aria-label="View request" className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>openEdit(sr)} aria-label="Edit request" className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>setDeleteItem(sr)} aria-label="Delete request" className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
                     </div>
                   </td>
                 </tr>

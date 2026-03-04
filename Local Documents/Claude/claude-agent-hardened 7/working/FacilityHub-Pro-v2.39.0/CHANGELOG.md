@@ -1,3 +1,11 @@
+## [2.48.0] — 2026-03-04 — Table Action Button Accessibility
+
+### Accessibility
+
+- **Table action button `aria-label`** — Added `aria-label` to all ~35 icon-only action buttons (View/Eye, Edit, Delete/Trash2, Submit/Send, Approve/ThumbsUp, Trigger/Play) in table rows across 11 pages (Assets, WorkOrders, Inventory, Vendors, ServiceRequests, Procurement, Warranties, Keys, CapitalPlan, PMSchedules, Leases). Screen readers now announce each button's purpose (e.g. "View asset", "Edit work order", "Delete vendor").
+
+---
+
 ## [2.47.0] — 2026-03-04 — Filter Dropdown Accessibility
 
 ### Accessibility

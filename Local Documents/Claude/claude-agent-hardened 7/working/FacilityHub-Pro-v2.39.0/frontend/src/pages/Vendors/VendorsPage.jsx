@@ -484,9 +484,9 @@ export default function VendorsPage() {
                       <td className="px-4 py-3"><Badge variant={v.active?'success':'default'} size="sm">{v.active?'Active':'Inactive'}</Badge></td>
                       <td className="px-4 py-3">
                         <div className="flex gap-1">
-                          <button onClick={()=>setSelected(v)} className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
-                          <button onClick={()=>openEdit(v)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
-                          <button onClick={()=>setDeleteItem(v)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
+                          <button onClick={()=>setSelected(v)} aria-label="View vendor" className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
+                          <button onClick={()=>openEdit(v)} aria-label="Edit vendor" className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
+                          <button onClick={()=>setDeleteItem(v)} aria-label="Delete vendor" className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
                         </div>
                       </td>
                     </tr>

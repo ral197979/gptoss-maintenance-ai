@@ -507,15 +507,15 @@ export default function ProcurementPage() {
                     <div className="flex gap-1">
                       {po.status==='draft' && (
                         <button onClick={()=>submitM.mutate(po.id)} disabled={submitM.isPending}
-                          className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500" title="Submit"><Send className="w-3.5 h-3.5"/></button>
+                          className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500" aria-label="Submit PO" title="Submit"><Send className="w-3.5 h-3.5"/></button>
                       )}
                       {po.status==='submitted' && (
                         <button onClick={()=>approveM.mutate(po.id)} disabled={approveM.isPending}
-                          className="p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded text-emerald-500" title="Approve"><ThumbsUp className="w-3.5 h-3.5"/></button>
+                          className="p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded text-emerald-500" aria-label="Approve PO" title="Approve"><ThumbsUp className="w-3.5 h-3.5"/></button>
                       )}
-                      <button onClick={()=>setSelected(po)} className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
-                      <button onClick={()=>openEdit(po)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
-                      <button onClick={()=>setDeleteItem(po)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>setSelected(po)} aria-label="View PO" className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>openEdit(po)} aria-label="Edit PO" className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>setDeleteItem(po)} aria-label="Delete PO" className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
                     </div>
                   </td>
                 </tr>

@@ -441,13 +441,13 @@ export default function PMSchedulesPage() {
                       <div className="flex gap-1">
                         {pm.status==='active' && (
                           <button onClick={()=>triggerM.mutate(pm.id)} disabled={triggerM.isPending}
-                            className="p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded text-emerald-600" title="Trigger WO now">
+                            className="p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded text-emerald-600" aria-label="Trigger work order" title="Trigger WO now">
                             <Play className="w-3.5 h-3.5"/>
                           </button>
                         )}
-                        <button onClick={()=>setSelected(pm)} className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
-                        <button onClick={()=>openEdit(pm)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
-                        <button onClick={()=>setDeleteItem(pm)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
+                        <button onClick={()=>setSelected(pm)} aria-label="View schedule" className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
+                        <button onClick={()=>openEdit(pm)} aria-label="Edit schedule" className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
+                        <button onClick={()=>setDeleteItem(pm)} aria-label="Delete schedule" className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
                       </div>
                     </td>
                   </tr>

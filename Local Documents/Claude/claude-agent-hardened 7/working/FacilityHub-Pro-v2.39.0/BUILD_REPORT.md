@@ -1,31 +1,28 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.47.0
+# BUILD_REPORT.md — FacilityHub Pro v2.48.0
 
 ## Summary
 
-Ninth iteration: added `aria-label` to all filter `<select>` dropdowns across 13 pages. Screen readers now announce each filter's purpose.
+Tenth iteration: added `aria-label` to all icon-only table action buttons (View, Edit, Delete, Submit, Approve, Trigger) across 11 CRUD pages. Screen readers now announce each button's purpose.
 
 ---
 
 ## What Changed
 
-### Accessibility — Filter Dropdown Labels
+### Accessibility — Table Action Button Labels
 
-| Page | Selects Updated |
+| Page | Buttons Updated |
 |------|----------------|
-| **AssetsPage** | 2 mapped selects (`aria-label={ph}`), 1 building select |
-| **WorkOrdersPage** | 3 mapped selects (`aria-label={ph}`), 1 building select |
-| **ServiceRequestsPage** | 2 mapped selects (`aria-label={ph}`), 1 building select |
-| **CapitalPlanPage** | Status, priority, year selects |
-| **CompliancePage** | Status, regulation, building selects |
-| **IoTPage** | Type, status, building selects |
-| **InventoryPage** | Category, building selects |
-| **VendorsPage** | Specialty select |
-| **KeysPage** | Status, building selects |
-| **LeasesPage** | Status, building selects |
-| **ProcurementPage** | Vendor select |
-| **CalendarPage** | Building select |
-| **AnalyticsPage** | Time period select |
-| **PMSchedulesPage** | Already had `aria-label` — no change needed |
+| **AssetsPage** | View asset, Edit asset, Delete asset |
+| **WorkOrdersPage** | View work order, Edit work order, Delete work order |
+| **InventoryPage** | View item, Edit item, Delete item |
+| **VendorsPage** | View vendor, Edit vendor, Delete vendor |
+| **ServiceRequestsPage** | View request, Edit request, Delete request |
+| **ProcurementPage** | Submit PO, Approve PO, View PO, Edit PO, Delete PO |
+| **WarrantiesPage** | View warranty, Edit warranty, Delete warranty |
+| **KeysPage** | Edit key, Delete key |
+| **CapitalPlanPage** | View project, Edit project, Delete project |
+| **PMSchedulesPage** | Trigger work order, View schedule, Edit schedule, Delete schedule |
+| **LeasesPage** | View lease, Edit lease, Delete lease |
 
 ---
 
@@ -33,7 +30,7 @@ Ninth iteration: added `aria-label` to all filter `<select>` dropdowns across 13
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (4.71s, zero errors) |
+| Frontend build | Pass (4.09s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

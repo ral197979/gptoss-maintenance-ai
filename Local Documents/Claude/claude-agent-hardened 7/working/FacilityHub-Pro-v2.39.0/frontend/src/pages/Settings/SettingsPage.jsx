@@ -514,7 +514,7 @@ export default function SettingsPage() {
 
           <SectionCard title="System Version" subtitle="Build and dependency info">
             <div className="space-y-0">
-              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.47.0'}`}/>
+              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.48.0'}`}/>
               <FieldRow label="Backend"         value="Node.js 20 + Express 4"/>
               <FieldRow label="Database"        value="PostgreSQL 16"/>
               <FieldRow label="Frontend"        value="React 18.3 + Vite 5"/>

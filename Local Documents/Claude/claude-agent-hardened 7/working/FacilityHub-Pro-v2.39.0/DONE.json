@@ -1,16 +1,16 @@
 {
   "status": "done",
-  "version": "2.47.0",
+  "version": "2.48.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 4.71s, zero errors",
+    "Frontend build: 4.09s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Accessibility: aria-label added to ~28 filter selects across 13 pages",
-    "PMSchedulesPage already had aria-label — no change needed"
+    "Accessibility: aria-label added to ~35 icon-only action buttons across 11 pages",
+    "Buttons: View, Edit, Delete, Submit, Approve, Trigger all now announced by screen readers"
   ]
 }

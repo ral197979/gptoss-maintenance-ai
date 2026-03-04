@@ -487,9 +487,9 @@ export default function InventoryPage() {
                     <td className="px-4 py-3 text-xs text-gray-500 max-w-[100px] truncate">{item.supplier||'—'}</td>
                     <td className="px-4 py-3" onClick={e=>e.stopPropagation()}>
                       <div className="flex gap-1">
-                        <button onClick={()=>setSelected(item)} className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
-                        <button onClick={()=>openEdit(item)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
-                        <button onClick={()=>setDeleteItem(item)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
+                        <button onClick={()=>setSelected(item)} aria-label="View item" className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500"><Eye className="w-3.5 h-3.5"/></button>
+                        <button onClick={()=>openEdit(item)} aria-label="Edit item" className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
+                        <button onClick={()=>setDeleteItem(item)} aria-label="Delete item" className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
                       </div>
                     </td>
                   </tr>

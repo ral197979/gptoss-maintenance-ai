@@ -644,9 +644,9 @@ export default function WorkOrdersPage() {
                     </td>
                     <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                       <div className="flex gap-1">
-                        <button onClick={() => setSelected(wo)} className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500" title="View"><Eye className="w-3.5 h-3.5"/></button>
-                        <button onClick={() => openEdit(wo)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500" title="Edit"><Edit className="w-3.5 h-3.5"/></button>
-                        <button onClick={() => setDeleteItem(wo)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500" title="Delete"><Trash2 className="w-3.5 h-3.5"/></button>
+                        <button onClick={() => setSelected(wo)} className="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded text-blue-500" aria-label="View work order" title="View"><Eye className="w-3.5 h-3.5"/></button>
+                        <button onClick={() => openEdit(wo)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500" aria-label="Edit work order" title="Edit"><Edit className="w-3.5 h-3.5"/></button>
+                        <button onClick={() => setDeleteItem(wo)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500" aria-label="Delete work order" title="Delete"><Trash2 className="w-3.5 h-3.5"/></button>
                       </div>
                     </td>
                   </tr>

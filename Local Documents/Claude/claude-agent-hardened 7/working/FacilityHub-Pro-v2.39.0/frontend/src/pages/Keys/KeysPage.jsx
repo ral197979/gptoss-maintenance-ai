@@ -421,8 +421,8 @@ export default function KeysPage() {
                           Return
                         </button>
                       )}
-                      <button onClick={()=>openEdit(k)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
-                      <button onClick={()=>setDeleteItem(k)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>openEdit(k)} aria-label="Edit key" className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-500"><Edit className="w-3.5 h-3.5"/></button>
+                      <button onClick={()=>setDeleteItem(k)} aria-label="Delete key" className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded text-red-500"><Trash2 className="w-3.5 h-3.5"/></button>
                     </div>
                   </td>
                 </tr>
