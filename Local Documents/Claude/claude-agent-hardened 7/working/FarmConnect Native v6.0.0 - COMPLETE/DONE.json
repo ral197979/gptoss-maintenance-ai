@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.14.0",
+  "version": "6.15.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,10 +8,9 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: subscription.service 7 any types removed (RecurringOrder, SubscriptionWithPlan, SubscriptionAnalytics interfaces)",
-    "Backend: notification.service 4 any types removed + 2 emoji removals from titles",
-    "Backend: unified-payment.service 3 any types removed (metadata, verifyPayment, refundPayment)",
-    "Backend: external-apis, analytics, loan-management, sms.service any types removed",
-    "95 total improvements completed across 14 releases"
+    "Backend: parametric-insurance 13 any types removed (InsuranceTriggerRecord interface) + 3 emoji removals",
+    "Backend: price-forecasting 10 any types removed (HistoricalPriceData, PricePrediction, PromiseFulfilledResult)",
+    "Backend: credit-scoring 7 any types removed (CreditFactor, FarmHistory interfaces)",
+    "100 total improvements completed across 15 releases"
   ]
 }

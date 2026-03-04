@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.15.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Parametric insurance trigger typing** - Created `InsuranceTriggerRecord` interface. Replaced 10 `trigger: any`, typed `notifyFarmerOfPayout`/`calculateInsuranceRisk` params. Removed 3 emojis from logger. 13 `any` types removed.
+- **Price forecasting type safety** - Created `HistoricalPriceData`/`PricePrediction` interfaces. Fixed `Promise.allSettled` with `PromiseFulfilledResult` type predicate. Typed all prediction/historical data params across 10 methods.
+- **Credit scoring type safety** - Created `CreditFactor`/`FarmHistory` interfaces. Typed `CreditScoreResult.factors`, farm history params, and 4 `factors: any[]` methods. 7 `any` types removed.
+
+---
+
 ## [6.14.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -592,5 +602,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.14.0
+**Current Version:** 6.15.0
 **Status:** Production Ready

@@ -28,6 +28,18 @@ interface MarketConditions {
   priceVolatility: number;
 }
 
+interface HistoricalPriceData {
+  averagePrice: number;
+  samples: number[];
+}
+
+interface PricePrediction {
+  price: number;
+  minPrice: number;
+  maxPrice: number;
+  confidence: number;
+}
+
 export class PriceForecastingService {
   
   /**
@@ -85,9 +97,8 @@ export class PriceForecastingService {
     const results = await Promise.allSettled(sources);
     
     const historicalData = results
-      .filter(r => r.status === 'fulfilled')
-      .map((r: any) => r.value)
-      .flat();
+      .filter((r): r is PromiseFulfilledResult<Record<string, unknown>> => r.status === 'fulfilled')
+      .map(r => r.value);
 
     return this.aggregateHistoricalData(historicalData);
   }
@@ -163,7 +174,7 @@ export class PriceForecastingService {
    */
   private async predictPrice(
     harvestData: HarvestData,
-    historicalData: any,
+    historicalData: HistoricalPriceData,
     marketConditions: MarketConditions
   ) {
     // Simple linear regression model
@@ -203,7 +214,7 @@ export class PriceForecastingService {
   /**
    * Calculate optimal selling strategy
    */
-  private calculateOptimalStrategy(prediction: any, marketConditions: MarketConditions, harvestData: HarvestData) {
+  private calculateOptimalStrategy(prediction: PricePrediction, marketConditions: MarketConditions, harvestData: HarvestData) {
     // Determine best time to sell based on seasonal trends
     const optimalDate = this.findOptimalSellDate(harvestData.expectedDate, harvestData.cropType);
     
@@ -225,7 +236,7 @@ export class PriceForecastingService {
    */
   private generateRecommendations(
     harvestData: HarvestData,
-    prediction: any,
+    prediction: PricePrediction,
     marketConditions: MarketConditions
   ): string[] {
     const recommendations: string[] = [];
@@ -290,7 +301,7 @@ export class PriceForecastingService {
   /**
    * Identify target markets for crop
    */
-  private identifyTargetMarkets(harvestData: HarvestData, prediction: any): string[] {
+  private identifyTargetMarkets(harvestData: HarvestData, prediction: PricePrediction): string[] {
     const markets: string[] = [];
     
     // Large quantities suitable for wholesale
@@ -378,7 +389,7 @@ export class PriceForecastingService {
     return multipliers[quality || 'Grade B'] || 1.0;
   }
 
-  private calculateConfidence(historicalData: any, marketConditions: MarketConditions): number {
+  private calculateConfidence(historicalData: HistoricalPriceData, marketConditions: MarketConditions): number {
     let confidence = 85; // Base confidence
     
     // Reduce if high volatility
@@ -394,7 +405,7 @@ export class PriceForecastingService {
     return Math.max(50, Math.min(95, confidence));
   }
 
-  private determineSeasonalTrend(historicalData: any): 'UP' | 'DOWN' | 'STABLE' {
+  private determineSeasonalTrend(historicalData: HistoricalPriceData): 'UP' | 'DOWN' | 'STABLE' {
     if (!historicalData.samples || historicalData.samples.length < 2) return 'STABLE';
     
     const recent = historicalData.samples.slice(-30);
@@ -419,7 +430,7 @@ export class PriceForecastingService {
     return samples;
   }
 
-  private parseUSDAData(data: any) {
+  private parseUSDAData(data: Record<string, unknown>) {
     // Parse USDA API response
     return {
       averagePrice: 2.50,
@@ -434,7 +445,7 @@ export class PriceForecastingService {
     };
   }
 
-  private aggregateHistoricalData(dataPoints: any[]) {
+  private aggregateHistoricalData(dataPoints: Record<string, unknown>[]) {
     return {
       averagePrice: 2.50,
       samples: []
@@ -475,7 +486,7 @@ export class PriceForecastingService {
     };
   }
 
-  private calculateStorageValue(harvestData: HarvestData, prediction: any): number {
+  private calculateStorageValue(harvestData: HarvestData, prediction: PricePrediction): number {
     // Compare immediate sale vs storage costs + future price
     return 1.05;
   }

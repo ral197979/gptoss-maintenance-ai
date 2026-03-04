@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.14.0
+# IMPROVEMENTS.md - FarmConnect Native v6.15.0
 
 Ranked by impact, descending.
 
@@ -94,6 +94,10 @@ Ranked by impact, descending.
 - [x] **Backend: analytics.service remaining where typing** - Fixed 3 remaining `where: any` in `getRecentOrders`, `getTopProducts`, `getRevenueByMonth` (missed by v6.13.0 replace_all due to trailing comma).
 - [x] **Backend: loan-management.service processPayment return** - Changed `Promise<any>` to `Promise<Record<string, unknown>>`.
 - [x] **Backend: sms.service Twilio client typing** - Replaced `twilioClient: any` with `ReturnType<typeof twilio> | null`.
+- [x] **Backend: parametric-insurance trigger typing** - Created `InsuranceTriggerRecord` interface with full policy/farmer shape. Replaced 10 `trigger: any` params across all monitoring/check/payout methods. Typed `notifyFarmerOfPayout(farmer, claim)` params. Typed `calculateInsuranceRisk(data)` param. 13 `any` types removed.
+- [x] **Backend: parametric-insurance emoji cleanup** - Removed 3 emojis from logger messages (monitoring start, trigger activated, farmer notification).
+- [x] **Backend: price-forecasting type safety** - Created `HistoricalPriceData` and `PricePrediction` interfaces. Fixed `Promise.allSettled` type narrowing with `PromiseFulfilledResult` type predicate. Typed `predictPrice`, `calculateOptimalStrategy`, `generateRecommendations`, `identifyTargetMarkets`, `calculateConfidence`, `determineSeasonalTrend`, `calculateStorageValue` params. Typed `parseUSDAData` and `aggregateHistoricalData` data params. 10 `any` types removed.
+- [x] **Backend: credit-scoring type safety** - Created `CreditFactor` and `FarmHistory` interfaces. Updated `CreditScoreResult.factors` to use `CreditFactor[]`. Typed `calculateHistoricalPerformanceScore`, `calculateRepaymentHistoryScore` with `FarmHistory`. Typed `calculateMarketExposureScore` with `Record<string, unknown>`. Replaced 4 `factors: any[]` params with `CreditFactor[]`. 7 `any` types removed.
 
 ## Pending
 

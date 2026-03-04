@@ -30,13 +30,26 @@ interface CreditScoreResult {
   defaultProbability: number; // 0-1
   maxLoanAmount: number;
   maxInsuranceCoverage: number;
-  factors: {
-    name: string;
-    value: number;
-    weight: number;
-    impact: string;
-  }[];
+  factors: CreditFactor[];
   recommendations: string[];
+}
+
+interface CreditFactor {
+  name: string;
+  value: number;
+  weight: number;
+  impact: string;
+}
+
+interface FarmHistory {
+  totalHarvests: number;
+  successfulHarvests: number;
+  totalRevenue?: number;
+  loanHistory?: {
+    totalLoans: number;
+    repaidOnTime: number;
+    defaulted: number;
+  };
 }
 
 class AICreditScoringService {
@@ -274,7 +287,7 @@ class AICreditScoringService {
   /**
    * Historical performance score
    */
-  private calculateHistoricalPerformanceScore(farmHistory: any) {
+  private calculateHistoricalPerformanceScore(farmHistory: FarmHistory) {
     if (!farmHistory || !farmHistory.totalHarvests) {
       return { name: 'Historical Performance', value: 50, weight: 0.10, impact: 'neutral' };
     }
@@ -299,7 +312,7 @@ class AICreditScoringService {
   /**
    * Market exposure score (crop prices stability)
    */
-  private calculateMarketExposureScore(marketData: any) {
+  private calculateMarketExposureScore(marketData: Record<string, unknown>) {
     // Simplified - would integrate real market volatility data
     return {
       name: 'Market Exposure',
@@ -312,7 +325,7 @@ class AICreditScoringService {
   /**
    * Repayment history score (if any previous loans)
    */
-  private calculateRepaymentHistoryScore(farmHistory: any) {
+  private calculateRepaymentHistoryScore(farmHistory: FarmHistory) {
     if (!farmHistory || !farmHistory.loanHistory) {
       return { name: 'Repayment History', value: 50, weight: 0.13, impact: 'neutral' };
     }
@@ -346,7 +359,7 @@ class AICreditScoringService {
   /**
    * Calculate weighted average score
    */
-  private calculateWeightedScore(factors: any[]): number {
+  private calculateWeightedScore(factors: CreditFactor[]): number {
     const totalWeight = factors.reduce((sum, f) => sum + f.weight, 0);
     const weightedSum = factors.reduce((sum, f) => sum + (f.value * f.weight), 0);
     return weightedSum / totalWeight;
@@ -363,7 +376,7 @@ class AICreditScoringService {
   /**
    * Calculate overall risk score (inverse of credit score)
    */
-  private calculateRiskScore(factors: any[]): number {
+  private calculateRiskScore(factors: CreditFactor[]): number {
     const avgScore = this.calculateWeightedScore(factors);
     return 100 - avgScore; // higher risk score = more risk
   }
@@ -382,7 +395,7 @@ class AICreditScoringService {
   /**
    * Calculate probability of default (0-1)
    */
-  private calculateDefaultProbability(riskScore: number, factors: any[]): number {
+  private calculateDefaultProbability(riskScore: number, factors: CreditFactor[]): number {
     // Base probability from risk score
     let probability = riskScore / 100;
 
@@ -435,7 +448,7 @@ class AICreditScoringService {
   /**
    * Generate personalized recommendations
    */
-  private generateRecommendations(factors: any[], riskScore: number): string[] {
+  private generateRecommendations(factors: CreditFactor[], riskScore: number): string[] {
     const recommendations: string[] = [];
 
     // Check each factor and provide specific advice

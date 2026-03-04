@@ -19,13 +19,33 @@ interface WeatherMonitoringData {
   date: Date;
 }
 
+interface InsuranceTriggerRecord {
+  id: string;
+  triggerName: string;
+  triggerType: string;
+  dataSource: string;
+  metric: string;
+  threshold: number;
+  comparisonType: string;
+  duration?: number;
+  payoutAmount?: { toString(): string } | null;
+  payoutPercentage?: number | null;
+  policyId: string;
+  policy: {
+    policyNumber: string;
+    farmLocation: string;
+    coverageAmount: { toString(): string };
+    farmer: { email: string; firstName: string };
+  };
+}
+
 class ParametricInsuranceService {
   /**
    * Monitor all active triggers and process automatic payouts
    * This should run as a cron job every 6-24 hours
    */
   async monitorAllTriggers(): Promise<void> {
-    logger.info('🔍 Starting parametric trigger monitoring...');
+    logger.info('Starting parametric trigger monitoring...');
 
     const activeTriggers = await prisma.insuranceTrigger.findMany({
       where: {
@@ -60,7 +80,7 @@ class ParametricInsuranceService {
   /**
    * Check a specific trigger and process if conditions are met
    */
-  private async checkAndProcessTrigger(trigger: any): Promise<void> {
+  private async checkAndProcessTrigger(trigger: InsuranceTriggerRecord): Promise<void> {
     const checkResult = await this.checkTriggerCondition(trigger);
 
     // Update current value
@@ -74,7 +94,7 @@ class ParametricInsuranceService {
 
     // If triggered, process automatic payout
     if (checkResult.shouldPayout) {
-      logger.info(`🚨 Trigger activated: ${trigger.triggerName} for policy ${trigger.policy.policyNumber}`);
+      logger.info(`Trigger activated: ${trigger.triggerName} for policy ${trigger.policy.policyNumber}`);
       await this.processAutomaticPayout(trigger, checkResult);
     }
   }
@@ -82,7 +102,7 @@ class ParametricInsuranceService {
   /**
    * Check if a trigger condition is met
    */
-  private async checkTriggerCondition(trigger: any): Promise<TriggerCheckResult> {
+  private async checkTriggerCondition(trigger: InsuranceTriggerRecord): Promise<TriggerCheckResult> {
     const { triggerType, dataSource, metric, threshold, comparisonType } = trigger;
 
     let currentValue = 0;
@@ -146,7 +166,7 @@ class ParametricInsuranceService {
   /**
    * Check drought condition using satellite data (NDVI + rainfall)
    */
-  private async checkDroughtCondition(trigger: any): Promise<number> {
+  private async checkDroughtCondition(trigger: InsuranceTriggerRecord): Promise<number> {
     const location = trigger.policy.farmLocation;
     
     // Get satellite data (NDVI)
@@ -168,7 +188,7 @@ class ParametricInsuranceService {
   /**
    * Check rainfall condition
    */
-  private async checkRainfallCondition(trigger: any): Promise<number> {
+  private async checkRainfallCondition(trigger: InsuranceTriggerRecord): Promise<number> {
     const location = trigger.policy.farmLocation;
     const days = trigger.duration || 30;
     
@@ -180,7 +200,7 @@ class ParametricInsuranceService {
   /**
    * Check temperature condition
    */
-  private async checkTemperatureCondition(trigger: any): Promise<number> {
+  private async checkTemperatureCondition(trigger: InsuranceTriggerRecord): Promise<number> {
     const location = trigger.policy.farmLocation;
     const days = trigger.duration || 7;
     
@@ -197,7 +217,7 @@ class ParametricInsuranceService {
   /**
    * Check frost condition
    */
-  private async checkFrostCondition(trigger: any): Promise<number> {
+  private async checkFrostCondition(trigger: InsuranceTriggerRecord): Promise<number> {
     const location = trigger.policy.farmLocation;
     const days = trigger.duration || 14;
     
@@ -212,7 +232,7 @@ class ParametricInsuranceService {
   /**
    * Check vegetation index (NDVI)
    */
-  private async checkVegetationIndex(trigger: any): Promise<number> {
+  private async checkVegetationIndex(trigger: InsuranceTriggerRecord): Promise<number> {
     const location = trigger.policy.farmLocation;
     
     const ndvi = await this.getSatelliteNDVI(location);
@@ -249,7 +269,7 @@ class ParametricInsuranceService {
   /**
    * Check if duration requirement is met
    */
-  private async checkDurationRequirement(trigger: any, isTriggered: boolean): Promise<boolean> {
+  private async checkDurationRequirement(trigger: InsuranceTriggerRecord, isTriggered: boolean): Promise<boolean> {
     if (!trigger.duration || trigger.duration <= 1) {
       return isTriggered; // no duration requirement
     }
@@ -263,7 +283,7 @@ class ParametricInsuranceService {
   /**
    * Calculate payout amount based on trigger
    */
-  private calculatePayoutAmount(trigger: any): number {
+  private calculatePayoutAmount(trigger: InsuranceTriggerRecord): number {
     if (trigger.payoutAmount) {
       return parseFloat(trigger.payoutAmount.toString());
     }
@@ -279,7 +299,7 @@ class ParametricInsuranceService {
   /**
    * Process automatic payout when trigger is activated
    */
-  private async processAutomaticPayout(trigger: any, checkResult: TriggerCheckResult): Promise<void> {
+  private async processAutomaticPayout(trigger: InsuranceTriggerRecord, checkResult: TriggerCheckResult): Promise<void> {
     // Mark trigger as activated
     await prisma.insuranceTrigger.update({
       where: { id: trigger.id },
@@ -356,9 +376,9 @@ class ParametricInsuranceService {
   /**
    * Notify farmer of automatic payout
    */
-  private async notifyFarmerOfPayout(farmer: any, claim: any, checkResult: TriggerCheckResult): Promise<void> {
+  private async notifyFarmerOfPayout(farmer: { email: string }, claim: { claimNumber: string }, checkResult: TriggerCheckResult): Promise<void> {
     // Would integrate with email/SMS service
-    logger.info(`📧 Notifying ${farmer.email} of automatic payout: $${checkResult.payoutAmount}`);
+    logger.info(`Notifying ${farmer.email} of automatic payout: $${checkResult.payoutAmount}`);
     
     // TODO: Send actual email/SMS
     // await emailService.sendInsurancePayoutNotification(farmer, claim, checkResult);
@@ -559,7 +579,7 @@ class ParametricInsuranceService {
   /**
    * Calculate insurance risk score
    */
-  private async calculateInsuranceRisk(data: any): Promise<number> {
+  private async calculateInsuranceRisk(data: { location: string; cropType: string; farmSize: number }): Promise<number> {
     // Would use AI model in production
     // For now, simple calculation
     
