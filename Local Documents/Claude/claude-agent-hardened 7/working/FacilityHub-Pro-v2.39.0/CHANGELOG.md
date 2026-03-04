@@ -1,3 +1,15 @@
+## [2.56.0] — 2026-03-04 — Procurement Accessibility & Clipboard Error Handling
+
+### Accessibility
+
+- **Procurement line item labels** — Added `aria-label` to all inline table inputs in Procurement line item editor: description ("Line item N description"), quantity ("Line item N quantity"), unit cost ("Line item N unit cost"), and remove button ("Remove line item N"). Screen readers now announce each field's purpose and row context.
+
+### UX
+
+- **Clipboard error handling** — Added `.catch()` to 2 clipboard copy operations in SettingsPage. The API key card copy button silently catches failures (graceful degradation). The new key copy button now shows "Failed to copy" toast on failure instead of silently failing. Prevents unhandled Promise rejections in insecure contexts or when clipboard permission is denied.
+
+---
+
 ## [2.55.0] — 2026-03-04 — Work Orders & Assets Text Field Validation
 
 ### Security

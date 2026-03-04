@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.55.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.56.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -92,11 +92,15 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **42. Assets text field validation** — Added `.trim().isLength()` to assets.js POST: asset_tag (max 100), name (max 200), category (max 100), location/manufacturer/model (max 200), serial_number (max 100), notes (max 2000), plus `criticality_score` (int 0-100) and `mtbf` (float >= 0). Added same to PATCH. Prevents oversized text payloads. *(v2.55.0)*
 
+- [x] **43. Procurement line item accessibility** — Added `aria-label` to all 3 inline table inputs (description, quantity, unit cost) and the remove button in Procurement line item editor. Screen readers now announce each field's purpose (e.g. "Line item 1 quantity"). *(v2.56.0)*
+
+- [x] **44. Clipboard error handling** — Added `.catch()` to 2 clipboard operations in SettingsPage (API key card copy button, new key copy button). Prevents unhandled Promise rejections on insecure contexts or permission denial. *(v2.56.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **43. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **45. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **44. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **46. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **45. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **47. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

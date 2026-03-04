@@ -1,60 +1,28 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.55.0
+# BUILD_REPORT.md — FacilityHub Pro v2.56.0
 
 ## Summary
 
-Seventeenth iteration: text field length validation on workorders.js and assets.js POST/PATCH routes.
+Eighteenth iteration: Procurement line item accessibility and clipboard error handling.
 
 ---
 
 ## What Changed
 
-### Backend Validation — workorders.js POST
+### Accessibility — Procurement Line Item Inputs
 
-| Field | Validation | Status |
-|-------|-----------|--------|
-| `title` | `.notEmpty().trim().isLength({max:200})` | Added max |
-| `description` | `.optional().trim().isLength({max:2000})` | New |
-| `notes` | `.optional().trim().isLength({max:2000})` | New |
-| `location` | `.optional().trim().isLength({max:200})` | New |
+| Element | aria-label | File |
+|---------|-----------|------|
+| Description input | `Line item {n} description` | ProcurementPage.jsx |
+| Quantity input | `Line item {n} quantity` | ProcurementPage.jsx |
+| Unit cost input | `Line item {n} unit cost` | ProcurementPage.jsx |
+| Remove button | `Remove line item {n}` | ProcurementPage.jsx |
 
-### Backend Validation — workorders.js PATCH
+### UX — Clipboard Error Handling
 
-| Field | Validation | Status |
-|-------|-----------|--------|
-| `title` | `.optional().trim().isLength({min:1,max:200})` | New |
-| `description` | `.optional().trim().isLength({max:2000})` | New |
-| `notes` | `.optional().trim().isLength({max:2000})` | New |
-| `location` | `.optional().trim().isLength({max:200})` | New |
-| `actual_hours` | `.optional().isFloat({min:0})` | New |
-
-### Backend Validation — assets.js POST
-
-| Field | Validation | Status |
-|-------|-----------|--------|
-| `asset_tag` | `.notEmpty().trim().isLength({max:100})` | Added max |
-| `name` | `.notEmpty().trim().isLength({max:200})` | Added max |
-| `category` | `.notEmpty().trim().isLength({max:100})` | Added max |
-| `location` | `.optional().trim().isLength({max:200})` | New |
-| `manufacturer` | `.optional().trim().isLength({max:200})` | New |
-| `model` | `.optional().trim().isLength({max:200})` | New |
-| `serial_number` | `.optional().trim().isLength({max:100})` | New |
-| `notes` | `.optional().trim().isLength({max:2000})` | New |
-| `criticality_score` | `.optional().isInt({min:0,max:100})` | New |
-| `mtbf` | `.optional().isFloat({min:0})` | New |
-
-### Backend Validation — assets.js PATCH
-
-| Field | Validation | Status |
-|-------|-----------|--------|
-| `name` | `.optional().trim().isLength({min:1,max:200})` | New |
-| `category` | `.optional().trim().isLength({max:100})` | New |
-| `location` | `.optional().trim().isLength({max:200})` | New |
-| `manufacturer` | `.optional().trim().isLength({max:200})` | New |
-| `model` | `.optional().trim().isLength({max:200})` | New |
-| `serial_number` | `.optional().trim().isLength({max:100})` | New |
-| `notes` | `.optional().trim().isLength({max:2000})` | New |
-| `criticality_score` | `.optional().isInt({min:0,max:100})` | New |
-| `mtbf` | `.optional().isFloat({min:0})` | New |
+| Location | Change | File |
+|----------|--------|------|
+| API key card copy | Added `.catch(() => {})` | SettingsPage.jsx:72 |
+| New key copy button | Added `.catch(() => toast('Failed to copy', 'error'))` | SettingsPage.jsx:795 |
 
 ---
 
@@ -62,7 +30,7 @@ Seventeenth iteration: text field length validation on workorders.js and assets.
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.63s, zero errors) |
+| Frontend build | Pass (3.70s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

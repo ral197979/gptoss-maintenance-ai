@@ -69,7 +69,7 @@ const FieldRow = ({ label, value }) => (
 const _ApiKeyCard = ({ label, value }) => {
   const [copied, setCopied] = useState(false);
   const copy = () => {
-    navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
+    navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {});
   };
   return (
     <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-slate-700 rounded-lg">
@@ -514,7 +514,7 @@ export default function SettingsPage() {
 
           <SectionCard title="System Version" subtitle="Build and dependency info">
             <div className="space-y-0">
-              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.55.0'}`}/>
+              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.56.0'}`}/>
               <FieldRow label="Backend"         value="Node.js 20 + Express 4"/>
               <FieldRow label="Database"        value="PostgreSQL 16"/>
               <FieldRow label="Frontend"        value="React 18.3 + Vite 5"/>
@@ -792,7 +792,7 @@ export default function SettingsPage() {
                 <code className="flex-1 px-3 py-2 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 rounded-lg text-xs font-mono text-gray-800 dark:text-white break-all">
                   {newKey}
                 </code>
-                <button onClick={() => { navigator.clipboard?.writeText(newKey).then(() => toast('API key copied to clipboard', 'success')); }}
+                <button onClick={() => { navigator.clipboard?.writeText(newKey).then(() => toast('API key copied to clipboard', 'success')).catch(() => toast('Failed to copy', 'error')); }}
                   className="flex-shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-lg transition-colors flex items-center gap-1.5">
                   <Copy className="w-3.5 h-3.5"/>Copy
                 </button>

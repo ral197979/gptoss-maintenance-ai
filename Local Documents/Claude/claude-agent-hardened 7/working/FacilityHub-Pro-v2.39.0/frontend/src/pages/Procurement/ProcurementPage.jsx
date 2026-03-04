@@ -84,24 +84,25 @@ const LineItemEditor = ({ value, onChange }) => {
                   <tr key={i}>
                     <td className="px-2 py-1">
                       <input value={row.description||''} onChange={e=>update(i,'description',e.target.value)}
-                        placeholder="Part or service description"
+                        placeholder="Part or service description" aria-label={`Line item ${i+1} description`}
                         className="w-full bg-transparent border-none outline-none text-xs text-gray-900 dark:text-white placeholder-gray-400"/>
                     </td>
                     <td className="px-2 py-1">
                       <input type="number" value={row.qty||''} onChange={e=>update(i,'qty',e.target.value)} min="1"
+                        aria-label={`Line item ${i+1} quantity`}
                         className="w-12 bg-transparent border-none outline-none text-xs text-center text-gray-900 dark:text-white"/>
                     </td>
                     <td className="px-2 py-1">
                       <input type="number" value={row.unit_cost||''} onChange={e=>update(i,'unit_cost',e.target.value)}
-                        placeholder="0.00"
+                        placeholder="0.00" aria-label={`Line item ${i+1} unit cost`}
                         className="w-24 bg-transparent border-none outline-none text-xs text-right text-gray-900 dark:text-white placeholder-gray-400"/>
                     </td>
                     <td className="px-2 py-1 text-right font-medium text-gray-700 dark:text-slate-300">
                       {rowTotal > 0 ? `$${rowTotal.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}` : '—'}
                     </td>
                     <td className="px-1 py-1">
-                      <button type="button" onClick={()=>removeRow(i)} className="text-gray-400 hover:text-red-500 p-0.5">
-                        <X className="w-3 h-3"/>
+                      <button type="button" onClick={()=>removeRow(i)} aria-label={`Remove line item ${i+1}`} className="text-gray-400 hover:text-red-500 p-0.5">
+                        <X className="w-3 h-3" aria-hidden="true"/>
                       </button>
                     </td>
                   </tr>
