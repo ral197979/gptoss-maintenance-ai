@@ -385,8 +385,9 @@ export default function KeysPage() {
               )) : keys.length===0 ? (
                 <tr><td colSpan={9} className="py-16 text-center">
                   <Key className="w-10 h-10 text-gray-300 mx-auto mb-3"/>
-                  <p className="text-gray-500 font-medium">No keys tracked</p>
-                  <p className="text-xs text-gray-400 mt-1">Add keys to start tracking checkouts and returns</p>
+                  <p className="text-gray-500 font-medium">{hasFilters ? 'No keys match your filters' : 'No keys tracked'}</p>
+                  <p className="text-xs text-gray-400 mt-1">{hasFilters ? 'Try adjusting or clearing your filters' : 'Add keys to start tracking checkouts and returns'}</p>
+                  {!hasFilters && <button onClick={()=>{setForm({...EMPTY_KEY});setShowCreate(true);}} className="mt-3 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Add First Key</button>}
                 </td></tr>
               ) : keys.map(k => (
                 <tr key={k.id} className={`hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors ${k.status==='lost'?'bg-red-50/20 dark:bg-red-900/5':''}`}>

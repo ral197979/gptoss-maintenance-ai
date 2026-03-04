@@ -504,7 +504,7 @@ export default function VendorsPage() {
       </Modal>
 
       {/* Create / Edit */}
-      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);}}
+      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);setForm({...EMPTY});}}
         title={editItem ? `Edit: ${editItem.name}` : 'New Vendor'} size="xl">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">

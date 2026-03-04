@@ -183,7 +183,7 @@ export const FormField = ({ label, value, onChange, type = 'text', options, plac
       ) : type === 'textarea' ? (
         <textarea {...sharedAttrs} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} rows={3} className={baseCls} />
       ) : (
-        <input {...sharedAttrs} type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={baseCls} />
+        <input {...sharedAttrs} type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={baseCls} {...(type === 'number' ? { min: '0' } : {})} />
       )}
       {hasError && (
         <p id={errorId} role="alert" className="mt-1 text-xs text-red-500 dark:text-red-400">

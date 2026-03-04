@@ -133,8 +133,8 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={() => refetchStats()} className="p-2 rounded-lg border border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-500" title="Refresh">
-            <RefreshCw className="w-4 h-4" />
+          <button onClick={() => refetchStats()} className="p-2 rounded-lg border border-gray-200 dark:border-slate-600 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-500" title="Refresh" aria-label="Refresh dashboard">
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </button>
           <button onClick={() => setShowCustom(o => !o)}
             className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border transition-colors ${showCustom ? "bg-blue-600 text-white border-blue-600" : "border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700"}`}>
@@ -370,7 +370,7 @@ export default function Dashboard() {
 
       {/* ── Footer status bar ───────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 dark:text-slate-500 px-1">
-        <span>FacilityHub Pro v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.40.0'}</span>
+        <span>FacilityHub Pro v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.41.0'}</span>
         <span>·</span>
         <span>Backend: Node.js + Express</span>
         <span>·</span>

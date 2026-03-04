@@ -514,7 +514,7 @@ export default function InventoryPage() {
       </Modal>
 
       {/* Create / Edit */}
-      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);}}
+      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);setForm({...EMPTY});}}
         title={editItem ? `Edit: ${editItem.part_number}` : 'New Part'} size="xl">
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Part Number" value={form.part_number} onChange={v=>setForm(p=>({...p,part_number:v}))} required name="pn" placeholder="PN-10001"/>

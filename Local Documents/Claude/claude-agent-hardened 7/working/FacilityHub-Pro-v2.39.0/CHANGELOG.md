@@ -1,3 +1,25 @@
+## [2.41.0] — 2026-03-04 — UX & Validation Polish
+
+### API Client
+
+- **Rate limit feedback** — 429 responses now surface "Too many requests" with Retry-After guidance instead of generic error. Affects all pages.
+
+### Input Validation
+
+- **Numeric inputs** — FormField component enforces `min="0"` on all number inputs, preventing negative values across all forms (Assets, Inventory, Vendors, PM Schedules, Capital Plan).
+
+### UX
+
+- **Form state reset** — Vendors and Inventory modals now reset form to defaults on close, preventing stale data on reopen.
+- **Keys page empty state** — Added "Add First Key" CTA button and filter-aware messaging.
+- **API key copy toast** — Settings copy button shows confirmation toast.
+
+### Accessibility
+
+- **Dashboard refresh button** — Added `aria-label` and `aria-hidden` on icon.
+
+---
+
 ## [2.40.0] — 2026-03-04 — Security & UX Polish
 
 ### Security

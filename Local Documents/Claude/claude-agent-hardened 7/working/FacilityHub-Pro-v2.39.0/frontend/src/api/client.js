@@ -88,6 +88,13 @@ api.interceptors.response.use(
       }
     }
 
+    // Rate limit — surface user-friendly message
+    if (err.response?.status === 429) {
+      const retryAfter = err.response.headers['retry-after'];
+      const wait = retryAfter ? ` Please wait ${retryAfter} seconds.` : ' Please wait a moment.';
+      err.response.data = { error: `Too many requests.${wait}` };
+    }
+
     return Promise.reject(err);
   }
 );
