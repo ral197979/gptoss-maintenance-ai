@@ -2,6 +2,7 @@ import express from 'express';
 import { harvestController } from '../controllers/harvest/harvest.controller';
 import { authenticate, AuthRequest } from '../middleware/auth.middleware';
 import prisma from '../lib/prisma';
+import logger from '../utils/logger';
 
 const router = express.Router();
 
@@ -60,7 +61,8 @@ router.get('/prices/:cropType/history', async (req, res) => {
     });
 
     res.json({ history });
-  } catch {
+  } catch (error) {
+    logger.error('Failed to fetch price history:', error);
     res.status(500).json({ error: 'Failed to fetch price history' });
   }
 });
@@ -81,7 +83,8 @@ router.get('/market/trends', async (req, res) => {
     });
 
     res.json({ trends });
-  } catch {
+  } catch (error) {
+    logger.error('Failed to fetch market trends:', error);
     res.status(500).json({ error: 'Failed to fetch market trends' });
   }
 });
@@ -124,7 +127,8 @@ router.get('/:id/buyers', async (req: AuthRequest, res) => {
     });
 
     res.json({ buyers });
-  } catch {
+  } catch (error) {
+    logger.error('Failed to fetch buyers:', error);
     res.status(500).json({ error: 'Failed to fetch buyers' });
   }
 });

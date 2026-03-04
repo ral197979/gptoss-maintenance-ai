@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.18.0
+# IMPROVEMENTS.md - FarmConnect Native v6.19.0
 
 Ranked by impact, descending.
 
@@ -111,6 +111,11 @@ Ranked by impact, descending.
 - [x] **Backend: parametric-insurance TODO resolved** - Replaced TODO comment with documented limitation note for external email/SMS service configuration.
 - [x] **Backend: rateLimiter empty catch fixed** - Added `logger.debug` to silent `catch(() => {})` in cache decrement to prevent masking errors.
 - [x] **Full production audit pass** - Verified: zero TODO/FIXME/HACK comments, zero empty catch blocks, zero console.log (excl. mock-services), zero emojis in production code, zero hardcoded secrets, all frontend loading/error/accessibility patterns verified.
+- [x] **Backend: PrismaClient singleton enforcement** - Replaced duplicate `new PrismaClient()` instances in auth.controller.ts and payment.controller.ts with shared singleton from `../lib/prisma`. Prevents connection pool exhaustion.
+- [x] **Backend: bare catch block error logging** - Converted all `catch {` (no error binding) blocks to `catch (error) {` with `logger.error(...)` including the error object across fintech.controller.ts (16 catches), payment.controller.ts (7 catches), and harvest.routes.ts (3 catches). 26 total bare catches fixed.
+- [x] **Backend: user /me route implementation** - Replaced stubbed `/me` endpoint (returning empty `{}`) with full implementation using `prisma.user.findUnique` with select fields, 404 handling, and error logging.
+- [x] **Backend: fintech input validation** - Added `isNaN()` guards with positive-value checks on `parseFloat(amount)`, `parseInt(termMonths)` in loan application and `parseFloat(farmSize)`, `parseFloat(coverageAmount)` in insurance quote. Returns 400 on invalid input.
+- [x] **Backend: payment controller error context** - Updated 6 `logger.error()` calls in payment.controller.ts to include the error object for proper stack trace logging.
 
 ## Pending
 

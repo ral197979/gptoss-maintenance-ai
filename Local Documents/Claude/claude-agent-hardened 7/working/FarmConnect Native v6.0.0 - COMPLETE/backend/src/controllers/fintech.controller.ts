@@ -4,6 +4,7 @@ import loanService from '../services/fintech/loan-management.service';
 import insuranceService from '../services/fintech/parametric-insurance.service';
 import creditScoringService from '../services/ai/credit-scoring.service';
 import prisma from '../lib/prisma';
+import logger from '../utils/logger';
 
 export const fintechController = {
   // ==========================================
@@ -54,7 +55,8 @@ export const fintechController = {
       }
 
       res.json({ success: true, profile });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -112,7 +114,8 @@ export const fintechController = {
       });
 
       res.json({ success: true, profile, analysis: result });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -133,16 +136,23 @@ export const fintechController = {
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
+      const parsedAmount = parseFloat(amount);
+      const parsedTermMonths = parseInt(termMonths, 10);
+      if (isNaN(parsedAmount) || parsedAmount <= 0 || isNaN(parsedTermMonths) || parsedTermMonths <= 0) {
+        return res.status(400).json({ error: 'Invalid amount or term' });
+      }
+
       const result = await loanService.applyForLoan({
         farmerId,
         purpose,
         purposeDetails,
-        amount: parseFloat(amount),
-        termMonths: parseInt(termMonths),
+        amount: parsedAmount,
+        termMonths: parsedTermMonths,
       });
 
       res.json({ success: true, ...result });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -157,7 +167,8 @@ export const fintechController = {
       const summary = await loanService.getFarmerLoanSummary(farmerId);
 
       res.json({ success: true, ...summary });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -178,7 +189,8 @@ export const fintechController = {
       }
 
       res.json({ success: true, ...details });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -205,7 +217,8 @@ export const fintechController = {
       );
 
       res.json({ success: true, payment });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -226,16 +239,23 @@ export const fintechController = {
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
+      const parsedFarmSize = parseFloat(farmSize);
+      const parsedCoverage = parseFloat(coverageAmount);
+      if (isNaN(parsedFarmSize) || parsedFarmSize <= 0 || isNaN(parsedCoverage) || parsedCoverage <= 0) {
+        return res.status(400).json({ error: 'Invalid farm size or coverage amount' });
+      }
+
       const quote = await insuranceService.getInsuranceQuote({
         farmerId,
         cropType,
-        farmSize: parseFloat(farmSize),
-        coverageAmount: parseFloat(coverageAmount),
+        farmSize: parsedFarmSize,
+        coverageAmount: parsedCoverage,
         location,
       });
 
       res.json({ success: true, quote });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -291,7 +311,8 @@ export const fintechController = {
       });
 
       res.json({ success: true, policy });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -332,7 +353,8 @@ export const fintechController = {
           totalPremiums,
         },
       });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -360,7 +382,8 @@ export const fintechController = {
       }
 
       res.json({ success: true, policy });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -399,7 +422,8 @@ export const fintechController = {
       });
 
       res.json({ success: true, claim });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -437,7 +461,8 @@ export const fintechController = {
           totalPaid,
         },
       });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -455,7 +480,8 @@ export const fintechController = {
       await insuranceService.monitorAllTriggers();
 
       res.json({ success: true, message: 'Trigger monitoring completed' });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -468,7 +494,8 @@ export const fintechController = {
       await loanService.checkOverdueLoans();
 
       res.json({ success: true, message: 'Overdue loans checked' });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },
@@ -540,7 +567,8 @@ export const fintechController = {
           },
         },
       });
-    } catch {
+    } catch (error) {
+      logger.error('Fintech operation failed:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   },

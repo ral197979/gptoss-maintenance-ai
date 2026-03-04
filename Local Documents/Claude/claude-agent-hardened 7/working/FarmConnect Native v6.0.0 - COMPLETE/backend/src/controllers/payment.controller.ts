@@ -1,11 +1,9 @@
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
 import unifiedPaymentService, { PaymentMethod } from '../services/payments/unified-payment.service';
 import gcashService from '../services/payments/gcash.service';
 import paymayaService from '../services/payments/paymaya.service';
 import logger from '../utils/logger';
-
-const prisma = new PrismaClient();
+import prisma from '../lib/prisma';
 
 interface AuthRequest extends Request {
   user?: {
@@ -101,8 +99,8 @@ export const createPayment = async (req: AuthRequest, res: Response) => {
       message: 'Payment created successfully',
       data: payment,
     });
-  } catch {
-    logger.error('Payment creation error');
+  } catch (error) {
+    logger.error('Payment creation error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to create payment',
@@ -143,8 +141,8 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
         providerStatus,
       },
     });
-  } catch {
-    logger.error('Payment verification error');
+  } catch (error) {
+    logger.error('Payment verification error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to verify payment',
@@ -165,7 +163,7 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
         sig,
         process.env.STRIPE_WEBHOOK_SECRET
       );
-    } catch {
+    } catch (error) {
       return res.status(400).json({
         success: false,
         message: 'Webhook signature verification failed',
@@ -189,8 +187,8 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
     }
 
     res.json({ received: true });
-  } catch {
-    logger.error('Stripe webhook error');
+  } catch (error) {
+    logger.error('Stripe webhook error:', error);
     res.status(500).json({
       success: false,
       message: 'Webhook processing failed',
@@ -221,8 +219,8 @@ export const handleGCashWebhook = async (req: Request, res: Response) => {
     }
 
     res.json({ received: true });
-  } catch {
-    logger.error('GCash webhook error');
+  } catch (error) {
+    logger.error('GCash webhook error:', error);
     res.status(500).json({
       success: false,
       message: 'Webhook processing failed',
@@ -252,8 +250,8 @@ export const handlePayMayaWebhook = async (req: Request, res: Response) => {
     }
 
     res.json({ received: true });
-  } catch {
-    logger.error('PayMaya webhook error');
+  } catch (error) {
+    logger.error('PayMaya webhook error:', error);
     res.status(500).json({
       success: false,
       message: 'Webhook processing failed',
@@ -297,8 +295,8 @@ export const refundPayment = async (req: AuthRequest, res: Response) => {
       message: 'Refund processed successfully',
       data: refund,
     });
-  } catch {
-    logger.error('Refund error');
+  } catch (error) {
+    logger.error('Refund error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to process refund',

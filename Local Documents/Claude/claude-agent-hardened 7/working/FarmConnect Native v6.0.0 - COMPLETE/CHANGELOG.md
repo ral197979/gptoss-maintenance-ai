@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.19.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **PrismaClient singleton enforcement** - Replaced duplicate `new PrismaClient()` in auth.controller.ts and payment.controller.ts with shared singleton import. Prevents connection pool exhaustion in production.
+- **Bare catch block error logging** - Converted 26 `catch {` blocks (no error binding) to `catch (error) {` with `logger.error(...)` across fintech.controller.ts (16), payment.controller.ts (7), harvest.routes.ts (3).
+- **User /me route implementation** - Replaced stubbed `/me` endpoint returning empty `{}` with full `prisma.user.findUnique` implementation including field selection, 404 handling, and error logging.
+- **Fintech input validation** - Added `isNaN()` + positive-value guards on loan `amount`/`termMonths` and insurance `farmSize`/`coverageAmount`. Returns 400 on invalid input.
+- **Payment controller error context** - Updated 6 `logger.error()` calls to include error object for stack trace logging.
+
+---
+
 ## [6.18.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -636,5 +648,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.18.0
+**Current Version:** 6.19.0
 **Status:** Production Ready
