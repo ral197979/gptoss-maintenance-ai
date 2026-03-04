@@ -1,17 +1,17 @@
 {
   "status": "done",
-  "version": "2.63.0",
+  "version": "2.64.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: zero errors",
+    "Frontend build: 3.56s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "PMSchedules PATCH: 7 body validators added — last PATCH route now validated",
-    "IoTPage: threshold labels associated, view toggles have aria-label + aria-pressed",
-    "SettingsPage: API key form labels associated via htmlFor/id"
+    "VendorsPage: view toggle buttons have aria-label + aria-pressed",
+    "AssetsPage: view toggle buttons upgraded from title to aria-label + aria-pressed",
+    "InventoryPage: usage form select and reference input now have aria-labels"
   ]
 }

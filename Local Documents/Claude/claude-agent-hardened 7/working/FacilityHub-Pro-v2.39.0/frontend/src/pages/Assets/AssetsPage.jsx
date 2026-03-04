@@ -437,11 +437,11 @@ export default function AssetsPage() {
           <span className="text-sm text-gray-500 ml-auto">{total.toLocaleString()} results</span>
 
           <div className="flex gap-1 ml-2">
-            <button onClick={() => setView('table')} title="Table view"
+            <button onClick={() => setView('table')} aria-label="Table view" aria-pressed={view === 'table'}
               className={`p-1.5 rounded-lg ${view === 'table' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
               <List className="w-4 h-4" />
             </button>
-            <button onClick={() => setView('grid')} title="Grid view"
+            <button onClick={() => setView('grid')} aria-label="Grid view" aria-pressed={view === 'grid'}
               className={`p-1.5 rounded-lg ${view === 'grid' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-400' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}>
               <LayoutGrid className="w-4 h-4" />
             </button>

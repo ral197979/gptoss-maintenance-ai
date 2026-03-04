@@ -1,3 +1,13 @@
+## [2.64.0] — 2026-03-04 — View Toggle & Inventory Form Accessibility
+
+### Accessibility
+
+- **Vendors view toggle buttons** — Added `aria-label` ("Grid view"/"Table view") and `aria-pressed` to icon-only view toggle buttons. Screen readers now announce the button purpose and active state.
+- **Assets view toggle buttons** — Replaced `title` attribute with `aria-label` and added `aria-pressed`. Consistent with IoT and Vendors toggle patterns.
+- **Inventory usage form labels** — Added `aria-label="Usage reason"` to the unlabeled reason select and `aria-label="Work order or reference"` to the unlabeled reference input in the inventory usage log form.
+
+---
+
 ## [2.63.0] — 2026-03-04 — PMSchedules Validation, IoT & API Key A11y
 
 ### Security

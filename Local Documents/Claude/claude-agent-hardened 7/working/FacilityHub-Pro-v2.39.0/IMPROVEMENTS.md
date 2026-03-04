@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.63.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.64.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -136,11 +136,17 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **64. Settings API key form labels** — Added `htmlFor`/`id` to API key name and expiration inputs (`apikey-name`, `apikey-expires`). *(v2.63.0)*
 
+- [x] **65. Vendors view toggle accessibility** — Added `aria-label` ("Grid view"/"Table view") and `aria-pressed` to icon-only view toggle buttons on VendorsPage. *(v2.64.0)*
+
+- [x] **66. Assets view toggle accessibility** — Replaced `title` with `aria-label` and added `aria-pressed` to view toggle buttons on AssetsPage. Screen readers now announce toggle state. *(v2.64.0)*
+
+- [x] **67. Inventory usage form labels** — Added `aria-label="Usage reason"` to unlabeled select and `aria-label="Work order or reference"` to unlabeled reference input in InventoryUsageLog form. *(v2.64.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **65. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **68. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **66. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **69. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **67. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **70. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

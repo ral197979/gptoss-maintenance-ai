@@ -1,41 +1,33 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.63.0
+# BUILD_REPORT.md — FacilityHub Pro v2.64.0
 
 ## Summary
 
-Twenty-fifth iteration: PMSchedules PATCH validation (last unguarded PATCH route), IoT threshold editor label associations and view toggle accessibility, Settings API key form label associations.
+Twenty-sixth iteration: View toggle button accessibility on Vendors and Assets pages, inventory usage form label associations.
 
 ---
 
 ## What Changed
 
-### Security — PMSchedules PATCH Validation
-
-| Validator | Rule | File |
-|-----------|------|------|
-| `name` | `.trim().isLength({min:1, max:200})` | pmschedules.js:78 |
-| `status` | `.isIn(['active','inactive','paused'])` | pmschedules.js:79 |
-| `frequency` | `.trim().isLength({max:50})` | pmschedules.js:80 |
-| `estimated_hours` | `.isFloat({min:0})` | pmschedules.js:81 |
-| `meter_threshold` | `.isFloat({min:0})` | pmschedules.js:82 |
-| `compliance` | `.isBoolean()` | pmschedules.js:83 |
-| `next_due` | `.isISO8601()` | pmschedules.js:84 |
-
-### Accessibility — IoTPage
+### Accessibility — VendorsPage
 
 | Element | Change | File |
 |---------|--------|------|
-| Min threshold label/input | `htmlFor="threshold-min"` / `id="threshold-min"` | IoTPage.jsx |
-| Max threshold label/input | `htmlFor="threshold-max"` / `id="threshold-max"` | IoTPage.jsx |
-| Alert email label/input | `htmlFor="threshold-email"` / `id="threshold-email"` | IoTPage.jsx |
-| Grid view button | `aria-label="Grid view"`, `aria-pressed` | IoTPage.jsx |
-| List view button | `aria-label="List view"`, `aria-pressed` | IoTPage.jsx |
+| Grid view button | Added `aria-label="Grid view"`, `aria-pressed` | VendorsPage.jsx:361 |
+| Table view button | Added `aria-label="Table view"`, `aria-pressed` | VendorsPage.jsx:362 |
 
-### Accessibility — SettingsPage
+### Accessibility — AssetsPage
 
 | Element | Change | File |
 |---------|--------|------|
-| API key name label/input | `htmlFor="apikey-name"` / `id="apikey-name"` | SettingsPage.jsx |
-| API key expires label/input | `htmlFor="apikey-expires"` / `id="apikey-expires"` | SettingsPage.jsx |
+| Table view button | Replaced `title` with `aria-label="Table view"`, added `aria-pressed` | AssetsPage.jsx:440 |
+| Grid view button | Replaced `title` with `aria-label="Grid view"`, added `aria-pressed` | AssetsPage.jsx:444 |
+
+### Accessibility — InventoryPage
+
+| Element | Change | File |
+|---------|--------|------|
+| Usage reason select | Added `aria-label="Usage reason"` | InventoryPage.jsx:219 |
+| Reference input | Added `aria-label="Work order or reference"` | InventoryPage.jsx:225 |
 
 ---
 
@@ -43,7 +35,7 @@ Twenty-fifth iteration: PMSchedules PATCH validation (last unguarded PATCH route
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (zero errors) |
+| Frontend build | Pass (3.56s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

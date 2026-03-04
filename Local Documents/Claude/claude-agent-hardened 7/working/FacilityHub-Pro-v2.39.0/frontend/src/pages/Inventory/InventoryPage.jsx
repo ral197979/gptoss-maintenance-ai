@@ -216,12 +216,13 @@ const InventoryUsageLog = ({ item }) => {
             placeholder="Qty used" aria-label="Quantity used"
             className="px-3 py-1.5 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <select value={form.reason} onChange={e => setForm(p => ({...p, reason: e.target.value}))}
+            aria-label="Usage reason"
             className="px-3 py-1.5 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 dark:text-white">
             {REASONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
           </select>
         </div>
         <input value={form.reference} onChange={e => setForm(p => ({...p, reference: e.target.value}))}
-          placeholder="WO# or reference (optional)"
+          placeholder="WO# or reference (optional)" aria-label="Work order or reference"
           className="w-full px-3 py-1.5 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         <button onClick={addLog} disabled={!form.qty}
           className="w-full py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
