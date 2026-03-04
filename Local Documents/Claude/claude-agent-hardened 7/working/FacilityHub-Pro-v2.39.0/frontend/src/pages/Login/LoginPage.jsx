@@ -26,6 +26,7 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e?.preventDefault();
     if (!email || !password) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Please enter a valid email address.'); return; }
     setLoading(true); setError('');
     try {
       const { data } = await authApi.login(email, password);
@@ -126,7 +127,7 @@ export default function LoginPage() {
             <button type="button" onClick={() => { setMfaStep(false); setError(''); setMfaToken(''); setTotpCode(''); }} className="w-full text-sm text-slate-400 hover:text-slate-300">← Back to login</button>
           </form>
         )}
-        <p className="text-center text-xs text-slate-500 mt-4">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.37.0'} Enterprise · Session timeout: 30 min</p>
+        <p className="text-center text-xs text-slate-500 mt-4">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.40.0'} Enterprise · Session timeout: 30 min</p>
       </div>
     </div>
   );

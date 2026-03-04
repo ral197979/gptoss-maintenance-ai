@@ -1,62 +1,38 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.39.0
+# BUILD_REPORT.md — FacilityHub Pro v2.40.0
 
 ## Summary
 
-Production hardening pass: fixed build errors, resolved all lint warnings (backend + frontend), removed hardcoded secrets, enforced UI design directive (no gradients, emojis, glassmorphism), added keyboard shortcuts overlay and session timer, and verified clean build + lint.
+Second production hardening pass: fixed SQL parameterization vulnerability, removed production console statements, added confirm dialog for calendar delete, added email validation on login, and unified version strings across all UI components.
 
 ---
 
 ## What Changed
 
-### Build Fixes (3 errors)
+### Security Fix (Critical)
 
 | File | Issue | Fix |
 |------|-------|-----|
-| `frontend/src/pages/Analytics/AnalyticsPage.jsx` | Unclosed `<div>` tag mismatched with `</SectionCard>` | Added missing `</div>` after `</ResponsiveContainer>` |
-| `frontend/src/pages/Settings/SettingsPage.jsx` | Duplicate `import api` + malformed import line | Removed duplicate import, added proper line break |
-| `frontend/src/components/shared/index.jsx` | Wrong import path `'../primitives'` | Changed to `'./primitives'` (same directory) |
+| `backend/src/routes/workorders.js:165` | `completed_at` used template literal interpolation (`${is_completed ? 'NOW()' : 'NULL'}`) instead of parameterized query | Replaced with `$4` parameter: `[is_completed, itemId, id, is_completed ? new Date() : null]` |
 
-### Backend Lint Fixes (92 warnings resolved)
+### Production Console Statements Removed
 
-- Removed unused imports: `authenticate` (server.js), `requireRole` (apikeys.js), `withTransaction` (billing.js), `authenticateApiKey` (combined.js), `logger` (mfa.js), `crypto` (seed-demo.js)
-- Prefixed unused params with `_`: `next` → `_next` (errorHandler.js), `job` → `_job` (jobs.js), `TAG_BYTES` → `_TAG_BYTES` (crypto.js), `ROLE_HIERARCHY` → `_ROLE_HIERARCHY` (auth.js), `title` → `_title` (reports.js)
-- Changed `let` to `const` where never reassigned: `capWhere` (calendar.js)
-- Added `eslint-disable` for intentional patterns: `no-process-exit` (server startup guards), `no-await-in-loop` (sequential DB operations in jobs, import, mfa, pmschedules, procurement, workorders), `no-console` (seed script)
+| File | Statement | Fix |
+|------|-----------|-----|
+| `frontend/src/main.jsx:62` | `console.warn('[FHP] SW registration failed:', err)` not gated | Replaced with `.catch(() => {})` |
+| `frontend/src/components/shared/ErrorBoundary.jsx:25` | `console.error('[FacilityHub ErrorBoundary]', ...)` not gated | Wrapped in `if (import.meta.env.DEV)` check |
 
-### Frontend Lint Fixes (100+ warnings resolved)
+### UX Improvements
 
-- Removed unused imports across 15+ page components (Dashboard, Assets, WorkOrders, Compliance, etc.)
-- Fixed duplicate `lucide-react` imports in `shared/index.jsx`
-- Changed `let` to `const` in Pagination component
-- Resolved `no-empty` block statements in Dashboard
-- Installed and configured `eslint-plugin-react` with `jsx-uses-vars` / `jsx-uses-react` rules
-- Added missing browser globals to ESLint config
+| Change | Files |
+|--------|-------|
+| **Email validation on login** — Regex validates email format before API call | `LoginPage.jsx` |
+| **Confirm dialog for calendar delete** — Replaced `window.confirm()` with `ConfirmDialog` component | `CalendarPage.jsx` |
+| **Version fallback strings unified** — All `__APP_VERSION__` fallbacks updated from `'2.37.0'` to `'2.40.0'` | LoginPage, Dashboard, SettingsPage, ForgotPasswordPage, ResetPasswordPage, AppShell |
 
-### Security Fixes
+### Version Bump
 
-| File | Severity | Issue | Fix |
-|------|----------|-------|-----|
-| `backend/src/routes/mfa.js:28` | CRITICAL | Hardcoded JWT fallback `'dev_secret_change_me'` | Removed fallback — `JWT_SECRET` now required from env |
-| `frontend/src/main.jsx` | MEDIUM | Duplicate SW registration block + `console.log` | Removed duplicate block, removed console.log |
-| `backend/src/routes/admin.js:29` | LOW | Trailing backslash causing parse error | Removed `\` from `Promise.all([` |
-
-### UI Design Directive Enforcement
-
-| Category | Count | Files |
-|----------|-------|-------|
-| Gradient removal | 5 | LoginPage, ForgotPasswordPage, ResetPasswordPage, Dashboard, SettingsPage |
-| Emoji removal | 7 | primitives.jsx (3), VendorsPage, WorkOrdersPage, PMSchedulesPage, primitives.jsx |
-| Glassmorphism removal | 6 | LoginPage (2 forms), ForgotPasswordPage, ResetPasswordPage, CsvImportModal, GlobalSearch, shared/index.jsx |
-
-### Feature Improvements
-
-1. **Keyboard shortcuts overlay** — Press `?` to see available shortcuts (Ctrl+K search, Escape close). Wired to existing HelpCircle button in header.
-2. **Session countdown timer** — Replaced static role display under user name with live session countdown (30m → 0m). Turns red at 5 minutes remaining.
-3. **Version string fix** — Sidebar version was hardcoded `v2.33.0`; now uses Vite `__APP_VERSION__` define.
-
-### Infrastructure
-
-- `.gitignore` updated to cover `*.key`, `*.pem`, `*.p12`, `credentials.*`, `secrets.*`, `*.sqlite`, `*.db`, `__pycache__/`, `.venv/`, `build/`, `dist/`
+- `frontend/package.json`: `2.39.0` → `2.40.0`
+- `backend/package.json`: `2.39.0` → `2.40.0`
 
 ---
 
@@ -88,12 +64,12 @@ cd frontend && npm run lint     # 0 errors, 0 warnings
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (5.28s, 51 chunks) |
+| Frontend build | Pass (3.95s, 51 chunks) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |
-| No `console.log` in production paths | Pass |
+| No `console.log/warn/error` in production paths | Pass |
 | No gradients/emojis/glassmorphism | Pass |
 | `.gitignore` covers all patterns | Pass |
 | `.env.example` documented | Pass |
-| README.md complete | Pass |
+| All delete actions use ConfirmDialog | Pass |

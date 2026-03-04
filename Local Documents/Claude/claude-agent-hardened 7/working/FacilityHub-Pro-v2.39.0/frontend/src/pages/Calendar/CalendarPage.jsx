@@ -7,7 +7,7 @@ import {
   List, LayoutGrid, Info,
 } from 'lucide-react';
 import { calendarApi, buildingsApi } from '../../api/client';
-import { Modal, FormField, Badge, StatCard } from '../../components/shared/index.jsx';
+import { Modal, FormField, Badge, StatCard, ConfirmDialog } from '../../components/shared/index.jsx';
 import { useToast } from '../../components/shared/Toast';
 import { useAuthStore } from '../../context/authStore';
 
@@ -197,6 +197,7 @@ export default function CalendarPage() {
   const [selected, setSelected]   = useState(null);    // event detail
   const [showForm, setShowForm]   = useState(false);
   const [clickDate, setClickDate] = useState(null);    // date cell clicked
+  const [deleteEvent, setDeleteEvent] = useState(null); // confirm delete
 
   const year  = current.getFullYear();
   const month = current.getMonth();
@@ -242,7 +243,7 @@ export default function CalendarPage() {
 
   const deleteM = useMutation({
     mutationFn: (id) => calendarApi.delete(id),
-    onSuccess: () => { invalidate(); setSelected(null); toast('Event deleted', 'success'); },
+    onSuccess: () => { invalidate(); setSelected(null); setDeleteEvent(null); toast('Event deleted', 'success'); },
     onError:   () => toast('Failed to delete event', 'error'),
   });
 
@@ -470,7 +471,7 @@ export default function CalendarPage() {
             {selected.source_type === 'event' && canCreate && (
               <div className="mt-4 pt-4 border-t border-gray-200 dark:border-slate-700 flex justify-end">
                 <button
-                  onClick={() => { if (window.confirm('Delete this event?')) deleteM.mutate(selected.source_id); }}
+                  onClick={() => setDeleteEvent(selected)}
                   className="text-xs text-red-600 hover:underline flex items-center gap-1">
                   <X className="w-3 h-3" /> Delete event
                 </button>
@@ -520,6 +521,14 @@ export default function CalendarPage() {
           isSubmitting={createM.isPending}
         />
       </Modal>
+
+      <ConfirmDialog
+        isOpen={!!deleteEvent}
+        onClose={() => setDeleteEvent(null)}
+        onConfirm={() => deleteM.mutate(deleteEvent?.source_id)}
+        title="Delete Calendar Event"
+        message={`Delete "${deleteEvent?.title}"? This cannot be undone.`}
+      />
     </div>
   );
 }

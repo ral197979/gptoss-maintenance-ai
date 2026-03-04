@@ -59,7 +59,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
           });
         });
       })
-      .catch(err => console.warn('[FHP] SW registration failed:', err));
+      .catch(() => {});
   });
 }
 

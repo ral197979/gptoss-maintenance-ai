@@ -22,7 +22,9 @@ export default class ErrorBoundary extends Component {
     if (typeof window.__FH_REPORT_ERROR === 'function') {
       window.__FH_REPORT_ERROR(error, errorInfo);
     }
-    console.error('[FacilityHub ErrorBoundary]', error, errorInfo);
+    if (import.meta.env.DEV) {
+      console.error('[FacilityHub ErrorBoundary]', error, errorInfo);
+    }
   }
 
   handleReset = () => {

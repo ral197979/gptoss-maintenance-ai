@@ -162,8 +162,8 @@ router.patch('/:id/checklist/:itemId', use, perm, writeRoles, async (req, res, n
     const { is_completed } = req.body;
     if (is_completed === undefined) return res.status(400).json({ error: 'is_completed required' });
     const { rows } = await query(
-      `UPDATE wo_checklist_items SET is_completed=$1, completed_at=${is_completed ? 'NOW()' : 'NULL'} WHERE id=$2 AND work_order_id=$3 RETURNING *`,
-      [is_completed, req.params.itemId, req.params.id]
+      `UPDATE wo_checklist_items SET is_completed=$1, completed_at=$4 WHERE id=$2 AND work_order_id=$3 RETURNING *`,
+      [is_completed, req.params.itemId, req.params.id, is_completed ? new Date() : null]
     );
     if (!rows.length) return res.status(404).json({ error: 'Checklist item not found' });
     res.json(rows[0]);

@@ -242,7 +242,7 @@ export default function AppShell() {
             {sidebarOpen && (
               <div>
                 <h1 className="text-base font-bold tracking-tight">FacilityHub Pro</h1>
-                <p className="text-[10px] text-slate-400 font-mono">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.39.0'} Enterprise</p>
+                <p className="text-[10px] text-slate-400 font-mono">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.40.0'} Enterprise</p>
               </div>
             )}
             <button

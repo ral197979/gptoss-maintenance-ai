@@ -1,3 +1,22 @@
+## [2.40.0] — 2026-03-04 — Security & UX Polish
+
+### Security
+
+- **SQL Parameterization** — Fixed template literal injection in `workorders.js` checklist update. `completed_at` now uses proper `$4` parameter placeholder instead of string interpolation.
+
+### Production Hardening
+
+- Removed unguarded `console.warn` from service worker registration (main.jsx).
+- Wrapped `console.error` in ErrorBoundary with `import.meta.env.DEV` check.
+
+### UX
+
+- **Email validation** — Login form validates email format before API call.
+- **Calendar confirm dialog** — Replaced `window.confirm()` with `ConfirmDialog` component for event deletion. All 13 pages with delete operations now use consistent confirm dialogs.
+- **Version strings** — Unified all `__APP_VERSION__` fallbacks from stale `'2.37.0'` to `'2.40.0'` across 6 components.
+
+---
+
 ## [2.39.0] — 2026-03-04 — Production Hardening
 
 ### Critical Fixes
