@@ -1,25 +1,26 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.44.0
+# BUILD_REPORT.md — FacilityHub Pro v2.45.0
 
 ## Summary
 
-Sixth iteration: added express-validator input validation to procurement and PM schedule routes (preventing invalid financial data and negative values), and added `aria-label` to all 13 search clear buttons for screen reader accessibility.
+Seventh iteration: added express-validator input validation to extended.js POST routes (warranties, leases, capital projects) preventing negative financial values, and added centralized document title management for screen reader accessibility.
 
 ---
 
 ## What Changed
 
-### Security — Backend Input Validation
+### Security — Backend Input Validation (extended.js)
+
+| Change | Route |
+|--------|-------|
+| **Warranties POST** — `asset_id` and `end_date` required, `cost` >= 0, `type`/`coverage` length-capped | `POST /api/warranties` |
+| **Leases POST** — `tenant` required (max 200), `end_date` required, `monthly_rent` >= 0, `sqft` >= 0, `notes`/`escalation` length-capped | `POST /api/leases` |
+| **Capital POST** — `name` required (max 200), `budget` >= 0, `priority` enum, `risk_level` enum, `description`/`category` length-capped | `POST /api/capital` |
+
+### Accessibility — Document Titles
 
 | Change | File |
 |--------|------|
-| **Procurement POST** — Added express-validator: title max 200 chars, notes max 2000, line_items array with quantity >= 1 and unit_cost >= 0. Prevents negative financial values. | `procurement.js` |
-| **PM Schedules POST** — Added express-validator: name required (max 200), trigger_type enum, estimated_hours >= 0, job_plan task max 500 and est_minutes >= 1. Replaces manual `if (!name)` check. | `pmschedules.js` |
-
-### Accessibility — Search Clear Buttons
-
-| Change | Files |
-|--------|-------|
-| **`aria-label="Clear search"`** — Added to all 13 search clear (X) buttons across all listing pages. Screen readers now announce the button purpose. | 13 pages: Assets, WorkOrders, Vendors, Inventory, Keys, Leases, PMSchedules, Procurement, ServiceRequests, Warranties, CapitalPlan, Compliance, IoT |
+| **Dynamic `document.title`** — AppShell sets page title based on current route using NAV array labels (e.g. "Assets — FacilityHub Pro"). Browser tabs and screen readers announce the active page. | `AppShell.jsx` |
 
 ---
 
@@ -27,7 +28,7 @@ Sixth iteration: added express-validator input validation to procurement and PM 
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (5.41s, 51 chunks) |
+| Frontend build | Pass (6.02s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

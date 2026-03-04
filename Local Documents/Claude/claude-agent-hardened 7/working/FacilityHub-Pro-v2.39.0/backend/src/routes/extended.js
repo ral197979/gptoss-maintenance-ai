@@ -3,6 +3,7 @@
 // All queries scoped to req.orgId (organization_id)
 // ============================================================
 const { Router } = require('express');
+const { body, validationResult } = require('express-validator');
 const { query } = require('../config/db');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const { auditMiddleware } = require('../middleware/errorHandler');
@@ -110,10 +111,17 @@ warrantiesRouter.get('/', useWarr, async (req, res, next) => {
   } catch(err) { next(err); }
 });
 
-warrantiesRouter.post('/', useWarr, auditMiddleware('create','warranty'), async (req, res, next) => {
+warrantiesRouter.post('/', useWarr,
+  [body('asset_id').notEmpty().withMessage('asset_id is required'),
+   body('end_date').notEmpty().withMessage('end_date is required'),
+   body('type').optional().trim().isLength({ max: 100 }),
+   body('coverage').optional().trim().isLength({ max: 200 }),
+   body('cost').optional().isFloat({ min: 0 }).withMessage('Cost cannot be negative')],
+  auditMiddleware('create','warranty'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { asset_id, vendor_id, type, coverage, start_date, end_date, cost } = req.body;
-    if (!asset_id || !end_date) return res.status(400).json({ error: 'asset_id and end_date required' });
     const status = new Date(end_date) > new Date() ? 'active' : 'expired';
     const { rows } = await query(
       `INSERT INTO warranties (asset_id,vendor_id,type,coverage,start_date,end_date,status,cost,organization_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
@@ -162,12 +170,21 @@ leasesRouter.get('/', useLease, async (req, res, next) => {
   } catch(err) { next(err); }
 });
 
-leasesRouter.post('/', useLease, auditMiddleware('create','leases'), async (req, res, next) => {
+leasesRouter.post('/', useLease,
+  [body('tenant').notEmpty().trim().isLength({ max: 200 }).withMessage('Tenant is required'),
+   body('end_date').notEmpty().withMessage('end_date is required'),
+   body('type').optional().trim().isLength({ max: 100 }),
+   body('monthly_rent').optional().isFloat({ min: 0 }).withMessage('Monthly rent cannot be negative'),
+   body('sqft').optional().isFloat({ min: 0 }).withMessage('Square footage cannot be negative'),
+   body('notes').optional().trim().isLength({ max: 2000 }),
+   body('escalation').optional().trim().isLength({ max: 500 })],
+  auditMiddleware('create','leases'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { rows: seq } = await query(`SELECT nextval('lease_number_seq') AS n`);
     const leaseNumber = `LS-${String(seq[0].n).padStart(4,'0')}`;
     const { building_id, tenant, type, start_date, end_date, monthly_rent, sqft, renewal_option, escalation, notes } = req.body;
-    if (!tenant || !end_date) return res.status(400).json({ error: 'tenant and end_date required' });
     const status = new Date(end_date) > new Date() ? 'active' : 'expired';
     const { rows } = await query(
       `INSERT INTO leases (lease_number,building_id,tenant,type,start_date,end_date,monthly_rent,sqft,status,renewal_option,escalation,notes,organization_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
@@ -216,10 +233,18 @@ capitalRouter.get('/', useCap, async (req, res, next) => {
   } catch(err) { next(err); }
 });
 
-capitalRouter.post('/', useCap, auditMiddleware('create','capitalplan'), async (req, res, next) => {
+capitalRouter.post('/', useCap,
+  [body('name').notEmpty().trim().isLength({ max: 200 }).withMessage('Name is required'),
+   body('description').optional().trim().isLength({ max: 2000 }),
+   body('category').optional().trim().isLength({ max: 100 }),
+   body('priority').optional().isIn(['low', 'medium', 'high', 'critical']),
+   body('budget').optional().isFloat({ min: 0 }).withMessage('Budget cannot be negative'),
+   body('risk_level').optional().isIn(['low', 'medium', 'high'])],
+  auditMiddleware('create','capitalplan'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { name, description, building_id, category, status, priority, budget, start_date, end_date, assigned_to_id, roi, risk_level } = req.body;
-    if (!name) return res.status(400).json({ error: 'name is required' });
     const { rows } = await query(
       `INSERT INTO capital_projects (name,description,building_id,category,status,priority,budget,start_date,end_date,assigned_to_id,roi,risk_level,organization_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
       [name, description||null, building_id||null, category||null, status||'planning', priority||'medium', budget||0, start_date||null, end_date||null, assigned_to_id||null, roi||null, risk_level||'low', req.orgId]

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Outlet, NavLink, useNavigate, useMatch } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useMatch, useLocation } from 'react-router-dom';
 
 // NavItem sets aria-current="page" imperatively via useMatch (React Router v6)
 // This avoids the bug of passing a function reference as an HTML attribute.
@@ -81,6 +81,13 @@ export default function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('fh_dark') === 'true');
 
+  // ── Document title (accessibility: screen readers announce page) ──
+  const location = useLocation();
+  useEffect(() => {
+    const seg = location.pathname.replace(/^\//, '').split('/')[0];
+    const navItem = NAV.find(n => n.to === `/${seg}`);
+    document.title = navItem ? `${navItem.label} — FacilityHub Pro` : 'FacilityHub Pro';
+  }, [location.pathname]);
 
   // ── PWA update banner ────────────────────────────────────────
   const [_swUpdateReady, setSwUpdateReady] = useState(false);
@@ -242,7 +249,7 @@ export default function AppShell() {
             {sidebarOpen && (
               <div>
                 <h1 className="text-base font-bold tracking-tight">FacilityHub Pro</h1>
-                <p className="text-[10px] text-slate-400 font-mono">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.44.0'} Enterprise</p>
+                <p className="text-[10px] text-slate-400 font-mono">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.45.0'} Enterprise</p>
               </div>
             )}
             <button

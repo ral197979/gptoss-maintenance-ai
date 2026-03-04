@@ -1,3 +1,17 @@
+## [2.45.0] — 2026-03-04 — Extended Routes Validation & Page Titles
+
+### Security
+
+- **Warranties input validation** — Added express-validator to POST `/api/warranties`: `asset_id` and `end_date` required, `cost` must be >= 0, `type` and `coverage` length-capped. Prevents negative warranty costs.
+- **Leases input validation** — Added express-validator to POST `/api/leases`: `tenant` required (max 200 chars), `end_date` required, `monthly_rent` and `sqft` must be >= 0, `notes` and `escalation` length-capped. Prevents negative rent and square footage values.
+- **Capital projects input validation** — Added express-validator to POST `/api/capital`: `name` required (max 200 chars), `budget` must be >= 0, `priority` validated against enum (low/medium/high/critical), `risk_level` validated against enum (low/medium/high). Prevents negative budgets.
+
+### Accessibility
+
+- **Document title management** — AppShell now sets `document.title` dynamically based on the current route (e.g. "Assets — FacilityHub Pro"). Browser tabs and screen readers announce the active page, improving navigation for keyboard and assistive technology users.
+
+---
+
 ## [2.44.0] — 2026-03-04 — Backend Validation & Accessibility
 
 ### Security

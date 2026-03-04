@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.44.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.45.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -46,10 +46,14 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **19. Search clear button accessibility** — Added `aria-label="Clear search"` to all 13 search clear (X) buttons across all listing pages. *(v2.44.0)*
 
+- [x] **20. Extended routes input validation** — Added express-validator to extended.js POST routes: warranties (cost >= 0, asset_id/end_date required), leases (monthly_rent >= 0, sqft >= 0, tenant/end_date required), capital projects (budget >= 0, name required, priority/risk_level enum). *(v2.45.0)*
+
+- [x] **21. Document title management** — AppShell now sets `document.title` based on current route using NAV array labels. Browser tabs and screen readers announce the current page (e.g. "Assets — FacilityHub Pro"). *(v2.45.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **20. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **22. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **21. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **23. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **22. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **24. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
