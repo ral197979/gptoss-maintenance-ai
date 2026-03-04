@@ -218,8 +218,14 @@ srRouter.post('/', useSR, validateSR, auditMiddleware('create','requests'), asyn
   } catch(err) { next(err); }
 });
 
-srRouter.patch('/:id', useSR, auditMiddleware('edit','requests'), async (req, res, next) => {
+srRouter.patch('/:id', useSR, [
+  body('status').optional().isIn(['new','assigned','in-progress','completed','cancelled']).withMessage('Invalid status'),
+  body('priority').optional().isIn(['low','medium','high','emergency']).withMessage('Invalid priority'),
+  body('description').optional().trim().isLength({ max: 2000 }).withMessage('Description too long'),
+], auditMiddleware('edit','requests'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['status','priority','assigned_to_id','linked_wo_id','description'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });
@@ -274,10 +280,15 @@ complianceRouter.get('/', useComp, async (req, res, next) => {
   } catch(err) { next(err); }
 });
 
-complianceRouter.post('/', useComp, auditMiddleware('create','compliance'), async (req, res, next) => {
+complianceRouter.post('/', useComp, [
+  body('regulation').notEmpty().trim().isLength({ max: 200 }).withMessage('Regulation required (max 200 chars)'),
+  body('name').notEmpty().trim().isLength({ max: 200 }).withMessage('Name required (max 200 chars)'),
+  body('items').optional().isInt({ min: 0 }).withMessage('Items must be >= 0'),
+], auditMiddleware('create','compliance'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { regulation, name, building_id, frequency, next_inspection, items } = req.body;
-    if (!regulation || !name) return res.status(400).json({ error: 'regulation and name are required' });
     const { rows } = await query(
       `INSERT INTO compliance_checklists (regulation,name,building_id,frequency,next_inspection,items,organization_id)
        VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
@@ -287,8 +298,15 @@ complianceRouter.post('/', useComp, auditMiddleware('create','compliance'), asyn
   } catch(err) { next(err); }
 });
 
-complianceRouter.patch('/:id', useComp, auditMiddleware('edit','compliance'), async (req, res, next) => {
+complianceRouter.patch('/:id', useComp, [
+  body('status').optional().isIn(['pending','in-progress','passed','failed','overdue']).withMessage('Invalid status'),
+  body('score').optional().isFloat({ min: 0, max: 100 }).withMessage('Score must be 0-100'),
+  body('findings').optional().isInt({ min: 0 }).withMessage('Findings must be >= 0'),
+  body('completed_items').optional().isInt({ min: 0 }).withMessage('Completed items must be >= 0'),
+], auditMiddleware('edit','compliance'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['status','score','findings','completed_items','last_inspection','next_inspection','inspector_id'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });

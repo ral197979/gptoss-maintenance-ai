@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.48.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.49.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -58,10 +58,14 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **25. Table action button accessibility** — Added `aria-label` to all icon-only action buttons (View, Edit, Delete, Submit, Approve, Trigger) in table rows across 11 pages (Assets, WorkOrders, Inventory, Vendors, ServiceRequests, Procurement, Warranties, Keys, CapitalPlan, PMSchedules, Leases). ~35 buttons now announce their purpose to screen readers. *(v2.48.0)*
 
+- [x] **26. Calendar and Compliance accessibility** — Added `aria-label="Previous month"` and `aria-label="Next month"` to CalendarPage chevron navigation buttons. Added `aria-label="Edit checklist"` to Compliance card edit button. *(v2.49.0)*
+
+- [x] **27. Service requests and compliance validation** — Added express-validator to combined.js: service requests PATCH (status/priority enum, description length), compliance POST (regulation/name required, items >= 0), compliance PATCH (status enum, score 0-100, findings/completed_items >= 0). *(v2.49.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **26. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **28. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **27. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **29. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **28. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **30. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]

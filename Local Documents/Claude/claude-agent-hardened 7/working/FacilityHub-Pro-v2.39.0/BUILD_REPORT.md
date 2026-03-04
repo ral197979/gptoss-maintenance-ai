@@ -1,28 +1,28 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.48.0
+# BUILD_REPORT.md — FacilityHub Pro v2.49.0
 
 ## Summary
 
-Tenth iteration: added `aria-label` to all icon-only table action buttons (View, Edit, Delete, Submit, Approve, Trigger) across 11 CRUD pages. Screen readers now announce each button's purpose.
+Eleventh iteration: added aria-labels to CalendarPage navigation and CompliancePage card edit button, plus express-validator to service requests PATCH and compliance POST/PATCH routes.
 
 ---
 
 ## What Changed
 
-### Accessibility — Table Action Button Labels
+### Accessibility
 
-| Page | Buttons Updated |
-|------|----------------|
-| **AssetsPage** | View asset, Edit asset, Delete asset |
-| **WorkOrdersPage** | View work order, Edit work order, Delete work order |
-| **InventoryPage** | View item, Edit item, Delete item |
-| **VendorsPage** | View vendor, Edit vendor, Delete vendor |
-| **ServiceRequestsPage** | View request, Edit request, Delete request |
-| **ProcurementPage** | Submit PO, Approve PO, View PO, Edit PO, Delete PO |
-| **WarrantiesPage** | View warranty, Edit warranty, Delete warranty |
-| **KeysPage** | Edit key, Delete key |
-| **CapitalPlanPage** | View project, Edit project, Delete project |
-| **PMSchedulesPage** | Trigger work order, View schedule, Edit schedule, Delete schedule |
-| **LeasesPage** | View lease, Edit lease, Delete lease |
+| Change | File |
+|--------|------|
+| `aria-label="Previous month"` on ChevronLeft button | `CalendarPage.jsx` |
+| `aria-label="Next month"` on ChevronRight button | `CalendarPage.jsx` |
+| `aria-label="Edit checklist"` on card edit button | `CompliancePage.jsx` |
+
+### Backend Validation
+
+| Route | Validation Added | File |
+|-------|-----------------|------|
+| PATCH `/api/requests/:id` | status enum, priority enum, description length | `combined.js` |
+| POST `/api/compliance` | regulation/name required (max 200), items >= 0 | `combined.js` |
+| PATCH `/api/compliance/:id` | status enum, score 0-100, findings >= 0, completed_items >= 0 | `combined.js` |
 
 ---
 
@@ -30,7 +30,7 @@ Tenth iteration: added `aria-label` to all icon-only table action buttons (View,
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (4.09s, zero errors) |
+| Frontend build | Pass (3.81s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

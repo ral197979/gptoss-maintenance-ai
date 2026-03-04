@@ -1,3 +1,18 @@
+## [2.49.0] — 2026-03-04 — Calendar/Compliance Accessibility & Backend Validation
+
+### Accessibility
+
+- **Calendar navigation aria-labels** — Added `aria-label="Previous month"` and `aria-label="Next month"` to CalendarPage chevron buttons. Screen readers now announce month navigation controls.
+- **Compliance card edit button** — Added `aria-label="Edit checklist"` to the icon-only edit button in CompliancePage card view.
+
+### Security
+
+- **Service requests PATCH validation** — Added express-validator to PATCH `/api/requests/:id`: `status` validated against enum (new/assigned/in-progress/completed/cancelled), `priority` against enum (low/medium/high/emergency), `description` length capped at 2000 chars.
+- **Compliance POST validation** — Added express-validator to POST `/api/compliance`: `regulation` and `name` required (max 200 chars), `items` must be >= 0. Replaces manual `if (!regulation || !name)` check.
+- **Compliance PATCH validation** — Added express-validator to PATCH `/api/compliance/:id`: `status` validated against enum, `score` must be 0-100, `findings` and `completed_items` must be >= 0.
+
+---
+
 ## [2.48.0] — 2026-03-04 — Table Action Button Accessibility
 
 ### Accessibility

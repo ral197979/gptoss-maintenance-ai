@@ -1,16 +1,16 @@
 {
   "status": "done",
-  "version": "2.48.0",
+  "version": "2.49.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 4.09s, zero errors",
+    "Frontend build: 3.81s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Accessibility: aria-label added to ~35 icon-only action buttons across 11 pages",
-    "Buttons: View, Edit, Delete, Submit, Approve, Trigger all now announced by screen readers"
+    "Accessibility: Calendar nav buttons and Compliance card edit button now have aria-label",
+    "Security: express-validator added to service requests PATCH, compliance POST/PATCH"
   ]
 }

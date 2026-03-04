@@ -342,14 +342,14 @@ export default function CalendarPage() {
 
       {/* ── Calendar Navigation ── */}
       <div className="flex items-center gap-3 flex-shrink-0">
-        <button onClick={prevMonth}
+        <button onClick={prevMonth} aria-label="Previous month"
           className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400">
           <ChevronLeft className="w-5 h-5" />
         </button>
         <h2 className="text-base font-semibold text-gray-900 dark:text-white min-w-[160px] text-center">
           {MONTHS[month]} {year}
         </h2>
-        <button onClick={nextMonth}
+        <button onClick={nextMonth} aria-label="Next month"
           className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400">
           <ChevronRight className="w-5 h-5" />
         </button>
