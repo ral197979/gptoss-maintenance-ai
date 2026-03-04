@@ -348,7 +348,10 @@ def sync_booking(booking_id):
     # Resolve booking details — use provided data first, then DB fallback
     service_type    = data.get('service_type', booking_id)
     scheduled_time  = data.get('scheduled_time')
-    duration_min    = int(data.get('duration_minutes', 60))
+    try:
+        duration_min    = int(data.get('duration_minutes', 60))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'duration_minutes must be an integer'}), 400
     location        = data.get('location', '')
     provider_name   = data.get('provider_name', 'SwiftFix Provider')
     notes           = data.get('notes', '')
@@ -851,7 +854,10 @@ def sync_booking_outlook(booking_id):
     data            = request.get_json() or {}
     service_type    = data.get('service_type', booking_id)
     scheduled_time  = data.get('scheduled_time')
-    duration_min    = int(data.get('duration_minutes', 60))
+    try:
+        duration_min    = int(data.get('duration_minutes', 60))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'duration_minutes must be an integer'}), 400
     location        = data.get('location', '')
     provider_name   = data.get('provider_name', 'SwiftFix Provider')
     notes           = data.get('notes', '')
@@ -1049,7 +1055,10 @@ def sync_booking_outlook_only(booking_id):
     data            = request.get_json() or {}
     service_type    = data.get('service_type', booking_id)
     scheduled_time  = data.get('scheduled_time')
-    duration_min    = int(data.get('duration_minutes', 60))
+    try:
+        duration_min    = int(data.get('duration_minutes', 60))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'duration_minutes must be an integer'}), 400
     location        = data.get('location', '')
     provider_name   = data.get('provider_name', 'SwiftFix Provider')
     notes           = data.get('notes', '')

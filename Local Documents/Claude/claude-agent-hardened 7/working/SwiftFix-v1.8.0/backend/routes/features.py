@@ -233,7 +233,10 @@ def get_notifications():
     """Get user notifications"""
     try:
         unread_only = request.args.get('unread_only', 'false').lower() == 'true'
-        limit = int(request.args.get('limit', 50))
+        try:
+            limit = int(request.args.get('limit', 50))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'limit must be an integer'}), 400
         
         query = Notification.query.filter_by(user_id=_current_user_for_route().id)
         

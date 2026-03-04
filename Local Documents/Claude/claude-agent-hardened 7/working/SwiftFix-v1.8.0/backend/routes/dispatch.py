@@ -163,8 +163,11 @@ def list_online_providers():
     Query params: ?stale_seconds=60&service_type=plumbing&limit=50
     """
     # Allow both admin and providers (providers can check their own; admin sees all)
-    stale_secs   = int(request.args.get("stale_seconds", 60))
-    limit        = min(int(request.args.get("limit", 50)), 200)
+    try:
+        stale_secs   = int(request.args.get("stale_seconds", 60))
+        limit        = min(int(request.args.get("limit", 50)), 200)
+    except (TypeError, ValueError):
+        return jsonify({"error": "stale_seconds and limit must be integers"}), 400
     cutoff       = datetime.utcnow() - timedelta(seconds=stale_secs)
 
     query = ProviderPresence.query.filter(
@@ -624,7 +627,10 @@ def upsert_ops_cell():
 def ops_logs():
     """GET /api/dispatch/ops/logs — recent ops action log. Admin only."""
     _assert_admin()
-    limit  = min(int(request.args.get("limit", 50)), 500)
+    try:
+        limit  = min(int(request.args.get("limit", 50)), 500)
+    except (TypeError, ValueError):
+        return jsonify({"error": "limit must be an integer"}), 400
     logs   = OpsActionLog.query.order_by(OpsActionLog.created_at.desc()).limit(limit).all()
     result = []
     for log in logs:
@@ -721,13 +727,15 @@ def observe_surge():
     service_type = data.get("service_type")
     lat  = data.get("lat")
     lng  = data.get("lng")
-    signal = float(data.get("signal", 1.0))
-
     if lat is None or lng is None or not service_type:
         return jsonify({"error": "service_type, lat, and lng are required"}), 400
 
-    cell_lat = round(float(lat), 1)
-    cell_lng = round(float(lng), 1)
+    try:
+        signal = float(data.get("signal", 1.0))
+        cell_lat = round(float(lat), 1)
+        cell_lng = round(float(lng), 1)
+    except (TypeError, ValueError):
+        return jsonify({"error": "signal, lat, and lng must be numbers"}), 400
 
     EMA_ALPHA = 0.3  # smoothing factor — higher = faster response to demand spikes
 

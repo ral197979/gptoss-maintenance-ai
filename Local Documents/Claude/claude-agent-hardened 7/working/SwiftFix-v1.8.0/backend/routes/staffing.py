@@ -340,6 +340,11 @@ def create_worker_profile():
     except (TypeError, ValueError):
         return jsonify({'error': 'years_experience must be an integer'}), 400
 
+    # Validate required fields
+    for field in ('full_name', 'phone', 'email', 'category', 'position'):
+        if not data.get(field):
+            return jsonify({'error': f'{field} is required'}), 400
+
     # Create worker profile
     worker = StaffingWorker(
         user_id=user_id,
@@ -418,15 +423,23 @@ def create_booking():
     employer_id = g.user_id
     data = request.get_json() or {}
     
+    # Validate required fields
+    for field in ('worker_id', 'shift_date', 'shift_start_time', 'shift_end_time', 'work_location'):
+        if not data.get(field):
+            return jsonify({'error': f'{field} is required'}), 400
+
     # Validate worker exists
     worker = StaffingWorker.query.get(data['worker_id'])
     if not worker:
         return jsonify({'error': 'Worker not found'}), 404
-    
+
     # Parse dates and times
-    shift_date = datetime.strptime(data['shift_date'], '%Y-%m-%d').date()
-    shift_start = datetime.strptime(data['shift_start_time'], '%H:%M').time()
-    shift_end = datetime.strptime(data['shift_end_time'], '%H:%M').time()
+    try:
+        shift_date = datetime.strptime(data['shift_date'], '%Y-%m-%d').date()
+        shift_start = datetime.strptime(data['shift_start_time'], '%H:%M').time()
+        shift_end = datetime.strptime(data['shift_end_time'], '%H:%M').time()
+    except ValueError:
+        return jsonify({'error': 'Invalid date/time format. Use YYYY-MM-DD and HH:MM'}), 400
 
     # Calculate duration and total — support hourly and daily rates
     start_datetime = datetime.combine(shift_date, shift_start)
@@ -566,6 +579,12 @@ def create_review():
     employer_id = g.user_id
     data = request.get_json() or {}
     
+    # Validate required fields
+    if not data.get('booking_id'):
+        return jsonify({'error': 'booking_id is required'}), 400
+    if 'overall_rating' not in data:
+        return jsonify({'error': 'overall_rating is required'}), 400
+
     # Check if booking exists and is completed
     booking = StaffingBooking.query.get(data['booking_id'])
     if not booking:

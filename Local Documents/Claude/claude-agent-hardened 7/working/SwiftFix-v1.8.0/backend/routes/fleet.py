@@ -128,6 +128,8 @@ def list_vehicles():
 @require_auth
 def create_vehicle():
     data = request.get_json() or {}
+    if not data.get('plate_number'):
+        return jsonify({'error': 'plate_number is required'}), 400
     v = Vehicle(
         plate_number=data['plate_number'].upper().strip(),
         name=data.get('name'),
@@ -223,6 +225,8 @@ def deactivate_vehicle(vehicle_id):
 def update_vehicle_status(vehicle_id):
     v = Vehicle.query.get_or_404(vehicle_id)
     data = request.get_json() or {}
+    if 'status' not in data:
+        return jsonify({'error': 'status is required'}), 400
     v.status = data['status']
     if 'odometer_km' in data:
         v.odometer_km = data['odometer_km']
@@ -252,6 +256,8 @@ def list_drivers():
 @require_auth
 def create_driver():
     data = request.get_json() or {}
+    if not data.get('first_name') or not data.get('last_name'):
+        return jsonify({'error': 'first_name and last_name are required'}), 400
     d = FleetDriver(
         first_name=data['first_name'],
         last_name=data['last_name'],
@@ -347,6 +353,9 @@ def list_maintenance():
 @require_auth
 def create_maintenance():
     data = request.get_json() or {}
+    for field in ('vehicle_id', 'maintenance_type', 'title'):
+        if not data.get(field):
+            return jsonify({'error': f'{field} is required'}), 400
     m = MaintenanceRecord(
         vehicle_id=data['vehicle_id'],
         maintenance_type=data['maintenance_type'],
@@ -457,6 +466,9 @@ def list_fuel_logs():
 @require_auth
 def create_fuel_log():
     data = request.get_json() or {}
+    for field in ('vehicle_id', 'odometer_km', 'liters', 'price_per_liter'):
+        if field not in data:
+            return jsonify({'error': f'{field} is required'}), 400
     vehicle_id = data['vehicle_id']
 
     # Find last fuel log for this vehicle to compute km since last fill
@@ -561,6 +573,8 @@ def list_trips():
 @require_auth
 def create_trip():
     data = request.get_json() or {}
+    if not data.get('vehicle_id'):
+        return jsonify({'error': 'vehicle_id is required'}), 400
     trip = TripLog(
         vehicle_id=data['vehicle_id'],
         driver_id=data.get('driver_id'),
@@ -729,6 +743,8 @@ def create_inspection():
     else:
         overall = 'pass'
 
+    if not data.get('vehicle_id'):
+        return jsonify({'error': 'vehicle_id is required'}), 400
     insp = VehicleInspection(
         vehicle_id=data['vehicle_id'],
         driver_id=data.get('driver_id'),

@@ -127,8 +127,15 @@
 ## [DONE] 125. Fix disputes.py unguarded db.session ops — 4 operations (raise, review, resolve, dismiss) had no try/except with rollback
 ## [DONE] 126. Fix push.py unguarded db.session ops — 3 operations (unsubscribe, send expired cleanup, broadcast expired cleanup) had no try/except with rollback
 ## [DONE] 127. Fix monetization.py unguarded db.session ops — 2 operations (cancel_membership, upgrade_subscription) had no try/except with rollback
-## [DEFERRED] 128. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
-## [DEFERRED] 129. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 130. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 131. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 132. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 128. Fix fleet.py required field validation — 7 POST/PUT endpoints (create vehicle/driver/maintenance/fuel_log/trip/inspection + update_vehicle_status) had no guards on required data keys, risking KeyError 500s
+## [DONE] 129. Fix inventory.py required field validation — data['name'] on create_category/supplier/item + data['status'] on update_po_status had no guards, risking KeyError 500s
+## [DONE] 130. Fix inventory.py 7 unguarded db.session.commit() — adjust_stock, create/update/receive PO, create/update/finalize stocktake had no try/except with rollback
+## [DONE] 131. Fix staffing.py required field validation — create_worker (5 fields), create_booking (5 fields + datetime.strptime ValueError), create_review (2 fields) had no guards
+## [DONE] 132. Fix dispatch.py unguarded int()/float() — presence stale_seconds/limit, ops_logs limit, surge-observe signal/lat/lng could raise ValueError on malformed input
+## [DONE] 133. Fix calendar.py unguarded int() — duration_minutes in 3 sync endpoints (google/outlook/provider) could raise ValueError on malformed input
+## [DONE] 134. Fix features.py unguarded int() — notifications limit param could raise ValueError on malformed input
+## [DEFERRED] 135. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 136. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 137. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 138. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 139. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

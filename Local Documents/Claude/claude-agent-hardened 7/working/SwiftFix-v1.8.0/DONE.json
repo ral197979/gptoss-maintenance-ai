@@ -1,14 +1,15 @@
 {
   "status": "done",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "38 unguarded db.session.commit() operations wrapped in try/except with rollback across 7 route files",
-    "Completes database error handling hardening (v1.24.0 + v1.25.0 = 69 total db.session fixes)",
-    "127 improvements done, 5 deferred"
+    "Required field validation on 14 POST/PUT endpoints across fleet.py, inventory.py, staffing.py — prevents KeyError 500s",
+    "7 unguarded db.session.commit() in inventory.py PO/stocktake endpoints wrapped in try/except with rollback",
+    "9 unguarded int()/float() conversions in dispatch.py, calendar.py, features.py wrapped in try/except",
+    "134 improvements done, 5 deferred"
   ]
 }

@@ -79,6 +79,8 @@ def list_categories():
 @require_auth
 def create_category():
     data = request.get_json() or {}
+    if not data.get('name'):
+        return jsonify({'error': 'name is required'}), 400
     cat = InventoryCategory(
         name=data['name'],
         description=data.get('description'),
@@ -136,6 +138,8 @@ def list_suppliers():
 @require_auth
 def create_supplier():
     data = request.get_json() or {}
+    if not data.get('name'):
+        return jsonify({'error': 'name is required'}), 400
     supplier = Supplier(
         name=data['name'],
         contact_person=data.get('contact_person'),
@@ -246,6 +250,8 @@ def list_items():
 @require_auth
 def create_item():
     data = request.get_json() or {}
+    if not data.get('name'):
+        return jsonify({'error': 'name is required'}), 400
     item = InventoryItem(
         sku=data.get('sku') or gen_sku(),
         name=data['name'],
@@ -400,7 +406,11 @@ def adjust_stock(item_id):
         notes=data.get('notes')
     )
     db.session.add(txn)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to adjust stock'}), 500
 
     return jsonify({
         'item': item.to_dict(),
@@ -453,7 +463,11 @@ def create_purchase_order():
 
     db.session.flush()
     po.recalculate_totals()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create purchase order'}), 500
     return jsonify(po.to_dict()), 201
 
 
@@ -468,12 +482,18 @@ def get_purchase_order(po_id):
 def update_po_status(po_id):
     po = PurchaseOrder.query.get_or_404(po_id)
     data = request.get_json() or {}
+    if 'status' not in data:
+        return jsonify({'error': 'status is required'}), 400
     po.status = data['status']
     if data['status'] == 'approved':
         po.approved_by = data.get('approved_by')
         po.approved_at = datetime.utcnow()
     po.updated_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update purchase order status'}), 500
     return jsonify(po.to_dict())
 
 
@@ -521,7 +541,11 @@ def receive_purchase_order(po_id):
 
     po.status = 'received' if fully_received else 'partial'
     po.received_date = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to receive purchase order'}), 500
     return jsonify(po.to_dict())
 
 
@@ -563,7 +587,11 @@ def create_stocktake():
         )
         db.session.add(line)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create stocktake'}), 500
     return jsonify(session.to_dict()), 201
 
 
@@ -590,7 +618,11 @@ def update_count(session_id):
             line.notes = count.get('notes')
 
     session.status = 'in_progress'
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update count'}), 500
     return jsonify(session.to_dict())
 
 
@@ -627,7 +659,11 @@ def finalize_stocktake(session_id):
     session.status = 'completed'
     session.completed_at = datetime.utcnow()
     session.completed_by = data.get('completed_by')
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to finalize stocktake'}), 500
 
     return jsonify({
         'session': session.to_dict(),

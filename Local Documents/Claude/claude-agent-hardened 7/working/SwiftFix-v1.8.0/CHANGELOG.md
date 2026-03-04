@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.26.0] — 2026-03-04
+
+### Fixed
+- **fleet.py** — Required field validation on 7 POST/PUT endpoints (create vehicle/driver/maintenance/fuel_log/trip/inspection + update_vehicle_status) — prevents KeyError 500s on missing fields
+- **inventory.py** — Required field validation on 4 endpoints (create category/supplier/item + update PO status) — prevents KeyError 500s
+- **inventory.py** — 7 unguarded db.session.commit() (adjust_stock, create/update/receive PO, create/update/finalize stocktake) now wrapped in try/except with rollback
+- **staffing.py** — Required field validation on 3 endpoints (create_worker 5 fields, create_booking 5 fields + datetime.strptime ValueError, create_review 2 fields) — prevents KeyError and ValueError 500s
+- **dispatch.py** — 5 unguarded int()/float() conversions (presence stale_seconds/limit, ops_logs limit, surge-observe signal/lat/lng) now wrapped in try/except
+- **calendar.py** — 3 unguarded int() conversions (duration_minutes in google/outlook/provider sync endpoints) now wrapped in try/except
+- **features.py** — 1 unguarded int() conversion (notifications limit) now wrapped in try/except
+
 ## [1.25.0] — 2026-03-04
 
 ### Fixed
