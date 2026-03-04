@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import prisma from '../../lib/prisma';
 import creditScoringService from '../ai/credit-scoring.service';
 import logger from '../../utils/logger';
@@ -67,7 +68,7 @@ class LoanManagementService {
     );
 
     // Create loan application
-    const loanNumber = `LN-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    const loanNumber = `LN-${Date.now()}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 
     const loan = await prisma.loan.create({
       data: {

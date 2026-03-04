@@ -49,15 +49,8 @@ export class SocialAuthService {
     };
     */
 
-    // Mock implementation for now
-    return {
-      provider: 'GOOGLE',
-      providerId: 'google-' + Date.now(),
-      email: 'user@gmail.com',
-      firstName: 'Google',
-      lastName: 'User',
-      accessToken: tokenId
-    };
+    // Google OAuth library is not yet configured
+    throw new Error('Google OAuth verification not yet implemented. Configure google-auth-library to enable.');
   }
 
   /**
@@ -102,15 +95,8 @@ export class SocialAuthService {
     // Apple Sign In implementation
     // This requires additional JWT verification with Apple's public keys
     
-    // Mock for now
-    return {
-      provider: 'APPLE',
-      providerId: 'apple-' + Date.now(),
-      email: 'user@icloud.com',
-      firstName: 'Apple',
-      lastName: 'User',
-      accessToken: identityToken
-    };
+    // Apple Sign In library is not yet configured
+    throw new Error('Apple Sign In verification not yet implemented. Configure apple-auth to enable.');
   }
 
   /**

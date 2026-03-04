@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.25.0",
+  "version": "6.26.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,9 +8,8 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Payment ownership check, amount validation, 2FA controller fix, analytics field fix",
-    "Crypto for X-Request-ID and backup codes, auth rate limiter on v1, fintech logger specificity",
-    "Insurance claim validation, product detail error state",
-    "166 total improvements completed across 26 releases"
+    "Crypto-secure financial IDs (6 files), CSV injection protection, refund status guard",
+    "Stripe webhook secret guard, review validation (int rating, comment length), OAuth stub safety",
+    "173 total improvements completed across 27 releases"
   ]
 }

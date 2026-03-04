@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import crypto from 'crypto';
 import prisma from '../lib/prisma';
 import { sendOrderConfirmation } from '../services/email.service';
 import logger from '../utils/logger';
@@ -103,7 +104,7 @@ export class OrderController {
       const total = subtotal + tax + shippingCost;
 
       // Generate order number
-      const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      const orderNumber = `ORD-${Date.now()}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 
       // Create order
       const order = await prisma.order.create({

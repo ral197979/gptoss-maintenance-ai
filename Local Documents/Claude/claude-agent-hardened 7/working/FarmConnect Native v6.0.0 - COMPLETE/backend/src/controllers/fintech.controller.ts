@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import crypto from 'crypto';
 import { AuthRequest } from '../middleware/auth.middleware';
 import loanService from '../services/fintech/loan-management.service';
 import insuranceService from '../services/fintech/parametric-insurance.service';
@@ -435,7 +436,7 @@ export const fintechController = {
         return res.status(403).json({ error: 'Unauthorized' });
       }
 
-      const claimNumber = `CLM-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      const claimNumber = `CLM-${Date.now()}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 
       const claim = await prisma.insuranceClaim.create({
         data: {

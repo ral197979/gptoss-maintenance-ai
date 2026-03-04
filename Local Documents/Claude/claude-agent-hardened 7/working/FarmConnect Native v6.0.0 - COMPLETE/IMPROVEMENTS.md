@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.25.0
+# IMPROVEMENTS.md - FarmConnect Native v6.26.0
 
 Ranked by impact, descending.
 
@@ -144,6 +144,12 @@ Ranked by impact, descending.
 - [x] **Backend: fintech controller specific logger messages** - Replaced all 15 generic `'Fintech operation failed:'` with operation-specific messages (e.g., `'Loan application error:'`, `'Insurance quote error:'`).
 - [x] **Backend: fileInsuranceClaim input validation** - Added required/length validation on claimReason (max 1000), evidenceDescription (max 2000), and Array.isArray guard on photos.
 - [x] **Frontend: product detail page error state** - Added error state with retry button. API failures no longer silently show "Product Not Found".
+- [x] **Backend: crypto.randomBytes for financial IDs** - Replaced `Math.random().toString(36)` with `crypto.randomBytes(5).toString('hex')` in order numbers (order.controller.ts), loan numbers (loan-management.service.ts), claim/transaction/policy numbers (parametric-insurance.service.ts), and manual claim numbers (fintech.controller.ts). 6 files, 6 occurrences.
+- [x] **Backend: CSV injection protection in exportData** - Added `escapeCSVValue()` that wraps values in double quotes, escapes internal quotes, and prefixes formula-triggering characters (`=+\-@\t\r`) with `'`. Headers also escaped.
+- [x] **Backend: refund status guard** - Added `payment.status !== 'SUCCEEDED'` check before processing refund. Prevents re-refunding already-refunded or pending payments.
+- [x] **Backend: Stripe webhook secret guard** - Added early return with 500 if `STRIPE_WEBHOOK_SECRET` is undefined, preventing `constructEvent` from receiving undefined and silently failing.
+- [x] **Backend: addReview rating/comment validation** - Rating is now parsed with `parseInt` and validated as integer 1-5. Comment limited to 2000 characters. Comment trimmed before storage.
+- [x] **Backend: Google/Apple OAuth stubs throw instead of returning fake data** - Replaced mock return objects (hardcoded `user@gmail.com` / `user@icloud.com`) with explicit `throw new Error('...not yet implemented')`. Prevents authentication bypass through stub code.
 
 ## Pending
 

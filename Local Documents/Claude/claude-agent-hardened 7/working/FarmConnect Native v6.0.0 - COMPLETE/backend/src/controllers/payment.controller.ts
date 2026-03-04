@@ -173,13 +173,22 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
 export const handleStripeWebhook = async (req: Request, res: Response) => {
   try {
     const sig = req.headers['stripe-signature'] as string;
+    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+    if (!webhookSecret) {
+      logger.error('STRIPE_WEBHOOK_SECRET is not configured');
+      return res.status(500).json({
+        success: false,
+        message: 'Webhook not configured',
+      });
+    }
 
     let event;
     try {
       event = stripe.webhooks.constructEvent(
         req.body,
         sig,
-        process.env.STRIPE_WEBHOOK_SECRET
+        webhookSecret
       );
     } catch (error) {
       return res.status(400).json({
@@ -303,6 +312,14 @@ export const refundPayment = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({
         success: false,
         message: 'Payment not found',
+      });
+    }
+
+    // Verify payment is in a refundable state
+    if (payment.status !== 'SUCCEEDED') {
+      return res.status(400).json({
+        success: false,
+        message: 'Payment is not in a refundable state',
       });
     }
 

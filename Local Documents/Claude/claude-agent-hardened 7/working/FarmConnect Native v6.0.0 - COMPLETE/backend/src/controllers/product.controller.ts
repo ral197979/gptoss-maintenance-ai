@@ -448,10 +448,18 @@ export class ProductController {
       const userId = req.user?.userId;
       const { rating, comment } = req.body;
 
-      if (!rating || rating < 1 || rating > 5) {
+      const parsedRating = parseInt(rating, 10);
+      if (!rating || isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
         return res.status(400).json({
           success: false,
-          error: 'Rating must be between 1 and 5'
+          error: 'Rating must be an integer between 1 and 5'
+        });
+      }
+
+      if (comment && typeof comment === 'string' && comment.length > 2000) {
+        return res.status(400).json({
+          success: false,
+          error: 'Comment must be under 2000 characters'
         });
       }
 
@@ -477,8 +485,8 @@ export class ProductController {
         data: {
           productId: id,
           userId: userId!,
-          rating,
-          comment: comment || null,
+          rating: parsedRating,
+          comment: comment ? String(comment).trim() : null,
           isVerified: false
         },
         include: {

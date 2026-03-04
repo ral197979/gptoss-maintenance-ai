@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.26.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Crypto-secure financial IDs** - Replaced `Math.random().toString(36)` with `crypto.randomBytes(5).toString('hex')` for order numbers, loan numbers, claim numbers, transaction IDs, and policy numbers across 6 files.
+- **CSV injection protection** - Added `escapeCSVValue()` to admin export endpoint that double-quotes all values, escapes internal quotes, and prefixes formula-triggering characters.
+- **Refund status guard** - Added `payment.status !== 'SUCCEEDED'` check before processing refunds.
+- **Stripe webhook secret guard** - Added early return with 500 if `STRIPE_WEBHOOK_SECRET` is undefined.
+- **Review input validation** - Rating parsed as integer 1-5. Comment limited to 2000 characters and trimmed.
+- **OAuth stub safety** - Google/Apple OAuth mocks now throw instead of returning hardcoded fake user data.
+
+---
+
 ## [6.25.0] - 2026-03-04
 
 ### Security / Code Quality

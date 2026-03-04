@@ -422,17 +422,24 @@ export class AnalyticsController {
     }
   }
 
+  private escapeCSVValue(value: unknown): string {
+    if (value === null || value === undefined) return '""';
+    const str = typeof value === 'object' ? JSON.stringify(value) : String(value);
+    // Prevent CSV injection: prefix formula-triggering characters
+    const sanitized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    // Wrap in double quotes, escape internal double quotes
+    return `"${sanitized.replace(/"/g, '""')}"`;
+  }
+
   private convertToCSV(data: Record<string, unknown>[]): string {
     if (data.length === 0) return '';
-    
+
     const headers = Object.keys(data[0]);
-    const rows = data.map(row => 
-      headers.map(header => {
-        const value = row[header];
-        return typeof value === 'object' ? JSON.stringify(value) : value;
-      }).join(',')
+    const headerRow = headers.map(h => this.escapeCSVValue(h)).join(',');
+    const rows = data.map(row =>
+      headers.map(header => this.escapeCSVValue(row[header])).join(',')
     );
-    
-    return [headers.join(','), ...rows].join('\n');
+
+    return [headerRow, ...rows].join('\n');
   }
 }

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import prisma from '../../lib/prisma';
 import axios from 'axios';
 import logger from '../../utils/logger';
@@ -314,7 +315,7 @@ class ParametricInsuranceService {
     // Create automatic claim
     const claim = await prisma.insuranceClaim.create({
       data: {
-        claimNumber: `CLM-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
+        claimNumber: `CLM-${Date.now()}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`,
         policyId: trigger.policyId,
         claimType: 'PARAMETRIC_AUTO',
         claimReason: `Automatic payout: ${trigger.triggerName} - ${checkResult.description}`,
@@ -358,7 +359,7 @@ class ParametricInsuranceService {
     });
 
     // Process payment (would integrate with actual payment processor)
-    const transactionId = `TXN-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    const transactionId = `TXN-${Date.now()}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 
     await prisma.insuranceClaim.update({
       where: { id: claimId },
@@ -486,7 +487,7 @@ class ParametricInsuranceService {
       payoutPercentage?: number;
     }[];
   }) {
-    const policyNumber = `POL-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    const policyNumber = `POL-${Date.now()}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
 
     const policy = await prisma.insurancePolicy.create({
       data: {
