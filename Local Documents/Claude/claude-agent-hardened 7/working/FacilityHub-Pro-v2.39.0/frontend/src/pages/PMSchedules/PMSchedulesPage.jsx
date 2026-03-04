@@ -302,7 +302,7 @@ export default function PMSchedulesPage() {
   const editM = useMutation({
     mutationFn: ({ id, data }) => pmSchedulesApi.update(id, data),
     onSuccess: () => { qc.invalidateQueries(['pmschedules']); toast('Updated', 'success'); setEditItem(null); },
-    onError: () => toast('Failed', 'error'),
+    onError: e => toast(e.response?.data?.error || 'Failed', 'error'),
   });
   const deleteM = useMutation({
     mutationFn: pmSchedulesApi.delete,
@@ -395,6 +395,7 @@ export default function PMSchedulesPage() {
                   ['frequency','Frequency'],['next_due_date','Next Due'],
                   ['compliance','Compliance'],['wo_generated','WOs Gen.'],['status','Status']].map(([f,l])=>(
                   <th key={f} scope="col" onClick={()=>handleSort(f)}
+                    aria-sort={sort===f?(dir==='asc'?'ascending':'descending'):'none'}
                     className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-gray-700 select-none whitespace-nowrap">
                     <span className="flex items-center gap-0.5">{l}<SortIcon field={f} sort={sort} dir={dir}/></span>
                   </th>

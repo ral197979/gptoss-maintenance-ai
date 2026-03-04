@@ -1,17 +1,16 @@
 {
   "status": "done",
-  "version": "2.53.0",
+  "version": "2.54.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.57s, zero errors",
+    "Frontend build: 3.75s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Users POST: express-validator for name/email/password/role",
-    "Users PATCH: express-validator for name/email/role/password/is_active",
-    "Table cell a11y: 6 pages now have keyboard-accessible identifier cells (role=button, tabIndex, onKeyDown)"
+    "aria-sort: 11 pages with sortable table headers now announce sort direction to screen readers",
+    "Validation error display: Axios interceptor normalizes express-validator arrays; all CRUD update handlers surface server errors"
   ]
 }

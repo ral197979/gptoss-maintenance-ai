@@ -1,3 +1,15 @@
+## [2.54.0] — 2026-03-04 — Sortable Header ARIA & Validation Error Display
+
+### Accessibility
+
+- **Sortable table header `aria-sort`** — Added `aria-sort` attribute (ascending/descending/none) to all sortable `<th>` elements across 11 pages (Assets, WorkOrders, Vendors, ServiceRequests, Warranties, Leases, PMSchedules, CapitalPlan, Keys, Inventory, Procurement). Screen readers now announce the current sort direction when navigating column headers. WCAG 2.1 AA compliance.
+
+### UX
+
+- **Validation error display** — Added Axios response interceptor that normalizes express-validator `{errors: [...]}` arrays into a single `error` string. All create mutation handlers (which already checked `e.response.data.error`) now automatically surface field-level validation messages (e.g. "name must be at most 200 characters; email must be a valid email"). Updated all 11 CRUD page update mutation handlers to also accept and display server-side validation errors instead of generic "Failed" messages.
+
+---
+
 ## [2.53.0] — 2026-03-04 — Users Validation & Table Cell Keyboard Access
 
 ### Security

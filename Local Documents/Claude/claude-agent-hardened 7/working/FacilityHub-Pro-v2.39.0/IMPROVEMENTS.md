@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.53.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.54.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -84,11 +84,15 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **38. Table cell keyboard accessibility** — Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` (Enter/Space) to clickable identifier cells in table rows across 6 pages (Assets, WorkOrders, Leases, Warranties, ServiceRequests, Keys). Keyboard users can now Tab to and activate row identifiers. *(v2.53.0)*
 
+- [x] **39. Sortable table header `aria-sort`** — Added `aria-sort` attribute (ascending/descending/none) to all sortable `<th>` elements across 11 pages (Assets, WorkOrders, Vendors, ServiceRequests, Warranties, Leases, PMSchedules, CapitalPlan, Keys, Inventory, Procurement). WCAG 2.1 AA compliance for sort state announcement. *(v2.54.0)*
+
+- [x] **40. Validation error display** — Added Axios response interceptor that normalizes express-validator `{errors: [...]}` arrays into `e.response.data.error` string. All existing `onError` create handlers now surface field-level validation messages automatically. Updated all 11 CRUD page update mutation handlers to also surface server-side validation errors. *(v2.54.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **39. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **41. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **40. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **42. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **41. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **43. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

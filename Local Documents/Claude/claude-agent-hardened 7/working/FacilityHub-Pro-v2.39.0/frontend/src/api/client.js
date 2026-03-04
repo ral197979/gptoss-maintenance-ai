@@ -95,6 +95,13 @@ api.interceptors.response.use(
       err.response.data = { error: `Too many requests.${wait}` };
     }
 
+    // Normalize express-validator error arrays into a single error string
+    // so existing onError handlers that read e.response.data.error work automatically
+    if (Array.isArray(err.response?.data?.errors)) {
+      const msgs = err.response.data.errors.map(v => v.msg).filter(Boolean);
+      if (msgs.length) err.response.data.error = msgs.join('; ');
+    }
+
     return Promise.reject(err);
   }
 );

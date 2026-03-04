@@ -273,7 +273,7 @@ export default function AssetsPage() {
   const editM = useMutation({
     mutationFn: ({ id, data }) => assetsApi.update(id, data),
     onSuccess: () => { qc.invalidateQueries(['assets']); toast('Asset updated', 'success'); setEditItem(null); },
-    onError:   () => toast('Failed to update', 'error'),
+    onError:   e => toast(e.response?.data?.error || 'Failed to update', 'error'),
   });
   const deleteM = useMutation({
     mutationFn: assetsApi.delete,
@@ -521,6 +521,7 @@ export default function AssetsPage() {
                   ].map(([field, label]) => (
                     <th key={field} scope="col"
                       onClick={() => handleSort(field)}
+                      aria-sort={sort === field ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
                       className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-gray-700 dark:hover:text-slate-200 select-none whitespace-nowrap">
                       <span className="flex items-center gap-0.5">
                         {label}<SortIcon field={field} sort={sort} dir={dir} />

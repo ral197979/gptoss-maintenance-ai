@@ -1,42 +1,37 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.53.0
+# BUILD_REPORT.md — FacilityHub Pro v2.54.0
 
 ## Summary
 
-Fifteenth iteration: Users POST/PATCH express-validator and clickable table cell keyboard accessibility across 6 pages.
+Sixteenth iteration: aria-sort on all sortable table headers and validation error display via Axios interceptor normalization.
 
 ---
 
 ## What Changed
 
-### Backend Validation — Users POST
+### Accessibility — Sortable Table Header `aria-sort` (11 pages)
 
-| Field | Validation | File |
-|-------|-----------|------|
-| `name` | `notEmpty().trim().isLength({ max: 200 })` | `combined.js` |
-| `email` | `notEmpty().isEmail().normalizeEmail()` | `combined.js` |
-| `password` | `notEmpty().isLength({ min: 8, max: 128 })` | `combined.js` |
-| `role` | `isIn([6 roles])` | `combined.js` |
+| Page | Pattern | Attribute |
+|------|---------|-----------|
+| AssetsPage | `[field, label]` | `aria-sort={sort === field ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}` |
+| WorkOrdersPage | `[field, label]` | Same |
+| VendorsPage | `[f, l]` | `aria-sort={sort===f?(dir==='asc'?'ascending':'descending'):'none'}` |
+| ServiceRequestsPage | `[f, l]` | Same |
+| WarrantiesPage | `[f, l]` | Same |
+| LeasesPage | `[f, l]` | Same |
+| PMSchedulesPage | `[f, l]` | Same |
+| CapitalPlanPage | `[f, l]` | Same |
+| KeysPage | `[f, l]` | Same |
+| InventoryPage | `[f, l]` | Same |
+| ProcurementPage | `[f, l]` | Same |
 
-### Backend Validation — Users PATCH
+### UX — Validation Error Display
 
-| Field | Validation | File |
-|-------|-----------|------|
-| `name` | `optional().trim().isLength({ min: 1, max: 200 })` | `combined.js` |
-| `email` | `optional().isEmail().normalizeEmail()` | `combined.js` |
-| `role` | `optional().isIn([6 roles])` | `combined.js` |
-| `password` | `optional().isLength({ min: 8, max: 128 })` | `combined.js` |
-| `is_active` | `optional().isBoolean()` | `combined.js` |
+| Component | Change | File |
+|-----------|--------|------|
+| Axios interceptor | Normalizes `{errors: [...]}` arrays to `data.error` string | `client.js` |
+| 11 CRUD page update handlers | Changed `() => toast('Failed')` to `e => toast(e.response?.data?.error \|\| 'Failed')` | All CRUD pages |
 
-### Accessibility — Clickable Table Cells (6 pages)
-
-| Page | Cell | aria-label |
-|------|------|------------|
-| AssetsPage | Asset tag | `View asset {tag}` |
-| WorkOrdersPage | WO number | `View work order {number}` |
-| LeasesPage | Lease number | `View lease {number}` |
-| WarrantiesPage | Warranty number | `View warranty {number}` |
-| ServiceRequestsPage | SR number | `View request {number}` |
-| KeysPage | Key ID | `View key {id}` |
+Pages with updated PATCH onError handlers: Assets, WorkOrders, Vendors, ServiceRequests, Inventory, PMSchedules, Procurement, Warranties, Leases, CapitalPlan, Keys.
 
 ---
 
@@ -44,7 +39,7 @@ Fifteenth iteration: Users POST/PATCH express-validator and clickable table cell
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.57s, zero errors) |
+| Frontend build | Pass (3.75s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

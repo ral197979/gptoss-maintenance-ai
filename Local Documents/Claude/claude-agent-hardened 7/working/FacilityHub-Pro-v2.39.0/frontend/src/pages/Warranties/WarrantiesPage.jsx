@@ -175,7 +175,7 @@ export default function WarrantiesPage() {
   const editM = useMutation({
     mutationFn:({id,data})=>warrantiesApi.update(id,data),
     onSuccess:()=>{ qc.invalidateQueries(['warranties']); toast('Updated','success'); setEditItem(null); },
-    onError:()=>toast('Failed','error'),
+    onError:e=>toast(e.response?.data?.error||'Failed','error'),
   });
   const deleteM = useMutation({
     mutationFn: warrantiesApi.delete,
@@ -264,6 +264,7 @@ export default function WarrantiesPage() {
                   ['warranty_type','Type'],['start_date','Start'],['end_date','Expires'],
                   ['status','Status'],['value','Value']].map(([f,l])=>(
                   <th key={f} scope="col" onClick={()=>handleSort(f)}
+                    aria-sort={sort===f?(dir==='asc'?'ascending':'descending'):'none'}
                     className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-gray-700 select-none whitespace-nowrap">
                     <span className="flex items-center gap-0.5">{l}<SortIcon field={f} sort={sort} dir={dir}/></span>
                   </th>
