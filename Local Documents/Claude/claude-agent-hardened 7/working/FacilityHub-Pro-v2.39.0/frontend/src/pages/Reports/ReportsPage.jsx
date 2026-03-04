@@ -87,9 +87,10 @@ function ReportCard({ report }) {
         <div className="grid grid-cols-1 gap-3 pt-1">
           {report.params.map(p => (
             <div key={p.key}>
-              <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">{p.label}</label>
+              <label htmlFor={`report-${report.id}-${p.key}`} className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">{p.label}</label>
               {p.type === 'select' && (
                 <select
+                  id={`report-${report.id}-${p.key}`}
                   value={params[p.key]}
                   onChange={e => setParams(prev => ({ ...prev, [p.key]: e.target.value }))}
                   className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">

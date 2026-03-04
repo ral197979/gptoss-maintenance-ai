@@ -1,3 +1,13 @@
+## [2.62.0] — 2026-03-04 — CSV Import, Reports & Settings Accessibility
+
+### Accessibility
+
+- **CSV import modal keyboard access** — Drop-zone now has `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` handler. Keyboard users can activate the file picker with Enter/Space. Upload progress bar now has `role="progressbar"` with `aria-valuenow/min/max` for screen reader feedback.
+- **Reports label/select association** — `<label>` and `<select>` in report parameter cards are now linked via `htmlFor`/`id` using a collision-safe `report-{id}-{key}` pattern.
+- **Settings change-password labels** — All 3 password fields now have `htmlFor`/`id` associations and toggle buttons have `aria-label`. UserModal password field also has `htmlFor`/`id` and toggle `aria-label`.
+
+---
+
 ## [2.61.0] — 2026-03-04 — Auth Page A11y & Password Strength Parity
 
 ### Security

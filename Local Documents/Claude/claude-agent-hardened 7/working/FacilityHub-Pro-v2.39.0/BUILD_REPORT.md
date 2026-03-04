@@ -1,36 +1,37 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.61.0
+# BUILD_REPORT.md — FacilityHub Pro v2.62.0
 
 ## Summary
 
-Twenty-third iteration: ResetPasswordPage and MfaTab accessibility fixes, admin user password strength parity.
+Twenty-fourth iteration: CSV import modal keyboard accessibility, reports label/select association, settings page password field labeling.
 
 ---
 
 ## What Changed
 
-### Accessibility — ResetPasswordPage
+### Accessibility — CsvImportModal
 
-| Element | aria-label | File |
-|---------|-----------|------|
-| New password toggle | `Show/Hide new password` | ResetPasswordPage.jsx:158 |
-| Confirm password toggle | `Show/Hide confirm password` | ResetPasswordPage.jsx:208 |
+| Element | Attributes Added | File |
+|---------|-----------------|------|
+| Drop-zone div | `role="button"`, `tabIndex={0}`, `aria-label`, `onKeyDown` | CsvImportModal.jsx |
+| Progress bar | `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-label` | CsvImportModal.jsx |
 
-### Accessibility — MfaTab
+### Accessibility — ReportsPage
 
 | Element | Change | File |
 |---------|--------|------|
-| Setup TOTP input | Added `id="mfa-setup-code"` + `aria-label` | MfaTab.jsx:162 |
-| Disable password label/input | Added `htmlFor`/`id="mfa-disable-pw"` | MfaTab.jsx:204–206 |
-| Disable password toggle | Added `aria-label` | MfaTab.jsx:211 |
-| Disable TOTP label/input | Added `htmlFor`/`id="mfa-disable-code"` | MfaTab.jsx:218–219 |
-| Backup regen input | Added `aria-label` | MfaTab.jsx:323 |
+| `<label>` | Added `htmlFor={report-{id}-{key}}` | ReportsPage.jsx:90 |
+| `<select>` | Added `id={report-{id}-{key}}` | ReportsPage.jsx:93 |
 
-### Security — Password Strength Parity
+### Accessibility — SettingsPage
 
-| Route | Validators Added | File |
-|-------|-----------------|------|
-| `POST /api/users` | `.matches(/[A-Z]/)`, `.matches(/[0-9]/)` | combined.js:475–477 |
-| `PATCH /api/users/:id` | `.matches(/[A-Z]/)`, `.matches(/[0-9]/)` | combined.js:502–504 |
+| Element | Change | File |
+|---------|--------|------|
+| Change-password labels | Added `htmlFor={cp-{field}}` | SettingsPage.jsx:486 |
+| Change-password inputs | Added `id={cp-{field}}` | SettingsPage.jsx:489 |
+| Change-password toggles | Added `aria-label` | SettingsPage.jsx:496 |
+| UserModal password label | Added `htmlFor="user-modal-password"` | SettingsPage.jsx:160 |
+| UserModal password input | Added `id="user-modal-password"` | SettingsPage.jsx:165 |
+| UserModal password toggle | Added `aria-label` | SettingsPage.jsx:170 |
 
 ---
 
@@ -38,7 +39,7 @@ Twenty-third iteration: ResetPasswordPage and MfaTab accessibility fixes, admin 
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.53s, zero errors) |
+| Frontend build | Pass (3.70s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

@@ -157,16 +157,17 @@ const UserModal = ({ user, onClose, onSave, saving }) => {
         <FormField label="Role" value={form.role} onChange={v=>setForm(p=>({...p,role:v}))}
           type="select" options={Object.entries(ROLES).map(([k,r])=>({value:k,label:r.label}))} name="urole"/>
         <div className="col-span-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
+          <label htmlFor="user-modal-password" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5">
             {isEdit ? 'New Password (leave blank to keep current)' : 'Password'}
             {!isEdit && <span className="text-red-500 ml-0.5">*</span>}
           </label>
           <div className="relative">
-            <input type={showPwd?'text':'password'} value={form.password}
+            <input id="user-modal-password" type={showPwd?'text':'password'} value={form.password}
               onChange={e=>setForm(p=>({...p,password:e.target.value}))}
               placeholder={isEdit ? 'Enter new password to change…' : 'Minimum 8 characters'}
               className="w-full px-3 py-2 pr-10 border border-gray-300 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"/>
             <button type="button" onClick={()=>setShowPwd(p=>!p)}
+              aria-label={showPwd ? 'Hide password' : 'Show password'}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
               {showPwd ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
             </button>
@@ -483,9 +484,10 @@ export default function SettingsPage() {
                 { field: 'confirm', label: 'Confirm new password', show: cpShow.next, key: 'confirm' },
               ].map(({ field, label, show, key }) => (
                 <div key={field}>
-                  <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">{label}</label>
+                  <label htmlFor={`cp-${field}`} className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">{label}</label>
                   <div className="relative">
                     <input
+                      id={`cp-${field}`}
                       type={show ? 'text' : 'password'}
                       value={cpForm[field]}
                       onChange={e => setCpForm(f => ({...f, [field]: e.target.value}))}
@@ -493,6 +495,7 @@ export default function SettingsPage() {
                       autoComplete={field === 'current' ? 'current-password' : 'new-password'}
                     />
                     <button type="button"
+                      aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
                       onClick={() => setCpShow(s => ({...s, [key]: !s[key]}))}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                       {show ? <EyeOff className="w-3.5 h-3.5"/> : <Eye className="w-3.5 h-3.5"/>}
@@ -514,7 +517,7 @@ export default function SettingsPage() {
 
           <SectionCard title="System Version" subtitle="Build and dependency info">
             <div className="space-y-0">
-              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.61.0'}`}/>
+              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.62.0'}`}/>
               <FieldRow label="Backend"         value="Node.js 20 + Express 4"/>
               <FieldRow label="Database"        value="PostgreSQL 16"/>
               <FieldRow label="Frontend"        value="React 18.3 + Vite 5"/>

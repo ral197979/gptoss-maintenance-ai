@@ -119,10 +119,14 @@ export default function CsvImportModal({ isOpen, onClose, type, onSuccess }) {
           {/* Drop zone */}
           {!result && (
             <div
+              role="button"
+              tabIndex={0}
+              aria-label={file ? `Selected: ${file.name}. Click to choose a different file` : 'Drop a CSV file here, or click to browse'}
               onDragOver={e => { e.preventDefault(); setDragging(true); }}
               onDragLeave={() => setDragging(false)}
               onDrop={handleDrop}
               onClick={() => fileRef.current?.click()}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click(); } }}
               className={`relative border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
                 dragging
                   ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
@@ -154,7 +158,8 @@ export default function CsvImportModal({ isOpen, onClose, type, onSuccess }) {
 
           {/* Progress bar */}
           {loading && progress > 0 && (
-            <div className="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-2">
+            <div role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}
+              aria-label="Upload progress" className="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-2">
               <div className="bg-blue-500 h-2 rounded-full transition-all" style={{ width: `${progress}%` }}/>
             </div>
           )}
