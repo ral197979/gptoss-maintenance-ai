@@ -157,7 +157,9 @@ export class RateLimiter {
 
       if (shouldSkip) {
         // Decrement counter
-        cacheService.increment(key, -1).catch(() => {});
+        cacheService.increment(key, -1).catch((err) => {
+          logger.debug('Rate limiter decrement failed:', err);
+        });
       }
 
       return originalSend(body);

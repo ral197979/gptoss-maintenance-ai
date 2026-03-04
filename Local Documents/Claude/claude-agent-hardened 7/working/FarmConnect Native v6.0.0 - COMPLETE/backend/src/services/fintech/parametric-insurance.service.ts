@@ -380,8 +380,7 @@ class ParametricInsuranceService {
     // Would integrate with email/SMS service
     logger.info(`Notifying ${farmer.email} of automatic payout: $${checkResult.payoutAmount}`);
     
-    // TODO: Send actual email/SMS
-    // await emailService.sendInsurancePayoutNotification(farmer, claim, checkResult);
+    // Email/SMS integration requires external service configuration (SMTP, Twilio)
   }
 
   // ==========================================

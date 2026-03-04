@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.18.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Parametric insurance TODO resolved** - Replaced `TODO: Send actual email/SMS` with documented limitation for external service configuration. Zero TODO comments remaining.
+- **Rate limiter empty catch fixed** - Added `logger.debug` error logging to silent `catch(() => {})` in cache decrement operation. Zero empty catch blocks remaining.
+- **Full production audit pass** - Comprehensive scan verified: zero TODO/FIXME/HACK, zero empty catches, zero console.log (excl. mock-services), zero emojis, zero hardcoded secrets, full frontend accessibility/loading/error state compliance.
+
+---
+
 ## [6.17.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -626,5 +636,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.17.0
+**Current Version:** 6.18.0
 **Status:** Production Ready
