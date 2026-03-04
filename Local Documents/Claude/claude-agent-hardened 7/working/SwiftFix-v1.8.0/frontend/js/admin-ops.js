@@ -18,7 +18,7 @@ function log(msg, type = 'line') {
   const el = document.getElementById('activityLog');
   const div = document.createElement('div');
   div.className = `log-${type}`;
-  div.innerHTML = `<span class="log-ts">${ts()}</span>${msg}`;
+  div.innerHTML = `<span class="log-ts">${ts()}</span>${h(msg)}`;
   el.appendChild(div);
   el.scrollTop = el.scrollHeight;
 }
@@ -28,7 +28,7 @@ function toast(msg, type = 'success') {
   const t = document.createElement('div');
   const icon = { success: 'check', error: 'close', warn: '!' }[type] || '●';
   t.className = `toast ${type}`;
-  t.innerHTML = `<span>${icon}</span> ${msg}`;
+  t.innerHTML = `<span>${icon}</span> ${h(msg)}`;
   c.appendChild(t);
   setTimeout(() => t.remove(), 4000);
 }
@@ -139,7 +139,7 @@ async function checkHealth() {
       </div>`).join('');
     log('Health check complete.', 'ok');
   } catch(e) {
-    list.innerHTML = `<div style="color:var(--danger);font-size:12px">close ${e.message}</div>`;
+    list.innerHTML = `<div style="color:var(--danger);font-size:12px">close ${h(e.message)}</div>`;
     log(`Health check failed: ${e.message}`, 'err');
   }
 }
@@ -212,7 +212,7 @@ async function verifyRange() {
       <span style="font-size:11px;color:var(--text2)">${v.entries_checked ?? '—'} entries · ${v.tampered ?? 0} issues</span>`;
     log(`Range verify: ${v.valid !== false ? 'valid' : 'TAMPERED'}`, v.valid !== false ? 'ok' : 'err');
   } catch(e) {
-    result.innerHTML = `<span style="color:var(--danger);font-size:12px">close ${e.message}</span>`;
+    result.innerHTML = `<span style="color:var(--danger);font-size:12px">close ${h(e.message)}</span>`;
     log(`Range verify failed: ${e.message}`, 'err');
   }
 }
@@ -268,17 +268,17 @@ async function loadRetentionPolicies() {
     const actionBadge = { purge: 'badge-red', anonymize: 'badge-amber', archive: 'badge-blue', retain: 'badge-green' };
     tbody.innerHTML = policies.map(p => `
       <tr>
-        <td>${p.resource_type}</td>
-        <td><span class="badge ${actionBadge[p.action] || 'badge-gray'}">${p.action}</span></td>
-        <td>${p.retention_days}d</td>
+        <td>${h(p.resource_type)}</td>
+        <td><span class="badge ${actionBadge[p.action] || 'badge-gray'}">${h(p.action)}</span></td>
+        <td>${h(String(p.retention_days))}d</td>
         <td><span class="badge ${p.is_active ? 'badge-green' : 'badge-gray'}">${p.is_active ? 'active' : 'inactive'}</span></td>
-        <td style="font-family:var(--font-mono);font-size:10px;color:var(--text3)">${p.last_run_at ? new Date(p.last_run_at).toLocaleString() : '—'}</td>
+        <td style="font-family:var(--font-mono);font-size:10px;color:var(--text3)">${p.last_run_at ? h(new Date(p.last_run_at).toLocaleString()) : '—'}</td>
         <td style="font-family:var(--font-mono)">${p.last_run_affected ?? '—'}</td>
-        <td><button class="btn btn-sm" onclick="runSinglePolicy(${p.id})">▶</button></td>
+        <td><button class="btn btn-sm" onclick="runSinglePolicy(${parseInt(p.id) || 0})">▶</button></td>
       </tr>`).join('');
     log(`Loaded ${policies.length} retention policies`, 'ok');
   } catch(e) {
-    tbody.innerHTML = `<tr class="loading-row"><td colspan="7" style="color:var(--danger)">close ${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr class="loading-row"><td colspan="7" style="color:var(--danger)">close ${h(e.message)}</td></tr>`;
     log(`Load policies failed: ${e.message}`, 'err');
   }
 }
@@ -373,7 +373,7 @@ async function loadRbacMatrix() {
       </tr>`).join('');
     log(`RBAC matrix loaded: ${perms.length} permissions × ${roles.length} roles`, 'ok');
   } catch(e) {
-    tbody.innerHTML = `<tr class="loading-row"><td colspan="7" style="color:var(--danger)">close ${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr class="loading-row"><td colspan="7" style="color:var(--danger)">close ${h(e.message)}</td></tr>`;
     log(`RBAC matrix failed: ${e.message}`, 'err');
   }
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.16.0] — 2026-03-04
+
+### Security
+- **S-23:** Fixed XSS in `admin-ops.js` — `log()` and `toast()` functions used innerHTML with unescaped `msg` parameter. Error messages (`e.message`), retention policy fields (`resource_type`, `action`, `retention_days`), and API response data were interpolated without `h()` escaping. Also sanitized `onclick="runSinglePolicy()"` to use `parseInt()`.
+
+### Fixed
+- **forecasting.py int ValueError:** `int()` conversion on `days_ahead`, `days_history`, and `days` query params (4 locations across `/demand`, `/heatmap`, `/top-services`) could raise ValueError on malformed input. Wrapped in try/except returning 400.
+- **retention_routes.py int ValueError:** `int(body["retention_days"])` in PATCH endpoint could raise ValueError. Wrapped in try/except returning 400.
+- **disputes.py int ValueError:** `int()` conversion on `page` and `per_page` query params could raise ValueError. Wrapped in try/except returning 400.
+
 ## [1.15.0] — 2026-03-04
 
 ### Security

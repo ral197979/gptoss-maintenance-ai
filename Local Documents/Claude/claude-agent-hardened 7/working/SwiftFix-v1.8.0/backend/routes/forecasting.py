@@ -205,8 +205,11 @@ def demand_forecast():
     Returns historical daily counts + forward projection with confidence bands.
     """
     svc        = request.args.get('service_type', '').strip() or None
-    days_ahead = min(int(request.args.get('days_ahead', 14)), 60)
-    days_hist  = min(int(request.args.get('days_history', 60)), 180)
+    try:
+        days_ahead = min(int(request.args.get('days_ahead', 14)), 60)
+        days_hist  = min(int(request.args.get('days_history', 60)), 180)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'days_ahead and days_history must be integers'}), 400
 
     rows = _query_bookings(days_hist, svc)
 
@@ -268,7 +271,10 @@ def heatmap():
     GET /api/forecasting/heatmap?days=30&service_type=cleaning
     Returns a 7×24 matrix (day-of-week × hour-of-day) of booking counts.
     """
-    days = min(int(request.args.get('days', 30)), 90)
+    try:
+        days = min(int(request.args.get('days', 30)), 90)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'days must be an integer'}), 400
     svc  = request.args.get('service_type', '').strip() or None
     rows = _query_bookings(days, svc)
 
@@ -376,7 +382,10 @@ def top_services():
     GET /api/forecasting/top-services?days=30
     Ranks service types by bookings, revenue, and growth rate.
     """
-    days  = min(int(request.args.get('days', 30)), 90)
+    try:
+        days = min(int(request.args.get('days', 30)), 90)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'days must be an integer'}), 400
     rows  = _query_bookings(days)
     rows2 = _query_bookings(days * 2)  # prior period
 

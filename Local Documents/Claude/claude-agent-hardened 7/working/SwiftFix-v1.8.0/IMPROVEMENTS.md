@@ -64,8 +64,12 @@
 ## [DONE] 62. Fix fleet.py unguarded float() — liters and price_per_liter float() conversion could raise ValueError on malformed input
 ## [DONE] 63. Fix inventory.py unguarded float() — quantity (adjust_stock) and quantity_received (receive_purchase_order) float() conversion could raise ValueError on malformed input
 ## [DONE] 64. Fix staffing.py unguarded int()/float() — headcount int() and duration_hours float() conversion could raise ValueError on malformed input
-## [DEFERRED] 65. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 66. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 67. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 68. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 69. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 65. Fix forecasting.py unguarded int() — days_ahead, days_history, days query params could raise ValueError on malformed input (4 locations across 3 endpoints)
+## [DONE] 66. Fix retention_routes.py unguarded int() — retention_days in PATCH body could raise ValueError on malformed input
+## [DONE] 67. Fix disputes.py unguarded int() — page and per_page query params could raise ValueError on malformed input
+## [DONE] 68. Fix admin-ops.js remaining XSS — e.message in error catch blocks, retention policy data (resource_type, action, retention_days) interpolated into innerHTML without h() escaping; also secured log() and toast() functions
+## [DEFERRED] 69. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 70. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 71. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 72. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 73. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

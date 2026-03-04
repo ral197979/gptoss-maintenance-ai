@@ -1,15 +1,14 @@
 {
   "status": "done",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "S-21: Fixed monetization.py — _current_user_for_route() was never defined, crashing all monetization endpoints",
-    "S-22: Fixed search.py — _current_user_for_route() was never defined, crashing search_my_requests()",
-    "Fixed unguarded float()/int() in fleet.py, inventory.py (2 locations), staffing.py (2 conversions)",
-    "64 improvements done, 5 deferred"
+    "S-23: Fixed admin-ops.js XSS — log()/toast() msg, e.message, retention policy data unescaped in innerHTML",
+    "Fixed unguarded int() in forecasting.py (4 locations), retention_routes.py (1), disputes.py (2)",
+    "68 improvements done, 5 deferred"
   ]
 }
