@@ -81,6 +81,7 @@ async function loadBookings() {
   } catch(_) {
     // Demo bookings for staging/offline
     state.bookings = DEMO_BOOKINGS;
+    _showDemoBanner();
   }
 
   updateStats();
@@ -556,12 +557,15 @@ async function sendMessage() {
 
   // Try API
   try {
-    await fetch(`${API}/messaging/send`, {
+    var res = await fetch(`${API}/messaging/send`, {
       method: 'POST',
       headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${state.token}` },
       body: JSON.stringify({ provider_id: state.currentChatProvider, content: text })
     });
-  } catch(_) {}
+    if (!res.ok) showToast('Message may not have been delivered. Please try again.');
+  } catch(_) {
+    showToast('Unable to send message — check your connection.');
+  }
 }
 
 function startVideoCall() {
@@ -898,6 +902,15 @@ async function outlookSyncAll() {
 })();
 
 
+
+function _showDemoBanner() {
+  if (document.getElementById('demoBanner')) return;
+  var b = document.createElement('div');
+  b.id = 'demoBanner';
+  b.style.cssText = 'background:#DBEAFE;color:#1E40AF;text-align:center;padding:8px 12px;font-size:13px;font-weight:600;position:sticky;top:0;z-index:9999;';
+  b.textContent = 'DEMO MODE — Showing sample data (API unavailable)';
+  document.body.prepend(b);
+}
 
 const DEMO_BOOKINGS = [
   { id:1001, service_type:'cleaning',       status:'in_progress', total_price:950,  scheduled_time:'2026-02-21T10:00:00', location:'Unit 3B, 123 Rizal Ave, Manila',       provider_name:'Maria Santos',    urgency:'standard', icon:'cleaning_services' },

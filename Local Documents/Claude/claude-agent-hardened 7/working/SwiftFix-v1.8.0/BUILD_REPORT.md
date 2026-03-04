@@ -1,63 +1,79 @@
-# SwiftFix v1.9.0 — Build Report
+# SwiftFix v1.10.0 — Build Report
 
 ## Summary
 
-Security hardening iteration addressing unauthenticated write endpoints across 3 route files, a super-admin JWT bypass, a fake login vulnerability, and ~30 broken UI event handlers.
+Input validation, SQL injection fixes, search DoS prevention, and UX transparency improvements across 14 files.
 
 ## Changes
 
-### S-01 — Fix tenant_admin.py JWT Bypass (CRITICAL)
+### S-05 — Fix SQL Injection in retention.py
 
-**Problem:** `require_super_admin` decorator caught all JWT decode exceptions and silently set `g.admin_user_id = 'dev'`, granting full super-admin access to any caller with a malformed or missing token.
+**Problem:** `archived_at = '{now}'` used raw Python string interpolation inside a `text()` SQL statement, allowing potential SQL injection if the `now` value were ever tainted.
 
-**Fix:** Exception handler now returns 401 instead of falling through. Logged the failure for audit.
+**Fix:** Replaced with `:now` bind parameter and added `"now": now` to the params dict.
 
-### S-02 / S-03 — Add Authentication to Fleet & Inventory Routes (CRITICAL)
+### S-06 — Fix QuickBooks SOQL Injection in invoicing.py
 
-**Problem:** All 33 write endpoints (POST/PUT/DELETE) across `fleet.py` (17 routes) and `inventory.py` (16 routes) had no `@require_auth` decorator. Any anonymous user could create/modify/delete vehicles, drivers, maintenance records, inventory items, purchase orders, etc.
+**Problem:** `PrimaryEmailAddr = '{customer_info['email']}'` in the QuickBooks API query string had no escaping. A customer email containing single quotes could break or manipulate the SOQL query.
 
-**Fix:** Added `@require_auth` to every write endpoint. GET/read endpoints remain public for UI consumption.
+**Fix:** Escape single quotes in the email value before interpolation.
 
-### S-04 — Add Auth to Staffing, Forecasting, Monetization Endpoints
+### S-07 — Add @require_auth to POST /reviews/<id>/respond
 
-**Problem:** `staffing.py` POST `/categories/init` could wipe and reinitialize all staffing categories. `forecasting.py` POST `/record` allowed unauthenticated demand event injection. `monetization.py` POST `/featured/<id>/track` allowed anonymous impression/click manipulation.
+**Problem:** The `respond_to_review` endpoint relied on an internal `_get_current_provider()` function imported from `providers_enhanced.py` instead of the canonical `@require_auth` JWT middleware. This bypassed standard auth logging/rate limiting.
 
-**Fix:** Added `@require_auth` to all three endpoints.
+**Fix:** Added `@require_auth` decorator and replaced the internal import with a direct `Provider.query.filter_by(user_id=g.user_id)` lookup.
 
-### Provider Login Fake Success Fix
+### S-08 — Cap LIKE Search Inputs at 200 Characters
 
-**Problem:** `provider-login.js` catch block showed "Login successful!" and redirected to the dashboard on any network error, granting UI access without authentication.
+**Problem:** 16 `.ilike(f'%{user_input}%')` calls across `search.py`, `admin.py`, `inventory.py`, `staffing.py` accepted unbounded input. While ORM parameterization prevents SQL injection, extremely long strings degrade query performance (LIKE DoS).
 
-**Fix:** Catch block now shows an error message and re-enables the login button.
+**Fix:** Truncated all text search parameters to 200 characters at extraction point. Also added missing `per_page` cap (100) on admin provider listing.
 
-### Forgot Password Wiring
+### Input Validation — PUT /auth/me
 
-**Problem:** "Forgot Password" link showed a fake success toast without calling any backend endpoint.
+**Problem:** `request.get_json()` returning `None` caused TypeError on line 210. No type or length validation on `full_name`, `phone`, `default_location`.
 
-**Fix:** Now calls `POST /api/auth/forgot-password` with the email from the form. Response message is privacy-safe ("If that email exists...").
+**Fix:** Added null-safety guard, string type check, and 200-char length cap on all three fields.
 
-### Event Handler Bindings
+### Input Validation — POST /reviews/submit
 
-**Problem:** ~30 TODO comments in `customer-dashboard.js`, `index.js`, `booking.js` represented unbound event handlers — tab switching, urgency/payment selection, star rating, cancel modal, video call, and calendar disconnect buttons did nothing when clicked.
+**Problem:** Same null-safety issue. No range validation on `rating` field. No validation on sub-ratings or text fields.
 
-**Fix:** Replaced TODOs with delegated event bindings using existing `data-*` attributes (`data-tab`, `data-urgency`, `data-pm`, `data-star`, `data-cat`). Used `querySelector` for unique elements (video call button, calendar disconnect buttons, cancel modal buttons).
+**Fix:** Added null-safety guard, integer 1-5 range validation on `rating` and all four sub-ratings, string type + 2000-char cap on `title` and `comment`.
 
-### Design Directive Compliance
+### Input Validation — POST /reviews/<id>/respond
 
-**Fix:** Replaced remaining orange branding defaults (`#FB923C`, `#F97316`, `#FDBA74`) in `tenant_admin.py` demo tenant/create tenant and `inventory.py` category creation with blue variants (`#3B82F6`, `#2563EB`, `#93C5FD`).
+**Fix:** Added null-safety guard, string type check, and 2000-char cap on response text.
+
+### sendMessage() Error Handling
+
+**Problem:** `customer-dashboard.js` `sendMessage()` wrapped the API call in a `try/catch(_){}` that silently discarded all failures. Users had no way to know their message wasn't delivered.
+
+**Fix:** Check `res.ok` and show a toast on failure. Catch block now shows "Unable to send message" toast.
+
+### Demo Mode Transparency
+
+**Problem:** 6 JS files silently fell back to hardcoded demo data when APIs were unreachable, with no visible indicator. Users couldn't distinguish real data from demo data.
+
+**Fix:** Added `_showDemoBanner()` to all demo fallback paths in `provider-profile.js`, `provider-search.js`, `booking.js`, `customer-dashboard.js`, `my-assets.js`, `asset-passport.js`. Banner is a sticky blue bar at the top: "DEMO MODE — Showing sample data (API unavailable)".
 
 ## Files Modified
 
-- `backend/routes/tenant_admin.py` — JWT bypass fix + branding colors
-- `backend/routes/fleet.py` — `@require_auth` on 17 write endpoints
-- `backend/routes/inventory.py` — `@require_auth` on 16 write endpoints + color fix
-- `backend/routes/staffing.py` — `@require_auth` on `/categories/init`
-- `backend/routes/forecasting.py` — `@require_auth` on `/record`
-- `backend/routes/monetization.py` — `@require_auth` on `/featured/<id>/track`
-- `frontend/js/provider-login.js` — fake login fix + forgot-password wiring
-- `frontend/js/customer-dashboard.js` — 20+ event handler bindings
-- `frontend/js/index.js` — 10+ event handler bindings
-- `frontend/js/booking.js` — 10+ event handler bindings
+- `backend/routes/auth.py` — input validation on PUT /me
+- `backend/routes/reviews.py` — input validation on /submit and /respond + @require_auth
+- `backend/services/retention.py` — SQL bind parameter fix
+- `backend/invoicing.py` — QuickBooks query escaping
+- `backend/routes/search.py` — search length caps
+- `backend/routes/admin.py` — search length caps + per_page cap
+- `backend/routes/inventory.py` — search length cap + per_page cap
+- `backend/routes/staffing.py` — city search length cap
+- `frontend/js/customer-dashboard.js` — sendMessage error handling + demo banner
+- `frontend/js/provider-profile.js` — demo banner
+- `frontend/js/provider-search.js` — demo banner
+- `frontend/js/booking.js` — demo banner
+- `frontend/js/my-assets.js` — demo banner
+- `frontend/js/asset-passport.js` — demo banner
 
 ## Verification
 

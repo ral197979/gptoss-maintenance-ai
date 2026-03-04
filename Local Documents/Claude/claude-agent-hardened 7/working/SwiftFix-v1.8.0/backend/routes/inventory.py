@@ -180,9 +180,9 @@ def list_items():
     category_id = request.args.get('category_id')
     item_type = request.args.get('item_type')
     stock_status = request.args.get('stock_status')
-    search = request.args.get('search')
+    search = (request.args.get('search') or '')[:200] or None  # SEC: cap search length
     page = int(request.args.get('page', 1))
-    per_page = int(request.args.get('per_page', 50))
+    per_page = min(int(request.args.get('per_page', 50)), 100)  # SEC: cap page size
 
     if category_id:
         q = q.filter_by(category_id=category_id)

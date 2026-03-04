@@ -102,6 +102,7 @@ async function loadService() {
   } catch(_) {
     // Fallback from inline catalog
     state.service = INLINE_CATALOG.find(s => s.id === state.serviceId) || INLINE_CATALOG[0];
+    _showDemoBanner();
   }
   renderServiceHero();
   renderTaskList();
@@ -800,6 +801,15 @@ function showToast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function _showDemoBanner() {
+  if (document.getElementById('demoBanner')) return;
+  var b = document.createElement('div');
+  b.id = 'demoBanner';
+  b.style.cssText = 'background:#DBEAFE;color:#1E40AF;text-align:center;padding:8px 12px;font-size:13px;font-weight:600;position:sticky;top:0;z-index:9999;';
+  b.textContent = 'DEMO MODE — Showing sample data (API unavailable)';
+  document.body.prepend(b);
 }
 
 /* ════════════════════════════════════════════════════════════════════════

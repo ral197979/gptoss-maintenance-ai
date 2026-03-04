@@ -264,7 +264,7 @@ def get_workers():
     # Query parameters
     category = request.args.get('category')
     position = request.args.get('position')
-    city = request.args.get('city')
+    city = (request.args.get('city') or '')[:200] or None  # SEC: cap search length
     min_rating = request.args.get('min_rating', type=float)
     max_rate = request.args.get('max_rate', type=float)
     available_now = request.args.get('available_now', 'false').lower() == 'true'

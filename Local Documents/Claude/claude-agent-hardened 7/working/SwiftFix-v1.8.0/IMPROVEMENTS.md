@@ -32,8 +32,16 @@
 ## [DONE] 30. Add @require_auth to staffing.py /categories/init, forecasting.py /record, monetization.py /featured/track
 ## [DONE] 31. Bind ~30 unbound TODO event handlers in customer-dashboard.js, index.js, booking.js using delegated data-* binding
 ## [DONE] 32. Fix remaining orange branding defaults (#FB923C) in tenant_admin.py and inventory.py to blue (#3B82F6)
-## [DEFERRED] 33. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 34. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 35. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 36. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 37. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 33. Fix input validation on PUT /auth/me — null-safety guard, type/length checks on full_name, phone, default_location
+## [DONE] 34. Fix input validation on POST /reviews/submit — null-safety guard, rating 1-5 range check, sub-rating validation, text length cap
+## [DONE] 35. Add @require_auth to POST /reviews/<id>/respond — was using internal _get_current_provider() instead of canonical JWT auth
+## [DONE] 36. Fix SQL injection in retention.py — archived_at = '{now}' string interpolation replaced with :now bind parameter
+## [DONE] 37. Fix QuickBooks query injection in invoicing.py — unescaped email in SOQL query now escapes single quotes
+## [DONE] 38. Cap search query length (200 chars) on all LIKE endpoints — search.py, admin.py, inventory.py, staffing.py to prevent DoS
+## [DONE] 39. Add DEMO MODE banner to 6 JS files with silent demo fallbacks — provider-profile, provider-search, booking, customer-dashboard, my-assets, asset-passport now show visible indicator
+## [DONE] 40. Fix sendMessage() silent failure in customer-dashboard.js — now shows toast on API error instead of silently discarding
+## [DEFERRED] 41. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 42. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 43. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 44. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 45. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.10.0] — 2026-03-04
+
+### Security
+- **S-05:** Fixed SQL injection in `retention.py` — `archived_at = '{now}'` raw string interpolation replaced with `:now` bind parameter.
+- **S-06:** Fixed QuickBooks SOQL injection in `invoicing.py` — unescaped email in `PrimaryEmailAddr = '{email}'` query now escapes single quotes.
+- **S-07:** Added `@require_auth` to `POST /reviews/<id>/respond` — was relying on internal `_get_current_provider()` instead of canonical JWT middleware.
+- **S-08:** Capped all LIKE search query inputs at 200 characters across `search.py`, `admin.py`, `inventory.py`, `staffing.py` to prevent regex/LIKE DoS.
+
+### Fixed
+- **Input validation on PUT /auth/me:** Added null-safety guard (`request.get_json()` returning None), type checking (must be string), and length cap (200 chars) for `full_name`, `phone`, `default_location`.
+- **Input validation on POST /reviews/submit:** Added null-safety guard, rating range validation (1-5 integer), sub-rating validation, and 2000-char cap on title/comment.
+- **Input validation on POST /reviews/<id>/respond:** Added null-safety guard, type check, and 2000-char cap on response text.
+- **sendMessage() silent failure:** `customer-dashboard.js` now shows a toast when the messaging API returns an error or is unreachable, instead of silently discarding failures.
+- **Demo mode transparency:** Added visible "DEMO MODE — Showing sample data (API unavailable)" banner to 6 JS files (`provider-profile.js`, `provider-search.js`, `booking.js`, `customer-dashboard.js`, `my-assets.js`, `asset-passport.js`) that previously fell back to hardcoded demo data without any user indicator.
+- **Admin provider listing:** Added missing `per_page` cap (100) on provider listing endpoint in `admin.py` to match user listing.
+
 ## [1.9.0] — 2026-03-04
 
 ### Security (CRITICAL)
