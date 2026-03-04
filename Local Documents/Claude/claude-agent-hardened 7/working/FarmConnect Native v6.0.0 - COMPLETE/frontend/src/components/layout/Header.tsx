@@ -61,6 +61,7 @@ export default function Header() {
             <div className="hidden lg:block relative w-72">
               <input
                 type="text"
+                aria-label="Search products"
                 placeholder="Search products..."
                 className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
                 onKeyDown={(e) => {
@@ -76,13 +77,14 @@ export default function Header() {
             </div>
 
             {isAuthenticated && (
-              <button className="p-2 hover:bg-gray-100 rounded-md relative hidden lg:block">
+              <button aria-label="Notifications" className="p-2 hover:bg-gray-100 rounded-md relative hidden lg:block">
                 <Bell className="w-5 h-5 text-gray-600" />
                 <span className="absolute top-1 right-1 w-2 h-2 bg-blue-500 rounded-full"></span>
               </button>
             )}
 
             <button
+              aria-label="Shopping cart"
               onClick={toggleCart}
               className="p-2 hover:bg-gray-100 rounded-md relative"
             >
@@ -96,7 +98,7 @@ export default function Header() {
 
             {isAuthenticated ? (
               <div className="relative group hidden lg:block">
-                <button className="p-2 hover:bg-gray-100 rounded-md flex items-center gap-2">
+                <button aria-label="Account menu" className="p-2 hover:bg-gray-100 rounded-md flex items-center gap-2">
                   <User className="w-5 h-5 text-gray-600" />
                   <span className="text-sm font-medium text-gray-700">
                     {user?.firstName}
@@ -162,6 +164,7 @@ export default function Header() {
             <div className="relative">
               <input
                 type="text"
+                aria-label="Search products"
                 placeholder="Search products..."
                 className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
                 onKeyDown={(e) => {

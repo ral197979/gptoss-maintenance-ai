@@ -4,9 +4,11 @@ import { useState } from 'react'
 import { Search, ChevronRight, Star } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useAuthStore } from '@/lib/store'
 
 export default function HomePage() {
   const router = useRouter()
+  const { user, isAuthenticated } = useAuthStore()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('vegetables')
 
@@ -37,11 +39,14 @@ export default function HomePage() {
     <div className="min-h-screen bg-gray-50">
       <section className="bg-white border-b border-gray-200 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back, Sarah</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">
+            {isAuthenticated && user?.firstName ? `Welcome back, ${user.firstName}` : 'Fresh from the Farm'}
+          </h1>
           <p className="text-gray-500 mb-6">Browse fresh, local produce from trusted farmers.</p>
           <div className="relative max-w-xl">
             <input
               type="search"
+              aria-label="Search products and farms"
               placeholder="Search products, farms..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

@@ -106,10 +106,11 @@ export default function CheckoutPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="shipping-street" className="block text-sm font-medium text-gray-700 mb-2">
                       Street Address *
                     </label>
                     <input
+                      id="shipping-street"
                       type="text"
                       required
                       value={shippingAddress.street}
@@ -121,10 +122,11 @@ export default function CheckoutPage() {
 
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="shipping-city" className="block text-sm font-medium text-gray-700 mb-2">
                         City *
                       </label>
                       <input
+                        id="shipping-city"
                         type="text"
                         required
                         value={shippingAddress.city}
@@ -134,10 +136,11 @@ export default function CheckoutPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="shipping-state" className="block text-sm font-medium text-gray-700 mb-2">
                         State/Province *
                       </label>
                       <input
+                        id="shipping-state"
                         type="text"
                         required
                         value={shippingAddress.state}
@@ -149,10 +152,11 @@ export default function CheckoutPage() {
 
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="shipping-zip" className="block text-sm font-medium text-gray-700 mb-2">
                         ZIP Code *
                       </label>
                       <input
+                        id="shipping-zip"
                         type="text"
                         required
                         value={shippingAddress.zipCode}
@@ -162,10 +166,11 @@ export default function CheckoutPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="shipping-country" className="block text-sm font-medium text-gray-700 mb-2">
                         Country *
                       </label>
                       <input
+                        id="shipping-country"
                         type="text"
                         required
                         value={shippingAddress.country}

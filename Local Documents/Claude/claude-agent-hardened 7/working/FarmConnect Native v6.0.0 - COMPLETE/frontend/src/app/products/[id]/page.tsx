@@ -189,6 +189,7 @@ export default function ProductDetailPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
                 <div className="flex items-center gap-3">
                   <button
+                    aria-label="Decrease quantity"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-md hover:bg-gray-50 text-sm"
                   >
@@ -196,6 +197,7 @@ export default function ProductDetailPage() {
                   </button>
                   <span className="text-base font-semibold w-8 text-center">{quantity}</span>
                   <button
+                    aria-label="Increase quantity"
                     onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
                     className="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-md hover:bg-gray-50 text-sm"
                   >

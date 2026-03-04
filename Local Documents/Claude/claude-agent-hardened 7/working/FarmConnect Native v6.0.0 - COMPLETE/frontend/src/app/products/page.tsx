@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Search, Filter, ChevronDown } from 'lucide-react';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Search } from 'lucide-react';
 import ProductCard from '@/components/product/ProductCard';
 import { api } from '@/lib/api';
 
@@ -17,10 +18,13 @@ interface ProductListItem {
   farmer: { id: string; firstName: string; lastName: string };
 }
 
-export default function ProductsPage() {
+function ProductsContent() {
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+
   const [products, setProducts] = useState<ProductListItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState('');
   const [sortBy, setSortBy] = useState('createdAt');
   const [page, setPage] = useState(1);
@@ -37,36 +41,35 @@ export default function ProductsPage() {
   ];
 
   useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const params: Record<string, string | number> = {
+          page,
+          limit: 12,
+          sortBy,
+          sortOrder: 'desc',
+        };
+
+        if (category) params.category = category;
+        if (search) params.search = search;
+
+        const response = await api.products.getAll(params);
+        setProducts(response.data.data.products);
+        setTotalPages(response.data.data.pagination.pages);
+      } catch {
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchProducts();
   }, [category, sortBy, page, search]);
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      const params: Record<string, string | number> = {
-        page,
-        limit: 12,
-        sortBy,
-        sortOrder: 'desc',
-      };
-
-      if (category) params.category = category;
-      if (search) params.search = search;
-
-      const response = await api.products.getAll(params);
-      setProducts(response.data.data.products);
-      setTotalPages(response.data.data.pagination.pages);
-    } catch {
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setPage(1);
-    fetchProducts();
   };
 
   return (
@@ -80,7 +83,9 @@ export default function ProductsPage() {
 
           <form onSubmit={handleSearch} className="max-w-xl">
             <div className="relative">
+              <label htmlFor="product-search" className="sr-only">Search products</label>
               <input
+                id="product-search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -100,13 +105,13 @@ export default function ProductsPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4 mb-8">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="category-filter" className="block text-sm font-medium text-gray-700 mb-2">
               Category
             </label>
             <select
+              id="category-filter"
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value);
@@ -123,10 +128,11 @@ export default function ProductsPage() {
           </div>
 
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="sort-by" className="block text-sm font-medium text-gray-700 mb-2">
               Sort By
             </label>
             <select
+              id="sort-by"
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value);
@@ -141,7 +147,6 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        {/* Products Grid */}
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent"></div>
@@ -149,7 +154,7 @@ export default function ProductsPage() {
         ) : products.length === 0 ? (
           <div className="text-center py-20">
             <h3 className="text-xl font-semibold text-gray-900 mb-2">No products found</h3>
-            <p className="text-gray-500">Try adjusting your filters or search query</p>
+            <p className="text-gray-500">Try adjusting your filters or search query.</p>
           </div>
         ) : (
           <>
@@ -159,23 +164,22 @@ export default function ProductsPage() {
               ))}
             </div>
 
-            {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex justify-center gap-2">
                 <button
                   onClick={() => setPage(Math.max(1, page - 1))}
                   disabled={page === 1}
-                  className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-4 py-2 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-sm"
                 >
                   Previous
                 </button>
-                <span className="px-4 py-2 text-gray-700">
+                <span className="px-4 py-2 text-sm text-gray-700">
                   Page {page} of {totalPages}
                 </span>
                 <button
                   onClick={() => setPage(Math.min(totalPages, page + 1))}
                   disabled={page === totalPages}
-                  className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-4 py-2 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 text-sm"
                 >
                   Next
                 </button>
@@ -185,5 +189,17 @@ export default function ProductsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent"></div>
+      </div>
+    }>
+      <ProductsContent />
+    </Suspense>
   );
 }

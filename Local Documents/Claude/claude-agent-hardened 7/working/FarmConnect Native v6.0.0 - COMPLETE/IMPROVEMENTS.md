@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.2.0
+# IMPROVEMENTS.md - FarmConnect Native v6.3.0
 
 Ranked by impact, descending.
 
@@ -11,18 +11,24 @@ Ranked by impact, descending.
 - [x] **Replace alert() with error state** - Checkout page now uses inline error banner instead of alert().
 - [x] **Create root .gitignore** - Added comprehensive .gitignore covering .env, node_modules, build, credentials, IDE files.
 - [x] **Create root .env.example** - Added environment configuration template.
-- [x] **Fix useSearchParams Suspense boundary** - Login page wrapped in Suspense for static export compatibility.
+- [x] **Fix useSearchParams Suspense boundary** - Login and products pages wrapped in Suspense for static export compatibility.
 - [x] **Fix Next.js viewport metadata** - Moved viewport/themeColor to separate viewport export per Next.js 14 API.
 - [x] **Add ESLint config** - Created .eslintrc.json with next/core-web-vitals rules.
 - [x] **Add 404 empty state to orders page** - Professional empty state with call to action.
 - [x] **Add loading states** - Consistent loading spinners across all async pages.
-- [x] **Add error states** - Inline error banners on login, register, checkout, profile, dashboard.
+- [x] **Add error states** - Inline error banners on all pages with API calls.
 - [x] **Footer component** - Added minimal site footer with links and copyright to layout.
 - [x] **Search functionality on home page** - Enter key in search navigates to /products?search=query.
 - [x] **Profile page** - Full profile settings page with editable fields, inline save feedback, proper auth guard.
 - [x] **Dashboard page** - Farmer dashboard with stats summary, product listings, recent orders, and active harvests.
 - [x] **Mobile responsive nav** - Hamburger menu with full navigation, search, and account actions for mobile.
 - [x] **API client type safety** - Replaced all `any` parameter types in API client with proper typed signatures.
+- [x] **Products page reads search query param** - useSearchParams reads ?search= from URL, initializes search field. Wrapped in Suspense.
+- [x] **Dynamic welcome message** - Home page shows user's name when logged in, generic heading otherwise.
+- [x] **Accessibility: form labels** - Added htmlFor/id pairings on checkout form fields, sr-only labels on search inputs.
+- [x] **Accessibility: aria-labels** - Added aria-labels to icon buttons (cart, bell, account menu, quantity +/-), search inputs.
+- [x] **Global 404 page** - Created not-found.tsx with professional design and back-to-home link.
+- [x] **Error feedback on silent catch blocks** - Harvest and fintech pages now show inline error banners on API failures.
 
 ## Pending
 

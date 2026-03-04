@@ -30,6 +30,7 @@ export default function FintechPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -68,7 +69,7 @@ export default function FintechPage() {
         // No policies available
       }
     } catch {
-      // Silently handle - data will show defaults
+      setError('Failed to load financial data. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -86,6 +87,12 @@ export default function FintechPage() {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Agricultural Finance</h1>
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+            {error}
+          </div>
+        )}
 
         <div className="grid md:grid-cols-3 gap-4 mb-8">
           <div className="bg-blue-600 text-white rounded-lg p-5">

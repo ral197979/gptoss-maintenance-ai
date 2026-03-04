@@ -1,16 +1,18 @@
 {
   "status": "done",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "13 routes, 0 errors, 8 warnings (non-blocking img/useEffect)",
-    "Profile page, Dashboard page, mobile responsive nav added",
-    "All any types replaced with proper TypeScript interfaces",
-    "All console.log/console.error removed from production code",
-    "UI/UX directive fully compliant: flat design, Inter font, muted blue accent"
+    "13 routes, 0 errors, 7 warnings (non-blocking img/useEffect)",
+    "Products page now reads ?search= query param from URL",
+    "Dynamic welcome message on home page (user name or generic)",
+    "Global 404 page added",
+    "Accessibility: htmlFor/id on checkout, aria-labels on icon buttons and search inputs",
+    "Error feedback on harvest and fintech silent catch blocks",
+    "25 total improvements completed across 3 releases"
   ]
 }

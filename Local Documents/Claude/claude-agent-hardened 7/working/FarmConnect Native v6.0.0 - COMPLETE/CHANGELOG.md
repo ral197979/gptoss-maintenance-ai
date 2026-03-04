@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.3.0] - 2026-03-04
+
+### Added
+
+- **Global 404 page** - Custom not-found.tsx with professional design and back-to-home link.
+- **Products page reads URL search param** - `useSearchParams` reads `?search=` from URL and initializes search field. Wrapped in Suspense for static export.
+- **Dynamic welcome message** - Home page shows "Welcome back, {name}" when logged in, "Fresh from the Farm" otherwise.
+- **Accessibility: form labels** - Added `htmlFor`/`id` pairings on all checkout shipping form fields. Added `sr-only` labels on search inputs.
+- **Accessibility: aria-labels** - Added `aria-label` to cart, bell, account menu, quantity +/- buttons, and all search inputs.
+- **Error feedback on harvest page** - Inline error banner shown when forecast API call fails.
+- **Error feedback on fintech page** - Inline error banner shown when financial data fetch fails.
+
+### Fixed
+
+- **Products page search broken** - Search from home page redirected to `/products?search=query` but the query param was ignored. Now read via `useSearchParams`.
+- **Hardcoded user name** - "Welcome back, Sarah" replaced with dynamic user name from auth store.
+
+---
+
 ## [6.2.0] - 2026-03-04
 
 ### Added
@@ -419,5 +438,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.2.0
+**Current Version:** 6.3.0
 **Status:** Production Ready
