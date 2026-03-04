@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.24.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Admin routes registration** - Created `admin.routes.ts` with `authenticate` + `authorize('ADMIN')` middleware. Registered at `/api/v1/admin` and `/api/admin` in server.ts. Analytics dashboard, user, fintech, sales, and export endpoints were previously unreachable dead code.
+- **Harvest status allowlist** - Added status allowlist validation to `updateStatus` endpoint. Only `PLANNED`, `GROWING`, `READY`, `HARVESTED`, `SOLD`, `CANCELLED` accepted; returns 400 otherwise.
+- **Harvest actualDate/actualPrice validation** - Added `isNaN(getTime())` guard on `actualDate` and `parseFloat` + positive guard on `actualPrice`. Invalid values no longer corrupt forecast accuracy records.
+- **Harvest input sanitization** - Added `String().slice()` length limits on all string fields in `createHarvest`: cropType (100), cropVariety (100), farmLocation (200), quality (50), unit (20). Added expectedDate date validation and Array.isArray guard on certifications.
+- **Harvest pagination** - Added safe `parseInt` + clamp pagination to `getHarvests` with count query and pagination response object.
+- **Harvest query limits** - Added `take: 100` to `getAlerts` and `take: 50` to farmer harvests in `getAggregationOpportunities` to prevent unbounded queries.
+- **Harvest notifyBuyers date fix** - Fixed `.toLocaleDateString()` on unknown type by wrapping in `new Date()` constructor.
+- **Analytics export pagination** - Added `take: 10000` limit to all three `findMany` calls in `exportData` (users, orders, products).
+
+---
+
 ## [6.23.0] - 2026-03-04
 
 ### Security / Code Quality

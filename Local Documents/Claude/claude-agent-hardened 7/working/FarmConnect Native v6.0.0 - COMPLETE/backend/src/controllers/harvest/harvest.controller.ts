@@ -29,20 +29,34 @@ export class HarvestController {
         return res.status(400).json({ error: 'Invalid quantity' });
       }
 
+      // Validate expectedDate
+      const parsedExpectedDate = new Date(harvestData.expectedDate);
+      if (isNaN(parsedExpectedDate.getTime())) {
+        return res.status(400).json({ error: 'Invalid expectedDate' });
+      }
+
+      // Sanitize string fields
+      const cropType = String(harvestData.cropType).slice(0, 100);
+      const cropVariety = harvestData.cropVariety ? String(harvestData.cropVariety).slice(0, 100) : undefined;
+      const farmLocation = harvestData.farmLocation ? String(harvestData.farmLocation).slice(0, 200) : undefined;
+      const quality = harvestData.quality ? String(harvestData.quality).slice(0, 50) : undefined;
+      const unit = harvestData.unit ? String(harvestData.unit).slice(0, 20) : 'kg';
+      const certifications = Array.isArray(harvestData.certifications) ? harvestData.certifications : [];
+
       // Create harvest record (using Prisma)
       const harvest = await prisma.harvest.create({
         data: {
           farmerId,
-          cropType: harvestData.cropType,
-          cropVariety: harvestData.cropVariety,
+          cropType,
+          cropVariety,
           quantity: parsedQuantity,
-          unit: harvestData.unit || 'kg',
-          expectedDate: new Date(harvestData.expectedDate),
-          farmLocation: harvestData.farmLocation,
+          unit,
+          expectedDate: parsedExpectedDate,
+          farmLocation,
           latitude: harvestData.latitude,
           longitude: harvestData.longitude,
-          quality: harvestData.quality,
-          certifications: harvestData.certifications || [],
+          quality,
+          certifications,
           status: 'PLANNED'
         }
       });
@@ -113,27 +127,44 @@ export class HarvestController {
   async getHarvests(req: AuthRequest, res: Response) {
     try {
       const farmerId = req.user!.userId;
-      const { status, cropType } = req.query;
+      const { status, cropType, page = 1, limit = 20 } = req.query;
+
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
+      const skip = (pageNum - 1) * limitNum;
 
       const where: Record<string, unknown> = { farmerId };
       if (status) where.status = status;
       if (cropType) where.cropType = cropType;
 
-      const harvests = await prisma.harvest.findMany({
-        where,
-        include: {
-          priceForecasts: {
-            orderBy: { generatedAt: 'desc' },
-            take: 1
+      const [harvests, total] = await Promise.all([
+        prisma.harvest.findMany({
+          where,
+          include: {
+            priceForecasts: {
+              orderBy: { generatedAt: 'desc' },
+              take: 1
+            },
+            marketAlerts: {
+              where: { read: false }
+            }
           },
-          marketAlerts: {
-            where: { read: false }
-          }
-        },
-        orderBy: { expectedDate: 'asc' }
-      });
+          orderBy: { expectedDate: 'asc' },
+          skip,
+          take: limitNum
+        }),
+        prisma.harvest.count({ where })
+      ]);
 
-      res.json({ harvests });
+      res.json({
+        harvests,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          pages: Math.ceil(total / limitNum)
+        }
+      });
     } catch (error) {
       logger.error('Get harvests error:', error);
       res.status(500).json({ error: 'Failed to fetch harvests' });
@@ -266,7 +297,8 @@ export class HarvestController {
         orderBy: [
           { priority: 'desc' },
           { createdAt: 'desc' }
-        ]
+        ],
+        take: 100
       });
 
       res.json({ alerts });
@@ -289,7 +321,8 @@ export class HarvestController {
         where: {
           farmerId,
           status: { in: ['PLANNED', 'GROWING'] }
-        }
+        },
+        take: 50
       });
 
       // Find opportunities for each harvest
@@ -326,6 +359,20 @@ export class HarvestController {
       const { status, actualDate } = req.body;
       const farmerId = req.user!.userId;
 
+      // Validate status against allowlist
+      const validStatuses = ['PLANNED', 'GROWING', 'READY', 'HARVESTED', 'SOLD', 'CANCELLED'];
+      if (!status || !validStatuses.includes(status)) {
+        return res.status(400).json({ error: 'Invalid status value' });
+      }
+
+      // Validate actualDate if provided
+      if (actualDate) {
+        const parsedDate = new Date(actualDate);
+        if (isNaN(parsedDate.getTime())) {
+          return res.status(400).json({ error: 'Invalid actualDate' });
+        }
+      }
+
       const harvest = await prisma.harvest.findFirst({
         where: { id, farmerId }
       });
@@ -343,9 +390,12 @@ export class HarvestController {
         }
       });
 
-      // If harvested or sold, update forecast accuracy
+      // If sold, update forecast accuracy with validated price
       if (status === 'SOLD' && req.body.actualPrice) {
-        await this.updateForecastAccuracy(id, req.body.actualPrice);
+        const parsedActualPrice = parseFloat(req.body.actualPrice);
+        if (!isNaN(parsedActualPrice) && parsedActualPrice > 0) {
+          await this.updateForecastAccuracy(id, parsedActualPrice);
+        }
       }
 
       res.json({ harvest: updated });
@@ -383,7 +433,7 @@ export class HarvestController {
         type: 'NEW_SUPPLY',
         priority: 'MEDIUM',
         title: `New ${harvest.cropType} Available`,
-        message: `${harvest.quantity} ${harvest.unit} of ${harvest.quality || ''} ${harvest.cropType} available on ${harvest.expectedDate.toLocaleDateString()}`,
+        message: `${harvest.quantity} ${harvest.unit} of ${harvest.quality || ''} ${harvest.cropType} available on ${new Date(harvest.expectedDate as string).toLocaleDateString()}`,
         targetBuyers: [buyer.buyerId],
         cropType: harvest.cropType,
         affectedRegions: [harvest.farmLocation],

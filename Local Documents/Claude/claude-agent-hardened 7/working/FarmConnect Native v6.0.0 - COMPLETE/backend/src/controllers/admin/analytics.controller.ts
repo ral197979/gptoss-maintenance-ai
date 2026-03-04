@@ -368,6 +368,8 @@ export class AnalyticsController {
       
       let data: unknown;
       
+      const exportLimit = 10000;
+
       switch (type) {
         case 'users':
           data = await prisma.user.findMany({
@@ -379,21 +381,25 @@ export class AnalyticsController {
               role: true,
               status: true,
               createdAt: true
-            }
+            },
+            take: exportLimit
           });
           break;
-          
+
         case 'orders':
           data = await prisma.order.findMany({
             include: {
               user: { select: { email: true, firstName: true, lastName: true } },
               items: { include: { product: { select: { name: true } } } }
-            }
+            },
+            take: exportLimit
           });
           break;
-          
+
         case 'products':
-          data = await prisma.product.findMany();
+          data = await prisma.product.findMany({
+            take: exportLimit
+          });
           break;
           
         default:

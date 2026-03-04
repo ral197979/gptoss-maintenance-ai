@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.23.0",
+  "version": "6.24.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,8 +8,7 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "refreshToken try/catch, Stripe + crypto top-level imports, security audit log with data",
-    "Products page error state, notification emoji removed, 6 spinners with role=status",
-    "146 total improvements completed across 23 releases"
+    "Admin routes created + registered, harvest controller hardened (8 fixes), export data limits",
+    "155 total improvements completed across 25 releases"
   ]
 }

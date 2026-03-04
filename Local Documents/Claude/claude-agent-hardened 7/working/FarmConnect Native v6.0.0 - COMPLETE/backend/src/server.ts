@@ -14,6 +14,7 @@ import userRoutes from './routes/user.routes';
 import currencyRoutes from './routes/currency.routes';
 import harvestRoutes from './routes/harvest.routes';
 import fintechRoutes from './routes/fintech.routes';
+import adminRoutes from './routes/admin.routes';
 
 // Import middleware
 import { errorHandler } from './middleware/errorHandler';
@@ -176,6 +177,7 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/currency', currencyRoutes);
 app.use('/api/v1/harvests', harvestRoutes);
 app.use('/api/v1/fintech', fintechRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // Backward compatibility - redirect /api/* to /api/v1/*
 app.use('/api/auth', authRoutes);
@@ -186,6 +188,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/currency', currencyRoutes);
 app.use('/api/harvests', harvestRoutes);
 app.use('/api/fintech', fintechRoutes);
+app.use('/api/admin', adminRoutes);
 
 // ========================================
 // ERROR HANDLING

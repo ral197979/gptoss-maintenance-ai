@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.23.0
+# IMPROVEMENTS.md - FarmConnect Native v6.24.0
 
 Ranked by impact, descending.
 
@@ -126,6 +126,14 @@ Ranked by impact, descending.
 - [x] **Backend: logger.error error object passthrough (30 calls)** - Added error object as second argument to all 30 `logger.error()` calls that were missing it across order.controller.ts (6), harvest.controller.ts (7), analytics.controller.ts (5), two-factor.controller.ts (6), auction.service.ts (1), subscription.service.ts (1), file-upload.service.ts (2), cloud-storage.service.ts (1), gcash.service.ts (1). Stack traces now captured in all production logs.
 - [x] **Backend: silent catch block logging (4 catches)** - Added logger.warn/error to 4 silent catch blocks: websocket.service.ts auth (logger.warn), websocket.service.ts bid (logger.error), social-auth.service.ts Facebook token (logger.error), auth.controller.ts refresh token (logger.warn).
 - [x] **Backend: currency amount validation** - Added `isNaN()` + positive-value guards on `Number(amount)` in convertCurrency and getMultipleConversions endpoints. Returns 400 on invalid amount.
+- [x] **Backend: admin routes registration** - Created admin.routes.ts with authenticate + authorize('ADMIN') middleware and registered in server.ts at `/api/v1/admin` and `/api/admin`. Analytics controller endpoints (dashboard, users, fintech, sales, export) were previously unreachable.
+- [x] **Backend: harvest status allowlist validation** - Added status allowlist (`PLANNED`, `GROWING`, `READY`, `HARVESTED`, `SOLD`, `CANCELLED`) to updateStatus endpoint. Returns 400 on invalid status.
+- [x] **Backend: harvest actualDate/actualPrice validation** - Added `isNaN(getTime())` guard on actualDate and `parseFloat` + `isNaN` + positive guard on actualPrice in updateStatus. Prevents invalid dates and prices from corrupting forecast accuracy.
+- [x] **Backend: harvest createHarvest input sanitization** - Added `String().slice()` length limits on cropType (100), cropVariety (100), farmLocation (200), quality (50), unit (20). Added expectedDate `isNaN(getTime())` guard. Added Array.isArray guard on certifications.
+- [x] **Backend: harvest getHarvests pagination** - Added safe `parseInt` + `isNaN` + clamp pagination (page/limit) to getHarvests with `Promise.all` count query and pagination response object.
+- [x] **Backend: harvest getAlerts/getAggregationOpportunities take limits** - Added `take: 100` to getAlerts and `take: 50` to getAggregationOpportunities farmer harvests query to prevent unbounded results.
+- [x] **Backend: harvest notifyBuyers date fix** - Fixed `.toLocaleDateString()` call on unknown type by wrapping in `new Date()` constructor.
+- [x] **Backend: analytics exportData pagination** - Added `take: 10000` limit to all three findMany calls (users, orders, products) in exportData to prevent unbounded result sets.
 
 ## Pending
 
