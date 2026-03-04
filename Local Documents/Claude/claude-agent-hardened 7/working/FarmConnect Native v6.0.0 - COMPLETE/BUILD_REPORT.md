@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.5.0
+# BUILD_REPORT.md - FarmConnect Native v6.6.0
 
 ## Build Status: PASS
 
@@ -41,6 +41,33 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.6.0
+
+### Security
+
+1. **Harvest controller type safety** - Replaced `Request` with `AuthRequest`, fixed 7 `req.user.id` to `req.user!.userId` (was referencing wrong property from auth middleware).
+2. **Error response sanitization** - Removed `error.message` leaks from upload controller (5 catches), currency controller (4 catches), payment controller (1 catch). All now return generic messages.
+
+### Accessibility
+
+1. **Checkout autoComplete** - Added autoComplete attributes on all 5 shipping form inputs (street-address, address-level2, address-level1, postal-code, country-name).
+2. **Skip-to-content link** - Added visually hidden skip link in layout that shows on focus, with `id="main-content"` on main element.
+3. **Harvest form accessibility** - Added htmlFor/id pairings on all 7 harvest form fields.
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/controllers/harvest/harvest.controller.ts | AuthRequest typing, req.user!.userId fix |
+| backend/src/controllers/upload.controller.ts | Error response sanitization (5 catches) |
+| backend/src/controllers/currency.controller.ts | Error response sanitization (4 catches) |
+| backend/src/controllers/payment.controller.ts | Error response sanitization (1 catch + catch cleanup) |
+| frontend/src/app/checkout/page.tsx | autoComplete on 5 shipping inputs |
+| frontend/src/app/layout.tsx | Skip-to-content link, id="main-content" |
+| frontend/src/app/harvest/page.tsx | htmlFor/id on 7 form fields |
 
 ---
 

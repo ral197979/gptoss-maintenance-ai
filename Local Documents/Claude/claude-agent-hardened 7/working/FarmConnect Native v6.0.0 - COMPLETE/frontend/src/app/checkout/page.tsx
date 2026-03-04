@@ -113,6 +113,7 @@ export default function CheckoutPage() {
                       id="shipping-street"
                       type="text"
                       required
+                      autoComplete="street-address"
                       value={shippingAddress.street}
                       onChange={(e) => setShippingAddress({ ...shippingAddress, street: e.target.value })}
                       className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
@@ -129,6 +130,7 @@ export default function CheckoutPage() {
                         id="shipping-city"
                         type="text"
                         required
+                        autoComplete="address-level2"
                         value={shippingAddress.city}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
                         className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
@@ -143,6 +145,7 @@ export default function CheckoutPage() {
                         id="shipping-state"
                         type="text"
                         required
+                        autoComplete="address-level1"
                         value={shippingAddress.state}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, state: e.target.value })}
                         className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
@@ -159,6 +162,7 @@ export default function CheckoutPage() {
                         id="shipping-zip"
                         type="text"
                         required
+                        autoComplete="postal-code"
                         value={shippingAddress.zipCode}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, zipCode: e.target.value })}
                         className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
@@ -173,6 +177,7 @@ export default function CheckoutPage() {
                         id="shipping-country"
                         type="text"
                         required
+                        autoComplete="country-name"
                         value={shippingAddress.country}
                         onChange={(e) => setShippingAddress({ ...shippingAddress, country: e.target.value })}
                         className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"

@@ -20,8 +20,8 @@ export const uploadController = {
         success: true,
         data: result,
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'File operation failed' });
     }
   },
 
@@ -43,8 +43,8 @@ export const uploadController = {
         success: true,
         data: results,
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'File operation failed' });
     }
   },
 
@@ -67,8 +67,8 @@ export const uploadController = {
         success: true,
         data: result,
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'File operation failed' });
     }
   },
 
@@ -89,8 +89,8 @@ export const uploadController = {
         success: true,
         message: 'File deleted successfully',
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'File operation failed' });
     }
   },
 
@@ -111,8 +111,8 @@ export const uploadController = {
         success: true,
         url,
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'File operation failed' });
     }
   },
 };

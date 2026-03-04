@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.5.0
+# IMPROVEMENTS.md - FarmConnect Native v6.6.0
 
 Ranked by impact, descending.
 
@@ -42,6 +42,11 @@ Ranked by impact, descending.
 - [x] **Accessibility: role=alert on errors** - Added role="alert" to all 7 error banners across login, register, checkout, dashboard, fintech, profile, harvest pages.
 - [x] **CartDrawer: Escape key** - Added keyboard listener to close cart drawer on Escape key press.
 - [x] **CartDrawer: aria-labels** - Added aria-labels to close, decrease, increase, and remove buttons. Added disabled styling.
+- [x] **Checkout autoComplete** - Added autoComplete attributes (street-address, address-level2, address-level1, postal-code, country-name) on all 5 shipping form inputs.
+- [x] **Skip-to-content link** - Added visually hidden skip link in layout that shows on focus, with id="main-content" on main element.
+- [x] **Harvest form accessibility** - Added htmlFor/id pairings on all 7 harvest form fields (crop type, variety, quantity, unit, date, location, quality grade).
+- [x] **Backend: harvest controller type safety** - Replaced Request with AuthRequest, fixed 7 `req.user.id` to `req.user!.userId` (was referencing wrong property name from auth middleware).
+- [x] **Backend: error response sanitization** - Removed error.message leaks from upload controller (5 catches), currency controller (4 catches), payment controller (1 catch). All now return generic messages.
 
 ## Pending
 

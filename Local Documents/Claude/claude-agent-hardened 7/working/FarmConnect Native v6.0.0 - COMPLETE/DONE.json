@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.5.0",
+  "version": "6.6.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,12 +8,11 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: authorize('ADMIN') on payment refund endpoint",
-    "Backend: fintech controller - 14 (req as any) replaced with typed AuthRequest, error responses sanitized",
-    "Backend: file-upload service console.error replaced with logger, as any fixed",
-    "Frontend: htmlFor/id and autoComplete on login and register forms",
-    "Frontend: role=alert on all 7 error banners",
-    "Frontend: CartDrawer Escape key, aria-labels, disabled button styling",
-    "39 total improvements completed across 5 releases"
+    "Backend: harvest controller AuthRequest typing, 7 req.user.id -> req.user!.userId",
+    "Backend: error response sanitization - upload (5), currency (4), payment (1) catches sanitized",
+    "Frontend: autoComplete on 5 checkout shipping inputs",
+    "Frontend: skip-to-content link in layout with id=main-content on main",
+    "Frontend: htmlFor/id on all 7 harvest form fields",
+    "45 total improvements completed across 6 releases"
   ]
 }

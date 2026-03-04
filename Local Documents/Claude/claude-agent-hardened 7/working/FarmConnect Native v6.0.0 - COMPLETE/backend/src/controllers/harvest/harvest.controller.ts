@@ -1,4 +1,5 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { AuthRequest } from '../../middleware/auth.middleware';
 import prisma from '../../lib/prisma';
 import { priceForecastingService } from '../../services/ai/price-forecasting.service';
 import { aggregationService } from '../../services/ai/aggregation.service';
@@ -10,9 +11,9 @@ export class HarvestController {
    * Create new harvest entry
    * POST /api/harvests
    */
-  async createHarvest(req: Request, res: Response) {
+  async createHarvest(req: AuthRequest, res: Response) {
     try {
-      const farmerId = req.user.id; // From auth middleware
+      const farmerId = req.user!.userId; // From auth middleware
       const harvestData = req.body;
 
       // Validate input
@@ -103,9 +104,9 @@ export class HarvestController {
    * Get all harvests for farmer
    * GET /api/harvests
    */
-  async getHarvests(req: Request, res: Response) {
+  async getHarvests(req: AuthRequest, res: Response) {
     try {
-      const farmerId = req.user.id;
+      const farmerId = req.user!.userId;
       const { status, cropType } = req.query;
 
       const where: any = { farmerId };
@@ -137,10 +138,10 @@ export class HarvestController {
    * Get detailed forecast for specific harvest
    * GET /api/harvests/:id/forecast
    */
-  async getForecast(req: Request, res: Response) {
+  async getForecast(req: AuthRequest, res: Response) {
     try {
       const { id } = req.params;
-      const farmerId = req.user.id;
+      const farmerId = req.user!.userId;
 
       const harvest = await prisma.harvest.findFirst({
         where: { id, farmerId },
@@ -197,10 +198,10 @@ export class HarvestController {
    * Join aggregation group
    * POST /api/harvests/:id/join-aggregation
    */
-  async joinAggregation(req: Request, res: Response) {
+  async joinAggregation(req: AuthRequest, res: Response) {
     try {
       const { id } = req.params;
-      const farmerId = req.user.id;
+      const farmerId = req.user!.userId;
 
       const harvest = await prisma.harvest.findFirst({
         where: { id, farmerId }
@@ -244,9 +245,9 @@ export class HarvestController {
    * Get market alerts
    * GET /api/harvests/alerts
    */
-  async getAlerts(req: Request, res: Response) {
+  async getAlerts(req: AuthRequest, res: Response) {
     try {
-      const farmerId = req.user.id;
+      const farmerId = req.user!.userId;
 
       const alerts = await prisma.marketAlert.findMany({
         where: {
@@ -273,9 +274,9 @@ export class HarvestController {
    * Get aggregation opportunities
    * GET /api/harvests/aggregation-opportunities
    */
-  async getAggregationOpportunities(req: Request, res: Response) {
+  async getAggregationOpportunities(req: AuthRequest, res: Response) {
     try {
-      const farmerId = req.user.id;
+      const farmerId = req.user!.userId;
 
       // Get farmer's harvests
       const harvests = await prisma.harvest.findMany({
@@ -313,11 +314,11 @@ export class HarvestController {
    * Update harvest status
    * PATCH /api/harvests/:id/status
    */
-  async updateStatus(req: Request, res: Response) {
+  async updateStatus(req: AuthRequest, res: Response) {
     try {
       const { id } = req.params;
       const { status, actualDate } = req.body;
-      const farmerId = req.user.id;
+      const farmerId = req.user!.userId;
 
       const harvest = await prisma.harvest.findFirst({
         where: { id, farmerId }

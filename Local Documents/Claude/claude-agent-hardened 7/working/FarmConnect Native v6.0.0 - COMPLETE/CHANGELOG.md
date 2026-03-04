@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.6.0] - 2026-03-04
+
+### Security
+
+- **Harvest controller type safety** - Replaced `Request` with `AuthRequest`, fixed 7 `req.user.id` to `req.user!.userId` (wrong property from JWT payload).
+- **Error response sanitization** - Removed `error.message` leaks from upload (5), currency (4), and payment (1) controllers.
+
+### Added
+
+- **Checkout autoComplete** - Shipping form inputs use `autoComplete` attributes for browser autofill.
+- **Skip-to-content link** - Visible-on-focus link to skip header navigation.
+- **Harvest form accessibility** - All 7 form fields have `htmlFor`/`id` pairings.
+
+---
+
 ## [6.5.0] - 2026-03-04
 
 ### Security

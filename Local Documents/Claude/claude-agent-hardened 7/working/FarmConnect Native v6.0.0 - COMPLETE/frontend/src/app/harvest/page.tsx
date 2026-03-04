@@ -131,8 +131,9 @@ export default function HarvestForecastPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Crop Type *</label>
+                  <label htmlFor="harvest-crop-type" className="block text-sm font-medium text-gray-700 mb-1">Crop Type *</label>
                   <select
+                    id="harvest-crop-type"
                     required
                     value={formData.cropType}
                     onChange={(e) => setFormData({...formData, cropType: e.target.value})}
@@ -153,8 +154,9 @@ export default function HarvestForecastPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Variety (Optional)</label>
+                  <label htmlFor="harvest-variety" className="block text-sm font-medium text-gray-700 mb-1">Variety (Optional)</label>
                   <input
+                    id="harvest-variety"
                     type="text"
                     value={formData.cropVariety}
                     onChange={(e) => setFormData({...formData, cropVariety: e.target.value})}
@@ -164,9 +166,10 @@ export default function HarvestForecastPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Expected Quantity *</label>
+                  <label htmlFor="harvest-quantity" className="block text-sm font-medium text-gray-700 mb-1">Expected Quantity *</label>
                   <div className="flex gap-2">
                     <input
+                      id="harvest-quantity"
                       type="number"
                       required
                       min="1"
@@ -176,6 +179,8 @@ export default function HarvestForecastPage() {
                       className="input-field flex-1"
                     />
                     <select
+                      id="harvest-unit"
+                      aria-label="Unit of measurement"
                       value={formData.unit}
                       onChange={(e) => setFormData({...formData, unit: e.target.value})}
                       className="input-field w-28"
@@ -189,8 +194,9 @@ export default function HarvestForecastPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Expected Harvest Date *</label>
+                  <label htmlFor="harvest-date" className="block text-sm font-medium text-gray-700 mb-1">Expected Harvest Date *</label>
                   <input
+                    id="harvest-date"
                     type="date"
                     required
                     value={formData.expectedDate}
@@ -201,8 +207,9 @@ export default function HarvestForecastPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Farm Location *</label>
+                  <label htmlFor="harvest-location" className="block text-sm font-medium text-gray-700 mb-1">Farm Location *</label>
                   <input
+                    id="harvest-location"
                     type="text"
                     required
                     value={formData.farmLocation}
@@ -213,8 +220,9 @@ export default function HarvestForecastPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Quality Grade</label>
+                  <label htmlFor="harvest-quality" className="block text-sm font-medium text-gray-700 mb-1">Quality Grade</label>
                   <select
+                    id="harvest-quality"
                     value={formData.quality}
                     onChange={(e) => setFormData({...formData, quality: e.target.value})}
                     className="input-field"

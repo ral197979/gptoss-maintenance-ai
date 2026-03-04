@@ -101,11 +101,11 @@ export const createPayment = async (req: AuthRequest, res: Response) => {
       message: 'Payment created successfully',
       data: payment,
     });
-  } catch (error: any) {
+  } catch {
     logger.error('Payment creation error');
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to create payment',
+      message: 'Failed to create payment',
     });
   }
 };
@@ -143,7 +143,7 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
         providerStatus,
       },
     });
-  } catch (error: any) {
+  } catch {
     logger.error('Payment verification error');
     res.status(500).json({
       success: false,
@@ -189,7 +189,7 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
     }
 
     res.json({ received: true });
-  } catch (error: any) {
+  } catch {
     logger.error('Stripe webhook error');
     res.status(500).json({
       success: false,
@@ -221,7 +221,7 @@ export const handleGCashWebhook = async (req: Request, res: Response) => {
     }
 
     res.json({ received: true });
-  } catch (error: any) {
+  } catch {
     logger.error('GCash webhook error');
     res.status(500).json({
       success: false,
@@ -252,7 +252,7 @@ export const handlePayMayaWebhook = async (req: Request, res: Response) => {
     }
 
     res.json({ received: true });
-  } catch (error: any) {
+  } catch {
     logger.error('PayMaya webhook error');
     res.status(500).json({
       success: false,
@@ -297,7 +297,7 @@ export const refundPayment = async (req: AuthRequest, res: Response) => {
       message: 'Refund processed successfully',
       data: refund,
     });
-  } catch (error: any) {
+  } catch {
     logger.error('Refund error');
     res.status(500).json({
       success: false,
