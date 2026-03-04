@@ -1,3 +1,17 @@
+## [2.51.0] — 2026-03-04 — Vendors/Buildings Validation, Asset Cards & Dialog ARIA
+
+### Accessibility
+
+- **Asset grid card keyboard access** — Added `role="button"`, `tabIndex={0}`, `aria-label="View asset: {name} ({tag})"`, and `onKeyDown` handler (Enter/Space) to asset grid cards. Cards are now fully keyboard-navigable and screen reader accessible.
+- **Shortcuts dialog ARIA** — Added `aria-modal="true"` and `aria-labelledby="shortcuts-title"` to the keyboard shortcuts dialog in AppShell. Screen readers now properly announce the dialog as modal with its title.
+
+### Security
+
+- **Vendors PATCH validation** — Added express-validator to PATCH `/api/vendors/:id`: `name` 1-200 chars, `email` must be valid format, `rating` must be 0-5 (float), `insurance_expiry` must be ISO 8601 date. Matches the POST route validators.
+- **Buildings POST validation** — Added express-validator to POST `/api/buildings`: `name` required (max 200 chars), `sqft` must be >= 0, `floors` must be >= 0 (integer), `year_built` must be 1800-2100, `type` max 100 chars. Replaces manual `if (!name)` check.
+
+---
+
 ## [2.50.0] — 2026-03-04 — Pagination, Vendors Card & Inventory Validation
 
 ### Accessibility

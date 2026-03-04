@@ -249,7 +249,7 @@ export default function AppShell() {
             {sidebarOpen && (
               <div>
                 <h1 className="text-base font-bold tracking-tight">FacilityHub Pro</h1>
-                <p className="text-[10px] text-slate-400 font-mono">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.50.0'} Enterprise</p>
+                <p className="text-[10px] text-slate-400 font-mono">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.51.0'} Enterprise</p>
               </div>
             )}
             <button
@@ -438,9 +438,9 @@ export default function AppShell() {
       {/* Keyboard shortcuts dialog */}
       {shortcutsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShortcutsOpen(false)}>
-          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-2xl w-full max-w-sm mx-4" onClick={e => e.stopPropagation()} role="dialog" aria-label="Keyboard shortcuts">
+          <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl shadow-2xl w-full max-w-sm mx-4" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 dark:border-slate-700">
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Keyboard Shortcuts</h2>
+              <h2 id="shortcuts-title" className="text-sm font-semibold text-gray-900 dark:text-white">Keyboard Shortcuts</h2>
               <button onClick={() => setShortcutsOpen(false)} className="p-1 hover:bg-gray-100 dark:hover:bg-slate-700 rounded" aria-label="Close"><X className="w-4 h-4" /></button>
             </div>
             <div className="px-5 py-3 space-y-2 text-sm">

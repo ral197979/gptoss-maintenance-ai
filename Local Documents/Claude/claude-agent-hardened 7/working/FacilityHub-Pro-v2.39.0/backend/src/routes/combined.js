@@ -161,8 +161,15 @@ vendorsRouter.post('/', useVend, validateVendor, auditMiddleware('create','vendo
   } catch(err) { next(err); }
 });
 
-vendorsRouter.patch('/:id', useVend, auditMiddleware('edit','vendors'), async (req, res, next) => {
+vendorsRouter.patch('/:id', useVend, [
+  body('name').optional().trim().isLength({ min: 1, max: 200 }).withMessage('Name must be 1-200 characters'),
+  body('email').optional({ checkFalsy: true }).isEmail().normalizeEmail().withMessage('Invalid email'),
+  body('rating').optional({ checkFalsy: true }).isFloat({ min: 0, max: 5 }).withMessage('Rating must be 0-5'),
+  body('insurance_expiry').optional({ checkFalsy: true }).isISO8601().withMessage('Invalid date format'),
+], auditMiddleware('edit','vendors'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['name','contact_name','email','phone','address','city','state','specialty',
                      'rating','response_time','completion_rate','is_active','certifications','insurance_expiry'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
@@ -402,10 +409,17 @@ buildingsRouter.get('/', authenticate, async (req, res, next) => {
     res.json(rows);
   } catch(err) { next(err); }
 });
-buildingsRouter.post('/', authenticate, requireRole('admin','facility_manager','operations_manager'), async (req, res, next) => {
+buildingsRouter.post('/', authenticate, requireRole('admin','facility_manager','operations_manager'), [
+  body('name').notEmpty().trim().isLength({ max: 200 }).withMessage('Building name required (max 200 chars)'),
+  body('sqft').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Square footage must be >= 0'),
+  body('floors').optional({ checkFalsy: true }).isInt({ min: 0 }).withMessage('Floors must be >= 0'),
+  body('year_built').optional({ checkFalsy: true }).isInt({ min: 1800, max: 2100 }).withMessage('Year must be 1800-2100'),
+  body('type').optional().trim().isLength({ max: 100 }).withMessage('Type max 100 characters'),
+], async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { name, address, city, state, zip, sqft, floors, year_built, type } = req.body;
-    if (!name) return res.status(400).json({ error: 'name is required' });
     const { rows } = await query(
       `INSERT INTO buildings (name,address,city,state,zip,sqft,floors,year_built,type,organization_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
       [name, address||null, city||null, state||null, zip||null, sqft||null, floors||null, year_built||null, type||null, req.orgId]

@@ -1,36 +1,45 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.50.0
+# BUILD_REPORT.md — FacilityHub Pro v2.51.0
 
 ## Summary
 
-Twelfth iteration: Pagination component accessibility (affects all listing pages), Vendors grid card keyboard access, and Inventory PATCH express-validator.
+Thirteenth iteration: Vendors PATCH and Buildings POST backend validation, Asset grid card keyboard accessibility, and Shortcuts dialog ARIA improvements.
 
 ---
 
 ## What Changed
 
-### Accessibility — Pagination Component (shared)
-
-| Change | File |
-|--------|------|
-| Wrapped in `<nav aria-label="Pagination">` | `shared/index.jsx` |
-| `aria-label="Previous page"` on Prev button | `shared/index.jsx` |
-| `aria-label="Next page"` on Next button | `shared/index.jsx` |
-| `aria-label="Page N"` + `aria-current="page"` on page buttons | `shared/index.jsx` |
-
-### Accessibility — Vendors Grid Card
-
-| Change | File |
-|--------|------|
-| Added `role="button"`, `tabIndex={0}`, `aria-label`, `onKeyDown` | `VendorsPage.jsx` |
-
-### Backend Validation — Inventory PATCH
+### Backend Validation — Vendors PATCH
 
 | Field | Validation | File |
 |-------|-----------|------|
-| `quantity`, `min_quantity`, `max_quantity` | `isInt({ min: 0 })` | `combined.js` |
-| `unit_cost` | `isFloat({ min: 0 })` | `combined.js` |
-| `reorder_point`, `lead_time_days` | `isInt({ min: 0 })` | `combined.js` |
-| `name` | `trim().isLength({ max: 200 })` | `combined.js` |
+| `name` | `trim().isLength({ min: 1, max: 200 })` | `combined.js` |
+| `email` | `isEmail().normalizeEmail()` | `combined.js` |
+| `rating` | `isFloat({ min: 0, max: 5 })` | `combined.js` |
+| `insurance_expiry` | `isISO8601()` | `combined.js` |
+
+### Backend Validation — Buildings POST
+
+| Field | Validation | File |
+|-------|-----------|------|
+| `name` | `notEmpty().trim().isLength({ max: 200 })` | `combined.js` |
+| `sqft` | `isFloat({ min: 0 })` | `combined.js` |
+| `floors` | `isInt({ min: 0 })` | `combined.js` |
+| `year_built` | `isInt({ min: 1800, max: 2100 })` | `combined.js` |
+| `type` | `trim().isLength({ max: 100 })` | `combined.js` |
+
+### Accessibility — Asset Grid Cards
+
+| Change | File |
+|--------|------|
+| Added `role="button"`, `tabIndex={0}`, `aria-label`, `onKeyDown` | `AssetsPage.jsx` |
+
+### Accessibility — Shortcuts Dialog ARIA
+
+| Change | File |
+|--------|------|
+| Added `aria-modal="true"` | `AppShell.jsx` |
+| Added `aria-labelledby="shortcuts-title"` | `AppShell.jsx` |
+| Added `id="shortcuts-title"` to h2 | `AppShell.jsx` |
 
 ---
 
@@ -38,7 +47,7 @@ Twelfth iteration: Pagination component accessibility (affects all listing pages
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (4.35s, zero errors) |
+| Frontend build | Pass (3.60s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

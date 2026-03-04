@@ -600,7 +600,8 @@ export default function AssetsPage() {
             {isLoading
               ? Array.from({ length: 8 }, (_, i) => <div key={i} className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 h-48 animate-pulse" />)
               : assets.map(a => (
-                <div key={a.id} onClick={() => setSelected(a)}
+                <div key={a.id} role="button" tabIndex={0} aria-label={`View asset: ${a.name} (${a.asset_tag})`}
+                  onClick={() => setSelected(a)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(a);}}}
                   className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-4 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600 transition-all cursor-pointer">
                   <div className="flex items-start justify-between mb-2">
                     <div>

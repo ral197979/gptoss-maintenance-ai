@@ -1,17 +1,18 @@
 {
   "status": "done",
-  "version": "2.50.0",
+  "version": "2.51.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 4.35s, zero errors",
+    "Frontend build: 3.60s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Pagination: nav wrapper, aria-label on all buttons, aria-current on active page",
-    "Vendors: grid cards now keyboard-navigable with role=button, tabIndex, onKeyDown",
-    "Inventory PATCH: express-validator for quantity/cost/reorder fields >= 0"
+    "Vendors PATCH: express-validator for name/email/rating/insurance_expiry",
+    "Buildings POST: express-validator for name/sqft/floors/year_built/type",
+    "Asset grid cards: role=button, tabIndex, aria-label, onKeyDown for keyboard access",
+    "Shortcuts dialog: aria-modal=true, aria-labelledby for screen reader announcement"
   ]
 }
