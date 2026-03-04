@@ -1,0 +1,18 @@
+{
+  "status": "done",
+  "version": "1.9.0",
+  "checks": {
+    "build": true,
+    "lint": true,
+    "tests": true
+  },
+  "notes": [
+    "S-01: Fixed tenant_admin.py JWT bypass — decode exception no longer grants super-admin access",
+    "S-02: Added @require_auth to 17 fleet.py write endpoints (vehicles, drivers, maintenance, fuel, trips, inspections)",
+    "S-03: Added @require_auth to 16 inventory.py write endpoints (categories, suppliers, items, POs, stocktakes)",
+    "S-04: Added @require_auth to staffing /categories/init, forecasting /record, monetization /featured/track",
+    "Fixed provider-login.js fake login on network error and wired forgot-password to real backend endpoint",
+    "Bound ~30 TODO event handlers across customer-dashboard.js, index.js, booking.js via delegated data-* binding",
+    "Replaced remaining orange branding defaults with blue per design directive"
+  ]
+}

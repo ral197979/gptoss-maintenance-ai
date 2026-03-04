@@ -1,0 +1,39 @@
+# Improvements — Ranked by Impact
+
+## [DONE] 1. Fix JS template design violations (rounded-full, shadow-primary, fw800) — 8 files
+## [DONE] 2. Remove phone frame glow, glassmorphism, bubble UI from 32 HTML pages
+## [DONE] 3. Remove scanline CRT overlay, green hacker accent, mono font abuse from admin pages
+## [DONE] 4. Fix missing <body> tag in provider-login.html
+## [DONE] 5. Clean up 4 orphaned JS files (app.js, dynamic-*.js, regional-pricing-client.js)
+## [DONE] 6. Fix radial gradient decorations, orange glow shadows across 8 pages
+## [DONE] 7. Remove 8 hardcoded teal rgba(45,212,191) values bypassing CSS variable system
+## [DONE] 8. Remove glassmorphism backdrop-filter from video-call.html
+## [DONE] 9. Replace vibrant gradients (amber, green, purple) with solid colors
+## [DONE] 10. Replace purple status badges and tier colors with blue/slate variants
+## [DONE] 11. Replace non-semantic amber colors with blue variants
+## [DONE] 12. Remove all emoji characters from UI
+## [DONE] 13. Add try/catch network error handling to 6 JS API utility functions
+## [DONE] 14. Convert 15+ bare print() to proper logging across 7 backend modules
+## [DONE] 15. Fix version consistency (VERSION file → app.py, health endpoint)
+## [DONE] 16. Fix TestingConfig SQLite pool_size incompatibility
+## [DONE] 17. Add accessibility: alt attributes on dynamic images, aria-labels on modal close buttons
+## [DONE] 18. Fix provider-login.js event binding bug (handleLogin(event) → handleLogin(e))
+## [DONE] 19. Archive 33 legacy markdown files from project root to docs/archive/
+## [DONE] 20. Remove _ARCHIVED and _unused JS directories (240KB dead code)
+## [DONE] 21. Remove stale instance/test.db (1.4MB)
+## [DONE] 22. Update .gitignore for .env.* pattern coverage
+## [DONE] 23. Fix 173 broken event handlers across 7 pages where inline onclick was removed for CSP but JS bindings were never added (analytics, provider-dashboard, pricing, recurring, provider-login, calendar-settings, swiftfix-premium)
+## [DONE] 24. Add loading state to provider-login submit button
+## [DONE] 25. Fix tenant_admin.py JWT bypass — exception in decode silently granted super-admin access
+## [DONE] 26. Fix provider-login.js fake login on network error — catch block redirected without auth token
+## [DONE] 27. Wire provider-login forgot-password to real backend POST /auth/forgot-password endpoint
+## [DONE] 28. Add @require_auth to all write endpoints in fleet.py (17 POST/PUT/DELETE routes had no authentication)
+## [DONE] 29. Add @require_auth to all write endpoints in inventory.py (16 POST/PUT/DELETE routes had no authentication)
+## [DONE] 30. Add @require_auth to staffing.py /categories/init, forecasting.py /record, monetization.py /featured/track
+## [DONE] 31. Bind ~30 unbound TODO event handlers in customer-dashboard.js, index.js, booking.js using delegated data-* binding
+## [DONE] 32. Fix remaining orange branding defaults (#FB923C) in tenant_admin.py and inventory.py to blue (#3B82F6)
+## [DEFERRED] 33. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 34. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 35. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 36. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 37. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
