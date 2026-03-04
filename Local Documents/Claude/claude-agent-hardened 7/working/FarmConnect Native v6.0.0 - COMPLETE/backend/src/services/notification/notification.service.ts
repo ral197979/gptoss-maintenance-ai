@@ -29,7 +29,6 @@ export interface NotificationPayload {
 
 export class NotificationService {
   // private io?: SocketServer;
-  // private redisClient?: any;
 
   constructor() {
     // Initialize WebSocket when configured

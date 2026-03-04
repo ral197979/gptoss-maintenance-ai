@@ -95,11 +95,19 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 // Helper methods for structured logging
-export const logWithContext = (level: string, message: string, context: any) => {
+export const logWithContext = (level: string, message: string, context: Record<string, unknown>) => {
   logger.log(level, message, { metadata: context });
 };
 
-export const logRequest = (req: any) => {
+interface RequestInfo {
+  method: string;
+  path: string;
+  ip?: string;
+  get: (name: string) => string | undefined;
+  requestId?: string;
+}
+
+export const logRequest = (req: RequestInfo) => {
   logger.http(`${req.method} ${req.path}`, {
     metadata: {
       ip: req.ip,
@@ -109,7 +117,7 @@ export const logRequest = (req: any) => {
   });
 };
 
-export const logError = (error: Error, context?: any) => {
+export const logError = (error: Error, context?: Record<string, unknown>) => {
   logger.error(error.message, {
     metadata: {
       stack: error.stack,

@@ -89,8 +89,8 @@ export const checkDatabaseHealth = async (): Promise<boolean> => {
 
 // Query optimization utilities
 export const optimizedFindMany = async <T>(
-  model: any,
-  options: any,
+  model: { findMany: (args: Record<string, unknown>) => Promise<T[]> },
+  options: Record<string, unknown> & { take?: number },
   cacheKey?: string,
   cacheTTL: number = 300
 ): Promise<T[]> => {

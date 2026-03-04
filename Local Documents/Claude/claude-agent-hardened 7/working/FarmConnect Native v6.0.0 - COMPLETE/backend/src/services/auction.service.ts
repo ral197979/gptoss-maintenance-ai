@@ -22,11 +22,18 @@ interface BidData {
   amount: number;
 }
 
+interface AuctionRecord {
+  id: string;
+  farmerId: string;
+  productId: string;
+  product?: { name: string } | null;
+}
+
 class AuctionService {
   /**
    * Create new auction
    */
-  async createAuction(data: AuctionData): Promise<any> {
+  async createAuction(data: AuctionData): Promise<Record<string, unknown>> {
     const product = await prisma.product.findUnique({
       where: { id: data.productId },
     });
@@ -79,7 +86,7 @@ class AuctionService {
   /**
    * Place bid on auction
    */
-  async placeBid(data: BidData): Promise<any> {
+  async placeBid(data: BidData): Promise<Record<string, unknown>> {
     const auction = await prisma.auction.findUnique({
       where: { id: data.auctionId },
       include: {
@@ -191,7 +198,7 @@ class AuctionService {
   /**
    * Buy now (if option available)
    */
-  async buyNow(auctionId: string, buyerId: string): Promise<any> {
+  async buyNow(auctionId: string, buyerId: string): Promise<Record<string, unknown>> {
     const auction = await prisma.auction.findUnique({
       where: { id: auctionId },
       include: {
@@ -376,7 +383,7 @@ class AuctionService {
     minPrice?: number;
     maxPrice?: number;
     location?: string;
-  }): Promise<any[]> {
+  }): Promise<Record<string, unknown>[]> {
     const where: Record<string, unknown> = {
       status: 'active',
     };
@@ -421,7 +428,7 @@ class AuctionService {
   /**
    * Get auction details
    */
-  async getAuctionDetails(auctionId: string): Promise<any> {
+  async getAuctionDetails(auctionId: string): Promise<Record<string, unknown>> {
     const auction = await prisma.auction.findUnique({
       where: { id: auctionId },
       include: {
@@ -479,7 +486,7 @@ class AuctionService {
   /**
    * Get user's bid history
    */
-  async getUserBidHistory(userId: string): Promise<any[]> {
+  async getUserBidHistory(userId: string): Promise<Record<string, unknown>[]> {
     return await prisma.auctionBid.findMany({
       where: { bidderId: userId },
       include: {
@@ -496,7 +503,7 @@ class AuctionService {
   /**
    * Get user's won auctions
    */
-  async getUserWonAuctions(userId: string): Promise<any[]> {
+  async getUserWonAuctions(userId: string): Promise<Record<string, unknown>[]> {
     return await prisma.auction.findMany({
       where: {
         winnerId: userId,
@@ -562,7 +569,7 @@ class AuctionService {
   private async notifyBidder(
     userId: string,
     type: 'outbid' | 'won' | 'sold' | 'buy_now',
-    auction: any,
+    auction: AuctionRecord,
     amount: number
   ): Promise<void> {
     const messages = {

@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.17.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Auction service type safety** - Created `AuctionRecord` interface. Typed all `Promise<any>` returns (4) and `Promise<any[]>` returns (3) as `Record<string, unknown>`. Typed `notifyBidder` auction param. 8 `any` types removed.
+- **Prisma-optimized generic typing** - Typed `optimizedFindMany` model param as delegate with `findMany`, options as `Record<string, unknown>`. 2 `any` types removed.
+- **Logger utility type safety** - Created `RequestInfo` interface. Typed `logWithContext`/`logError` context params as `Record<string, unknown>`. 3 `any` types removed.
+- **Auth controller JWT typing** - Replaced `let decoded: any` with `unknown`. 1 `any` type removed.
+- **Notification commented code cleanup** - Removed dead `// private redisClient?: any;` code.
+
+---
+
 ## [6.16.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -614,5 +626,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.16.0
+**Current Version:** 6.17.0
 **Status:** Production Ready

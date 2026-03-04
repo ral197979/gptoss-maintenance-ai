@@ -193,7 +193,7 @@ export const refreshToken = async (req: Request, res: Response) => {
   }
 
   // Verify refresh token
-  let decoded: any;
+  let decoded: unknown;
   try {
     decoded = jwt.verify(refreshToken, process.env.JWT_SECRET!);
   } catch (error) {

@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.16.0
+# IMPROVEMENTS.md - FarmConnect Native v6.17.0
 
 Ranked by impact, descending.
 
@@ -103,6 +103,11 @@ Ranked by impact, descending.
 - [x] **Backend: cache.middleware type safety** - Replaced cached response `body: any` with `unknown`, `res.json`/`res.send` body params with `unknown`, `getNestedProperty` param/return with `Record<string, unknown>`/`unknown`, warmAPICache query with `Record<string, string>`. 5 `any` types removed.
 - [x] **Backend: security.middleware sanitize typing** - Replaced `sanitizeObject(obj: any): any` with `(obj: unknown): unknown`, `sanitized: any` with `Record<string, unknown>`, added `Record<string, unknown>` cast for safe object iteration. 3 `any` types removed.
 - [x] **Backend: rateLimiter-enhanced body typing** - Replaced `res.send` body param from `any` to `unknown`. 1 `any` type removed.
+- [x] **Backend: auction.service type safety** - Created `AuctionRecord` interface. Replaced 4 `Promise<any>` returns, 3 `Promise<any[]>` returns, and `auction: any` notifyBidder param with `AuctionRecord`. 8 `any` types removed.
+- [x] **Backend: prisma-optimized generic typing** - Typed `optimizedFindMany` params: `model` as `{ findMany: ... }` delegate, `options` as `Record<string, unknown> & { take?: number }`. 2 `any` types removed.
+- [x] **Backend: logger utility type safety** - Created `RequestInfo` interface for `logRequest`. Typed `logWithContext` context and `logError` context as `Record<string, unknown>`. 3 `any` types removed.
+- [x] **Backend: auth.controller JWT decoded typing** - Replaced `let decoded: any` with `unknown` in refreshToken handler. 1 `any` type removed.
+- [x] **Backend: notification.service commented code cleanup** - Removed commented `// private redisClient?: any;` dead code.
 
 ## Pending
 
