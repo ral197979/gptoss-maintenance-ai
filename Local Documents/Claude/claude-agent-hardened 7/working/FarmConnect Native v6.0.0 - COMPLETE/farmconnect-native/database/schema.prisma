@@ -1,0 +1,562 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  firstName     String
+  lastName      String
+  role          UserRole  @default(CUSTOMER)
+  phone         String?
+  avatar        String?
+  isVerified    Boolean   @default(false)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Relations
+  products      Product[]
+  orders        Order[]
+  reviews       Review[]
+  addresses     Address[]
+  refreshTokens RefreshToken[]
+  preference    UserPreference?
+  harvests      Harvest[] @relation("FarmerHarvests")
+  buyerRequests BuyerRequest[] @relation("BuyerRequests")
+  
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+enum UserRole {
+  CUSTOMER
+  FARMER
+  SUPPLIER
+  ADMIN
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+model Product {
+  id          String         @id @default(uuid())
+  name        String
+  description String
+  category    ProductCategory
+  price       Decimal        @db.Decimal(10, 2)
+  currency    String         @default("USD") // Base currency for this product
+  unit        String         // kg, lbs, pieces, etc.
+  stock       Int
+  images      String[]
+  farmerId    String
+  farmer      User           @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  
+  // Relations
+  orderItems  OrderItem[]
+  reviews     Review[]
+  
+  @@index([farmerId])
+  @@index([category])
+  @@index([isActive])
+  @@index([currency])
+  @@map("products")
+}
+
+enum ProductCategory {
+  VEGETABLES
+  FRUITS
+  GRAINS
+  DAIRY
+  MEAT
+  EGGS
+  SEEDS
+  EQUIPMENT
+  SUPPLIES
+  OTHER
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique
+  customerId      String
+  customer        User        @relation(fields: [customerId], references: [id])
+  status          OrderStatus @default(PENDING)
+  subtotal        Decimal     @db.Decimal(10, 2)
+  tax             Decimal     @db.Decimal(10, 2)
+  shippingCost    Decimal     @db.Decimal(10, 2)
+  total           Decimal     @db.Decimal(10, 2)
+  paymentMethod   String?
+  paymentIntentId String?     @unique
+  shippingAddress String
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  // Relations
+  items           OrderItem[]
+  payment         Payment?
+  
+  @@index([customerId])
+  @@index([status])
+  @@index([orderNumber])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Decimal  @db.Decimal(10, 2)
+  subtotal  Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  orderId         String        @unique
+  order           Order         @relation(fields: [orderId], references: [id])
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("usd")
+  status          PaymentStatus @default(PENDING)
+  stripePaymentId String?       @unique
+  paymentMethod   String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  
+  @@index([orderId])
+  @@index([status])
+  @@map("payments")
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating     Int      // 1-5
+  comment    String?
+  isVerified Boolean  @default(false) // Verified purchase
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  @@unique([productId, userId])
+  @@index([productId])
+  @@index([userId])
+  @@map("reviews")
+}
+
+model Address {
+  id         String  @id @default(uuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String  // Home, Work, Farm, etc.
+  street     String
+  city       String
+  state      String
+  zipCode    String
+  country    String  @default("US")
+  isDefault  Boolean @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  @@index([userId])
+  @@map("addresses")
+}
+
+model ExchangeRate {
+  id            String   @id @default(uuid())
+  baseCurrency  String   // Base currency (e.g., USD)
+  targetCurrency String  // Target currency (e.g., PHP)
+  rate          Decimal  @db.Decimal(18, 8) // Exchange rate with high precision
+  source        String   @default("api") // api, manual, calculated
+  createdAt     DateTime @default(now())
+  
+  @@unique([baseCurrency, targetCurrency, createdAt])
+  @@index([baseCurrency])
+  @@index([targetCurrency])
+  @@index([createdAt])
+  @@map("exchange_rates")
+}
+
+model UserPreference {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currency  String   @default("USD")
+  language  String   @default("en")
+  timezone  String   @default("UTC")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("user_preferences")
+}
+
+// Harvest Management Models
+
+model Harvest {
+  id              String   @id @default(uuid())
+  farmerId        String
+  farmer          User     @relation("FarmerHarvests", fields: [farmerId], references: [id])
+  
+  // Harvest Details
+  cropType        String
+  cropVariety     String?
+  quantity        Float    // in kg or units
+  unit            String   // kg, tons, bushels, etc
+  expectedDate    DateTime
+  actualDate      DateTime?
+  status          HarvestStatus @default(PLANNED)
+  
+  // Location
+  farmLocation    String
+  latitude        Float?
+  longitude       Float?
+  
+  // Quality
+  quality         String?  // Grade A, B, C or Organic, Conventional
+  certifications  String[] // Organic, Fair Trade, etc
+  
+  // Market Intelligence
+  priceForecasts  PriceForecast[]
+  marketAlerts    MarketAlert[]
+  aggregationGroupId String?
+  aggregationGroup AggregationGroup? @relation(fields: [aggregationGroupId], references: [id])
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([cropType])
+  @@index([expectedDate])
+  @@index([status])
+  @@map("harvests")
+}
+
+enum HarvestStatus {
+  PLANNED
+  GROWING
+  READY
+  HARVESTED
+  SOLD
+  CANCELLED
+}
+
+model PriceForecast {
+  id              String   @id @default(uuid())
+  harvestId       String
+  harvest         Harvest  @relation(fields: [harvestId], references: [id], onDelete: Cascade)
+  
+  // Forecast Data
+  forecastDate    DateTime
+  cropType        String
+  
+  // Price Predictions
+  predictedPrice  Float
+  minPrice        Float
+  maxPrice        Float
+  confidence      Float    // 0-100%
+  
+  // Market Conditions
+  supply          Float?   // Expected supply in market
+  demand          Float?   // Expected demand
+  competition     Int?     // Number of similar listings
+  
+  // Recommendations
+  bestSellDate    DateTime
+  bestMarkets     String[] // ["Wholesale", "Retail", "Export"]
+  targetBuyers    String[] // ["Restaurants", "Supermarkets"]
+  
+  // Historical Data
+  historicalAvg   Float?
+  seasonalTrend   String?  // UP, DOWN, STABLE
+  
+  generatedAt     DateTime @default(now())
+  accuracy        Float?   // Updated after actual sale
+  
+  @@index([harvestId])
+  @@index([forecastDate])
+  @@map("price_forecasts")
+}
+
+model AggregationGroup {
+  id              String   @id @default(uuid())
+  name            String
+  cropType        String
+  region          String
+  
+  // Members
+  harvests        Harvest[]
+  farmerIds       String[]
+  
+  // Collective Data
+  totalQuantity   Float
+  avgQuality      String
+  deliveryWindow  DateTime[]
+  
+  // Bargaining Power
+  status          AggregationStatus @default(FORMING)
+  targetBuyers    String[]
+  negotiatedPrice Float?
+  
+  // Market Position
+  marketShare     Float?
+  bargainingScore Int?     // 1-100
+  
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+  
+  @@index([cropType])
+  @@index([region])
+  @@index([status])
+  @@map("aggregation_groups")
+}
+
+enum AggregationStatus {
+  FORMING
+  ACTIVE
+  NEGOTIATING
+  COMPLETED
+  CANCELLED
+}
+
+model MarketAlert {
+  id              String   @id @default(uuid())
+  harvestId       String?
+  harvest         Harvest? @relation(fields: [harvestId], references: [id], onDelete: SetNull)
+  
+  // Alert Details
+  type            AlertType
+  priority        AlertPriority
+  title           String
+  message         String
+  
+  // Target Audience
+  targetFarmers   String[]
+  targetBuyers    String[]
+  
+  // Market Data
+  cropType        String?
+  affectedRegions String[]
+  priceChange     Float?   // Percentage change
+  
+  // Actions
+  actionable      Boolean  @default(true)
+  actionUrl       String?
+  
+  // Status
+  read            Boolean  @default(false)
+  archived        Boolean  @default(false)
+  
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime?
+  
+  @@index([type])
+  @@index([createdAt])
+  @@index([read])
+  @@map("market_alerts")
+}
+
+enum AlertType {
+  PRICE_SPIKE
+  PRICE_DROP
+  HIGH_DEMAND
+  LOW_SUPPLY
+  BEST_TIME_SELL
+  NEW_BUYER
+  NEW_SUPPLY
+  AGGREGATION_OPPORTUNITY
+  WEATHER_IMPACT
+  MARKET_TREND
+}
+
+enum AlertPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model BuyerRequest {
+  id              String   @id @default(uuid())
+  buyerId         String
+  buyer           User     @relation("BuyerRequests", fields: [buyerId], references: [id])
+  
+  // Request Details
+  cropType        String
+  quantity        Float
+  unit            String
+  maxPrice        Float?
+  minQuality      String?
+  
+  // Delivery
+  deliveryLocation String
+  neededBy        DateTime
+  
+  // Matching
+  matchedHarvests String[]
+  status          RequestStatus @default(OPEN)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([buyerId])
+  @@index([cropType])
+  @@index([status])
+  @@map("buyer_requests")
+}
+
+enum RequestStatus {
+  OPEN
+  MATCHED
+  NEGOTIATING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model MarketData {
+  id              String   @id @default(uuid())
+  
+  // Market Info
+  cropType        String
+  region          String
+  date            DateTime
+  
+  // Prices
+  avgPrice        Float
+  minPrice        Float
+  maxPrice        Float
+  
+  // Volume
+  totalSupply     Float
+  totalDemand     Float
+  transactionCount Int
+  
+  // Trends
+  priceChange     Float    // % change from previous period
+  supplyChange    Float
+  demandChange    Float
+  
+  // External Factors
+  weatherImpact   String?
+  seasonalFactor  Float?
+  exportDemand    Float?
+  
+  source          String   // API, Manual, Calculated
+  
+  createdAt       DateTime @default(now())
+  
+  @@unique([cropType, region, date])
+  @@index([cropType])
+  @@index([region])
+  @@index([date])
+  @@map("market_data")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String   // email, sms, push
+  subject   String
+  message   String
+  data      Json?    // Additional data
+  status    NotificationStatus @default(PENDING)
+  sentAt    DateTime?
+  error     String?
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+}
+
+model ApiLog {
+  id         String   @id @default(uuid())
+  service    String   // usda, weather, exchange-rate, etc
+  endpoint   String
+  method     String
+  statusCode Int?
+  success    Boolean
+  duration   Int?     // milliseconds
+  error      String?
+  createdAt  DateTime @default(now())
+  
+  @@index([service])
+  @@index([createdAt])
+  @@map("api_logs")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String   // create, update, delete, login, etc
+  resource  String   // user, product, order, etc
+  resourceId String?
+  changes   Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

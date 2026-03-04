@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>FarmConnect</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>6.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>armv7</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>FarmConnect needs access to your camera to upload product photos and scan QR codes</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FarmConnect needs access to your photo library to upload product images</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>FarmConnect uses your location to find nearby farms and optimize delivery</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>FarmConnect uses your location to track deliveries and find nearby farms</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FarmConnect needs microphone access for voice search and customer support calls</string>
+	<key>NSContactsUsageDescription</key>
+	<string>FarmConnect needs access to your contacts to help you share products with friends</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>FarmConnect needs calendar access to schedule delivery appointments</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>FarmConnect uses Face ID for secure authentication</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>FarmConnect uses Bluetooth to connect with IoT farm sensors</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>FarmConnect may use Apple Music for background audio experiences</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+		<string>location</string>
+	</array>
+	<key>UIRequiresPersistentWiFi</key>
+	<false/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+</dict>
+</plist>

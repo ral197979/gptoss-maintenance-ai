@@ -1,0 +1,407 @@
+# FarmConnect Native - CHANGELOG
+
+All notable changes to this project will be documented in this file.
+
+---
+
+## [6.1.0] - 2026-03-04
+
+### Fixed
+
+- **Password validation mismatch** - Frontend required 6 characters, backend required 8. Aligned frontend to 8 characters.
+- **useSearchParams Suspense boundary** - Login page wrapped in Suspense for Next.js static export compatibility.
+- **Viewport metadata API** - Moved viewport/themeColor from metadata export to separate viewport export per Next.js 14 API.
+- **alert() in checkout** - Replaced browser alert with inline error banner and proper error state.
+- **console.log in production** - Removed all console.log/console.error statements from 6 frontend pages.
+- **any type overuse** - Replaced all `any` types with proper TypeScript interfaces across products, orders, fintech, checkout, and product detail pages.
+
+### Changed
+
+- **UI/UX overhaul** - Complete redesign to professional flat style: removed emojis, gradients, glassmorphism, bubble UI, decorative animations. Applied Inter font, muted blue accent (#2563eb), 1px bordered flat surfaces, restrained spacing.
+- **Color scheme** - Changed from green (#16a34a) to muted blue (#2563eb) across all components.
+- **Font** - Changed from Plus Jakarta Sans to Inter.
+- **Border radius** - Changed from rounded-2xl/3xl to rounded-md/rounded-lg throughout.
+- **Error handling** - All pages use inline error banners instead of browser alerts.
+- **Type safety** - All component props and API responses use typed interfaces.
+
+### Added
+
+- **Footer component** - Site-wide footer with navigation links and copyright.
+- **Search navigation** - Home page search input navigates to /products on Enter key press.
+- **Root .gitignore** - Covers .env, secrets, credentials, node_modules, builds, IDE files.
+- **Root .env.example** - Environment configuration template.
+- **ESLint config** - .eslintrc.json with next/core-web-vitals rules.
+- **IMPROVEMENTS.md** - Feature development tracker.
+- **BUILD_REPORT.md** - Build verification report.
+- **DONE.json** - Completion signal file.
+
+---
+
+## [6.0.0] - 2025-10-16
+
+### 🎉 MAJOR RELEASE - Native App Conversion
+
+**What's New:** Complete conversion from web-only app to native iOS and Android apps ready for app store deployment.
+
+### ✨ Added
+
+#### Native Platform Support
+- **iOS Native App** - Complete Xcode project ready for App Store
+- **Android Native App** - Complete Android Studio project ready for Google Play
+- **Capacitor 6.1.2** - Modern native runtime integration
+- **Single Codebase** - One app for iOS, Android, and Web
+
+#### Capacitor Plugins (17 Integrated)
+- `@capacitor/app` - App lifecycle management
+- `@capacitor/camera` - Camera and gallery access
+- `@capacitor/geolocation` - GPS location services  
+- `@capacitor/haptics` - Vibration and haptic feedback
+- `@capacitor/keyboard` - Keyboard management
+- `@capacitor/status-bar` - Status bar styling
+- `@capacitor/splash-screen` - Launch screen
+- `@capacitor/push-notifications` - Push alerts (APNs/FCM)
+- `@capacitor/local-notifications` - Local alerts
+- `@capacitor/filesystem` - File system access
+- `@capacitor/share` - Native sharing
+- `@capacitor/browser` - In-app browser
+- `@capacitor/network` - Network status monitoring
+- `@capacitor/device` - Device information
+- `@capacitor/action-sheet` - Native action sheets
+- `@capacitor/toast` - Toast messages
+- `@capacitor/preferences` - Secure storage (Keychain/EncryptedSharedPreferences)
+
+#### React Hooks (16 Custom Hooks)
+- `usePlatform()` - Platform detection (iOS/Android/Web)
+- `useDeviceInfo()` - Device model, OS version
+- `useNetworkStatus()` - Real-time connectivity monitoring
+- `useCamera()` - Take photos, access gallery
+- `useGeolocation()` - Current position, watch position
+- `useHaptics()` - Impact, vibrate, selection feedback
+- `usePushNotifications()` - Registration, token, handlers
+- `useStatusBar()` - Style, color, hide/show
+- `useDeepLinks()` - URL scheme handling
+- `useAppState()` - Foreground/background detection
+- `useShare()` - Native share dialog
+- `useBrowser()` - In-app browser control
+- `useToast()` - Show toast messages
+- `usePreferences()` - Get, set, remove, clear storage
+- `useKeyboard()` - Open state, hide method
+- All hooks include TypeScript types and error handling
+
+#### iOS Configuration
+- Complete Info.plist with all required permissions
+- Camera usage description
+- Photo library usage description
+- Location (when in use & always) descriptions
+- Face ID usage description
+- Bluetooth usage description
+- Microphone usage description
+- Contacts usage description
+- Calendar usage description
+- Background modes (fetch, remote-notification, location)
+- Universal Links support
+- Push notification capabilities
+- App Transport Security configuration
+- Minimum deployment target: iOS 13.0
+
+#### Android Configuration
+- Complete AndroidManifest.xml with all required permissions
+- Camera permission
+- Location (fine & coarse) permissions
+- Storage permissions (media images & video)
+- Notification permissions (POST_NOTIFICATIONS for Android 13+)
+- Bluetooth permissions (BLUETOOTH_CONNECT, BLUETOOTH_SCAN)
+- Phone permissions
+- Calendar & contacts permissions
+- Foreground service permission
+- MainActivity.java implementation
+- build.gradle configuration
+- Firebase integration setup
+- Deep linking (App Links) support
+- Minimum SDK version: API 24 (Android 7.0)
+
+#### Documentation
+- **SETUP-GUIDE.md** (50+ pages)
+  - Prerequisites and requirements
+  - Initial setup instructions
+  - Complete iOS setup walkthrough
+  - Complete Android setup walkthrough
+  - Production build instructions
+  - App Store submission guide
+  - Google Play submission guide
+  - Testing checklist (functionality, UI/UX, performance, compatibility)
+  - Comprehensive troubleshooting section
+  - External resources and tools
+
+- **README.md**
+  - Quick start guide (5 minutes)
+  - Project structure overview
+  - Native features list
+  - Platform support matrix
+  - Development workflow
+  - App store deployment overview
+  - Assets requirements
+  - Configuration guide
+  - Testing instructions
+  - Statistics and benefits
+
+- **FarmConnect-Native-v6.0.0-STATE.md**
+  - Version information
+  - Completed features list
+  - File structure
+  - Next steps
+  - Migration guide from v5.0.0
+  - Project statistics
+  - Cost breakdown
+  - Deliverables checklist
+
+- **CHANGELOG.md** (This file)
+  - Version history
+  - Detailed change log
+
+#### Configuration Files
+- `capacitor.config.ts` - Capacitor configuration with all plugin settings
+- `package.json` - Updated with Capacitor dependencies and mobile build scripts
+- `next.config.js` - Configured for static export (required by Capacitor)
+- `ios/App/App/Info.plist` - iOS permissions and configuration
+- `android/app/src/main/AndroidManifest.xml` - Android permissions
+- `android/app/build.gradle` - App-level Android build configuration
+- `android/build.gradle` - Project-level Android build configuration
+- `android/variables.gradle` - Android SDK versions
+- `android/app/src/main/java/com/farmconnect/app/MainActivity.java` - Main activity
+
+#### Build Scripts
+- `npm run build:mobile` - Build Next.js app for mobile (static export)
+- `npm run cap:init` - Initialize Capacitor
+- `npm run cap:add:ios` - Add iOS platform
+- `npm run cap:add:android` - Add Android platform
+- `npm run cap:sync` - Sync web assets to both platforms
+- `npm run cap:sync:ios` - Sync to iOS only
+- `npm run cap:sync:android` - Sync to Android only
+- `npm run cap:open:ios` - Open Xcode
+- `npm run cap:open:android` - Open Android Studio
+- `npm run cap:build:ios` - Build and sync iOS
+- `npm run cap:build:android` - Build and sync Android
+- `npm run cap:run:ios` - Run on iOS simulator
+- `npm run cap:run:android` - Run on Android emulator
+- `npm run ios:dev` - Build, sync, and open iOS
+- `npm run android:dev` - Build, sync, and open Android
+- `npm run mobile:setup` - Complete mobile setup
+- `npm run mobile:build` - Full mobile build
+
+### 🔄 Changed
+
+#### Architecture
+- **Static Export** - Next.js now exports static HTML instead of SSR
+  - Changed `next.config.js` to use `output: 'export'`
+  - Disabled image optimization (`unoptimized: true`)
+  - Removed API routes (must use external backend)
+  - Added trailing slashes for proper routing
+
+- **Build Process** - New mobile build workflow
+  - Build Next.js app first
+  - Export to static files
+  - Sync to native projects
+  - Build in Xcode/Android Studio
+
+#### Dependencies
+- Updated to Next.js 14.2.5 (maintained)
+- Added Capacitor core and CLI 6.1.2
+- Added 17 Capacitor plugins
+- All existing dependencies maintained
+
+### 🗑️ Removed
+
+- **Server-Side Rendering** - Not compatible with Capacitor
+- **API Routes** - Must use external backend server
+- **Image Optimization** - Disabled for static export
+- **Incremental Static Regeneration** - Not applicable to static export
+
+### 🔧 Technical Details
+
+#### iOS Technical Stack
+- Xcode 15.0+
+- Swift/Objective-C native code
+- CocoaPods for dependency management
+- iOS Deployment Target: 13.0
+- Architectures: arm64, x86_64 (simulator)
+
+#### Android Technical Stack
+- Android Studio Hedgehog (2023.1.1)+
+- Java/Kotlin native code
+- Gradle 8.2.1
+- Minimum SDK: 24 (Android 7.0)
+- Target SDK: 34 (Android 14)
+- Build tools: 34.0.0
+
+#### Build Configuration
+- ProGuard enabled for Android release builds
+- Minification enabled
+- Resource shrinking enabled
+- MultiDex enabled
+- Vector drawables support
+
+### 📊 Statistics
+
+- **Total Files Created:** 14
+- **Lines of TypeScript:** ~900
+- **Lines of Documentation:** ~1,500
+- **Lines of Configuration:** ~800
+- **Total Lines:** ~3,200
+- **Native Plugins:** 17
+- **Custom Hooks:** 16
+- **Platforms Supported:** 3 (iOS, Android, Web)
+
+### 💰 Cost Impact
+
+**Developer Account Costs:**
+- Apple Developer: $99/year
+- Google Play Developer: $25 one-time
+- Total Year 1: $124
+
+**Development Cost Savings:**
+- Native iOS from scratch: ~$50,000 - $75,000
+- Native Android from scratch: ~$50,000 - $75,000
+- Total Savings: ~$100,000 - $150,000
+
+**Time Savings:**
+- Native iOS development: 3+ months
+- Native Android development: 3+ months
+- Total Time Saved: 6+ months
+
+### 🎯 Migration Guide
+
+For users upgrading from v5.0.0:
+
+1. **Install new dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Update environment variables:**
+   - Add Firebase configuration
+   - Add Google Maps API key
+   - Update API URLs
+
+3. **Build for mobile:**
+   ```bash
+   npm run build:mobile
+   ```
+
+4. **Sync to platforms:**
+   ```bash
+   npm run cap:sync
+   ```
+
+5. **Import hooks in components:**
+   ```typescript
+   import { useCamera, useGeolocation } from '@/hooks/useCapacitor';
+   ```
+
+6. **Test on devices:**
+   ```bash
+   npm run cap:run:ios     # iOS
+   npm run cap:run:android # Android
+   ```
+
+### ⚠️ Breaking Changes
+
+1. **No Server-Side Rendering**
+   - All pages must be static
+   - Use `getStaticProps` instead of `getServerSideProps`
+   - Client-side rendering for dynamic content
+
+2. **No API Routes**
+   - Move API routes to external backend
+   - Update API calls to use `NEXT_PUBLIC_API_URL`
+   - Backend must be deployed separately
+
+3. **Image Handling**
+   - Next.js Image optimization disabled
+   - Use standard `<img>` tags or unoptimized Next Image
+   - Images must be in public folder or external URLs
+
+4. **Environment Variables**
+   - Must use `NEXT_PUBLIC_` prefix for client-side access
+   - No server-side only environment variables
+
+### 🐛 Known Issues
+
+None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section for common issues and solutions.
+
+### 📝 Notes
+
+- This is a major version release (5.0.0 → 6.0.0)
+- Represents complete architectural change
+- Maintains all user-facing features
+- Adds native platform capabilities
+- Improves app store discoverability
+- Enables push notifications
+- Better performance on mobile devices
+
+### 🔜 Future Enhancements (Planned for v6.1.0+)
+
+- [ ] In-app purchases
+- [ ] Biometric authentication implementation
+- [ ] Background sync
+- [ ] Advanced camera features (QR scanning, barcode)
+- [ ] AR features (product visualization)
+- [ ] Voice commands
+- [ ] Widgets (iOS 14+, Android)
+- [ ] Apple Watch companion app
+- [ ] Android Wear companion app
+- [ ] Offline mode enhancements
+- [ ] Advanced analytics integration
+- [ ] A/B testing framework
+- [ ] Crash reporting (Sentry/Crashlytics)
+
+---
+
+## [5.0.0] - 2025-10-10
+
+### Previous Version (Web/PWA Only)
+
+- Complete web application
+- Progressive Web App features
+- Next.js 14 with App Router
+- TypeScript throughout
+- Tailwind CSS styling
+- Multi-currency support (18+ currencies)
+- Multi-language support (6 languages)
+- 8 payment gateways
+- Full e-commerce functionality
+- Farmer dashboard
+- Customer portal
+- Admin panel
+- ML models for predictions
+- Real-time analytics
+- Docker deployment
+- PostgreSQL database
+- Redis caching
+- JWT authentication
+
+---
+
+## Version Naming Scheme
+
+- **Major.Minor.Patch** (Semantic Versioning)
+- **Major:** Breaking changes, architectural changes
+- **Minor:** New features, backward compatible
+- **Patch:** Bug fixes, minor improvements
+
+---
+
+## Changelog Categories
+
+- **Added:** New features
+- **Changed:** Changes to existing functionality
+- **Deprecated:** Soon-to-be removed features
+- **Removed:** Removed features
+- **Fixed:** Bug fixes
+- **Security:** Security improvements
+
+---
+
+**Last Updated:** March 4, 2026
+**Current Version:** 6.1.0
+**Status:** Production Ready

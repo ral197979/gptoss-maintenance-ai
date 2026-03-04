@@ -1,0 +1,118 @@
+import { Request, Response } from 'express';
+import uploadService from '../services/upload.service';
+
+export const uploadController = {
+  /**
+   * Upload single image
+   */
+  uploadImage: async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const result = await uploadService.uploadFile(req.file, {
+        folder: 'images',
+        resize: { width: 1200, height: 1200 },
+      });
+
+      res.json({
+        success: true,
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Upload multiple images
+   */
+  uploadImages: async (req: Request, res: Response) => {
+    try {
+      if (!req.files || !Array.isArray(req.files) || req.files.length === 0) {
+        return res.status(400).json({ error: 'No files uploaded' });
+      }
+
+      const results = await uploadService.uploadFiles(req.files, {
+        folder: 'images',
+        resize: { width: 1200, height: 1200 },
+      });
+
+      res.json({
+        success: true,
+        data: results,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Upload document
+   */
+  uploadDocument: async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const result = await uploadService.uploadFile(req.file, {
+        folder: 'documents',
+        allowedTypes: ['application/pdf', 'image/jpeg', 'image/png'],
+        maxSize: 10 * 1024 * 1024, // 10MB
+      });
+
+      res.json({
+        success: true,
+        data: result,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Delete file
+   */
+  deleteFile: async (req: Request, res: Response) => {
+    try {
+      const { key } = req.body;
+
+      if (!key) {
+        return res.status(400).json({ error: 'File key required' });
+      }
+
+      await uploadService.deleteFile(key);
+
+      res.json({
+        success: true,
+        message: 'File deleted successfully',
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Get signed URL for private file
+   */
+  getSignedUrl: async (req: Request, res: Response) => {
+    try {
+      const { key } = req.query;
+
+      if (!key || typeof key !== 'string') {
+        return res.status(400).json({ error: 'File key required' });
+      }
+
+      const url = await uploadService.getSignedUrl(key);
+
+      res.json({
+        success: true,
+        url,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+};

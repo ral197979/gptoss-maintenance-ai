@@ -1,0 +1,27 @@
+{
+  "name": "farmconnect-native",
+  "version": "6.0.0",
+  "description": "FarmConnect Native Mobile App - iOS & Android",
+  "main": "index.js",
+  "scripts": {
+    "build": "cd frontend && npm run build && npm run export",
+    "cap:init": "npx cap init",
+    "cap:add:ios": "npx cap add ios",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync",
+    "cap:open:ios": "npx cap open ios",
+    "cap:open:android": "npx cap open android",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "android": "npm run build && npx cap sync android && npx cap open android",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["farmconnect", "mobile", "ios", "android", "capacitor"],
+  "author": "FarmConnect Team",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
+  }
+}

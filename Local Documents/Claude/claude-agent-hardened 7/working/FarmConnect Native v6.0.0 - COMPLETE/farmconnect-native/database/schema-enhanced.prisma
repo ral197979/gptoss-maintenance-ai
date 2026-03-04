@@ -1,0 +1,366 @@
+// Enhanced FarmConnect Database Schema
+// Adds: 2FA, KYC, Social Auth, Notifications, and more
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  password        String
+  firstName       String
+  lastName        String
+  phone           String?
+  profilePicture  String?
+  role            Role      @default(CUSTOMER)
+  status          Status    @default(ACTIVE)
+  emailVerified   Boolean   @default(false)
+  
+  // KYC Fields
+  kycStatus       KYCStatus @default(NOT_VERIFIED)
+  kycLevel        KYCLevel  @default(BASIC)
+  
+  // 2FA Fields
+  twoFactorEnabled  Boolean @default(false)
+  twoFactorSecret   String?
+  
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  // Relations
+  orders          Order[]
+  products        Product[]
+  reviews         Review[]
+  creditProfile   CreditProfile?
+  loans           Loan[]
+  insurancePolicies InsurancePolicy[]
+  harvests        Harvest[]
+  kycVerifications KYCVerification[]
+  socialAccounts  SocialAccount[]
+  notifications   Notification[]
+  notificationPreference NotificationPreference?
+  pushTokens      PushToken[]
+  twoFactorBackupCodes TwoFactorBackupCode[]
+  
+  @@index([email])
+  @@index([role, status])
+}
+
+enum Role {
+  CUSTOMER
+  FARMER
+  ADMIN
+}
+
+enum Status {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum KYCStatus {
+  NOT_VERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum KYCLevel {
+  BASIC
+  STANDARD
+  ENHANCED
+  BUSINESS
+}
+
+// ==================== NEW TABLES ====================
+
+// Two-Factor Authentication
+model TwoFactorBackupCode {
+  id        String   @id @default(uuid())
+  userId    String
+  code      String
+  used      Boolean  @default(false)
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([code])
+}
+
+// KYC Verification
+model KYCVerification {
+  id              String    @id @default(uuid())
+  userId          String
+  fullName        String
+  dateOfBirth     DateTime
+  nationality     String
+  address         Json      // { street, city, state, postalCode, country }
+  phone           String
+  email           String
+  documents       Json      // Array of document objects
+  businessInfo    Json?     // Optional business information
+  status          String    @default("PENDING") // PENDING, IN_REVIEW, APPROVED, REJECTED, REQUIRES_ADDITIONAL_INFO
+  level           String    @default("STANDARD") // BASIC, STANDARD, ENHANCED, BUSINESS
+  verificationChecks Json?  // Auto-verification results
+  additionalInfoRequired Json? // Array of required info
+  reviewedBy      String?   // Admin user ID
+  reviewedAt      DateTime?
+  reviewNotes     String?
+  submittedAt     DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([status])
+}
+
+// Social Authentication
+model SocialAccount {
+  id            String   @id @default(uuid())
+  userId        String
+  provider      String   // GOOGLE, FACEBOOK, APPLE, TWITTER
+  providerId    String   // User ID from provider
+  accessToken   String
+  refreshToken  String?
+  profileData   Json?
+  lastUsed      DateTime @default(now())
+  createdAt     DateTime @default(now())
+  
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([provider, providerId])
+  @@index([userId])
+}
+
+// Notifications
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String   // ORDER_PLACED, LOAN_APPROVED, etc.
+  title       String
+  message     String
+  data        Json?    // Additional data
+  actionUrl   String?  // Link to action
+  priority    String   @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  read        Boolean  @default(false)
+  readAt      DateTime?
+  createdAt   DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, read])
+  @@index([createdAt])
+}
+
+// Notification Preferences
+model NotificationPreference {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  email           Boolean  @default(true)
+  push            Boolean  @default(true)
+  sms             Boolean  @default(false)
+  inApp           Boolean  @default(true)
+  orderUpdates    Boolean  @default(true)
+  loanUpdates     Boolean  @default(true)
+  insuranceUpdates Boolean @default(true)
+  priceAlerts     Boolean  @default(true)
+  marketing       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Push Notification Tokens
+model PushToken {
+  id          String   @id @default(uuid())
+  userId      String
+  token       String   @unique
+  platform    String   // IOS, ANDROID, WEB
+  deviceInfo  Json?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  lastUsed    DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([token])
+}
+
+// ==================== EXISTING TABLES (keeping for reference) ====================
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  price       Decimal  @db.Decimal(10, 2)
+  category    String
+  stock       Int
+  unit        String
+  imageUrl    String?
+  farmerId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  farmer      User     @relation(fields: [farmerId], references: [id])
+  orderItems  OrderItem[]
+  reviews     Review[]
+  
+  @@index([category])
+  @@index([farmerId])
+}
+
+model Order {
+  id          String   @id @default(uuid())
+  userId      String
+  total       Decimal  @db.Decimal(10, 2)
+  status      String   @default("PENDING")
+  shippingAddress Json
+  paymentMethod String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  user        User     @relation(fields: [userId], references: [id])
+  items       OrderItem[]
+  
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+  
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+  
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  productId   String
+  userId      String
+  rating      Int
+  comment     String?
+  createdAt   DateTime @default(now())
+  
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id])
+  
+  @@index([productId])
+  @@index([userId])
+}
+
+// Fintech Models
+model CreditProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  creditScore     Int
+  riskCategory    String
+  maxLoanAmount   Decimal  @db.Decimal(12, 2)
+  interestRate    Decimal  @db.Decimal(5, 2)
+  farmData        Json
+  assessmentData  Json
+  lastUpdated     DateTime @default(now())
+  
+  user            User     @relation(fields: [userId], references: [id])
+}
+
+model Loan {
+  id              String   @id @default(uuid())
+  userId          String
+  amount          Decimal  @db.Decimal(12, 2)
+  interestRate    Decimal  @db.Decimal(5, 2)
+  termMonths      Int
+  purpose         String
+  status          String   @default("PENDING")
+  amountPaid      Decimal  @default(0) @db.Decimal(12, 2)
+  nextPaymentDate DateTime?
+  createdAt       DateTime @default(now())
+  approvedAt      DateTime?
+  
+  user            User     @relation(fields: [userId], references: [id])
+  payments        LoanPayment[]
+  
+  @@index([userId])
+  @@index([status])
+}
+
+model LoanPayment {
+  id          String   @id @default(uuid())
+  loanId      String
+  amount      Decimal  @db.Decimal(12, 2)
+  paidAt      DateTime @default(now())
+  
+  loan        Loan     @relation(fields: [loanId], references: [id])
+  
+  @@index([loanId])
+}
+
+model InsurancePolicy {
+  id              String   @id @default(uuid())
+  userId          String
+  coverageAmount  Decimal  @db.Decimal(12, 2)
+  premium         Decimal  @db.Decimal(10, 2)
+  triggerType     String
+  coordinates     Json
+  status          String   @default("ACTIVE")
+  startDate       DateTime
+  endDate         DateTime
+  createdAt       DateTime @default(now())
+  
+  user            User     @relation(fields: [userId], references: [id])
+  claims          InsuranceClaim[]
+  
+  @@index([userId])
+  @@index([status])
+}
+
+model InsuranceClaim {
+  id          String   @id @default(uuid())
+  policyId    String
+  amount      Decimal  @db.Decimal(12, 2)
+  reason      String
+  status      String   @default("PENDING")
+  triggerData Json
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+  
+  policy      InsurancePolicy @relation(fields: [policyId], references: [id])
+  
+  @@index([policyId])
+  @@index([status])
+}
+
+model Harvest {
+  id            String   @id @default(uuid())
+  farmerId      String
+  cropType      String
+  quantity      Decimal  @db.Decimal(10, 2)
+  unit          String
+  quality       String
+  expectedDate  DateTime
+  actualDate    DateTime?
+  status        String   @default("PLANNED")
+  createdAt     DateTime @default(now())
+  
+  farmer        User     @relation(fields: [farmerId], references: [id])
+  
+  @@index([farmerId])
+  @@index([status])
+}

@@ -1,0 +1,582 @@
+// ==========================================
+// FARMCONNECT V3.0 - SCHEMA PART 3
+// Video Calls, Carbon Credits, Cooperatives, Drones, etc.
+// ==========================================
+
+// ==========================================
+// MARKETPLACE COMMISSION & PAYOUTS
+// ==========================================
+
+model Commission {
+  id              String   @id @default(uuid())
+  orderId         String
+  
+  // Parties
+  sellerId        String
+  platformFee     Decimal  @db.Decimal(10, 2)
+  feePercentage   Decimal  @db.Decimal(5, 2)
+  
+  // Amounts
+  orderAmount     Decimal  @db.Decimal(12, 2)
+  sellerAmount    Decimal  @db.Decimal(12, 2)
+  commissionAmount Decimal @db.Decimal(12, 2)
+  
+  // Processing
+  processingFee   Decimal  @db.Decimal(8, 2)  @default(0)
+  netPayout       Decimal  @db.Decimal(12, 2)
+  
+  // Status
+  status          String   @default("pending") // "pending", "calculated", "approved", "paid"
+  
+  // Payout
+  payoutScheduleId String?
+  paidAt          DateTime?
+  paymentMethod   String?  // "stripe_transfer", "bank_transfer"
+  transactionId   String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([orderId])
+  @@index([sellerId])
+  @@index([status])
+  @@map("commissions")
+}
+
+model PayoutSchedule {
+  id              String   @id @default(uuid())
+  sellerId        String
+  
+  // Schedule Details
+  frequency       String   // "daily", "weekly", "biweekly", "monthly"
+  nextPayoutDate  DateTime
+  
+  // Accumulated
+  pendingAmount   Decimal  @db.Decimal(12, 2) @default(0)
+  holdAmount      Decimal  @db.Decimal(12, 2) @default(0)
+  
+  // Minimum
+  minimumPayout   Decimal  @db.Decimal(10, 2) @default(25.00)
+  
+  // Bank Details
+  bankAccount     Json?    // Encrypted bank details
+  paymentMethod   String   @default("stripe") // "stripe", "bank_transfer", "paypal"
+  
+  // Status
+  isActive        Boolean  @default(true)
+  
+  // History
+  lastPayoutAt    DateTime?
+  totalPaidOut    Decimal  @db.Decimal(12, 2) @default(0)
+  payoutCount     Int      @default(0)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@unique([sellerId])
+  @@map("payout_schedules")
+}
+
+model Payout {
+  id              String   @id @default(uuid())
+  scheduleId      String
+  sellerId        String
+  
+  // Payout Details
+  amount          Decimal  @db.Decimal(12, 2)
+  currency        String   @default("USD")
+  
+  // Period
+  periodStart     DateTime
+  periodEnd       DateTime
+  
+  // Orders Included
+  orderIds        String[]
+  orderCount      Int
+  
+  // Processing
+  status          String   @default("pending") // "pending", "processing", "completed", "failed"
+  method          String   // "stripe_transfer", "bank_transfer"
+  transactionId   String?
+  
+  // Stripe Specific
+  stripePayoutId  String?
+  stripeTransferId String?
+  
+  // Dates
+  initiatedAt     DateTime @default(now())
+  completedAt     DateTime?
+  
+  // Failure
+  failureReason   String?
+  retryCount      Int      @default(0)
+  
+  @@index([scheduleId])
+  @@index([sellerId])
+  @@index([status])
+  @@map("payouts")
+}
+
+// ==========================================
+// QUALITY CERTIFICATION
+// ==========================================
+
+model Certificate {
+  id              String   @id @default(uuid())
+  farmerId        String
+  productId       String?
+  
+  // Certificate Details
+  certificateType String   // "organic", "fair_trade", "gmo_free", "origin", "quality"
+  certificateNumber String @unique
+  
+  // Issuer
+  issuerName      String
+  issuerOrg       String
+  issuerCountry   String
+  
+  // Validity
+  issuedDate      DateTime
+  expiryDate      DateTime?
+  
+  // Verification
+  verificationMethod String // "blockchain", "api", "manual", "ocr"
+  isVerified      Boolean  @default(false)
+  verifiedAt      DateTime?
+  verifiedBy      String?  // Admin user ID
+  
+  // Documents
+  documentUrl     String
+  certificateUrl  String?
+  
+  // OCR Extracted Data
+  extractedData   Json?
+  ocrConfidence   Float?
+  
+  // Blockchain
+  nftTokenId      String?
+  txHash          String?
+  
+  // Third-party Verification
+  externalId      String?  // ID from certifying body API
+  lastCheckedAt   DateTime?
+  
+  // Status
+  status          String   @default("pending") // "pending", "verified", "expired", "revoked"
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([productId])
+  @@index([certificateNumber])
+  @@index([status])
+  @@map("certificates")
+}
+
+model CertificationRequest {
+  id              String   @id @default(uuid())
+  farmerId        String
+  certificateType String
+  
+  // Request Details
+  documents       String[]
+  supportingInfo  Json
+  
+  // Processing
+  status          String   @default("submitted") // "submitted", "under_review", "approved", "rejected"
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  reviewNotes     String?
+  
+  // Result
+  certificateId   String?
+  rejectionReason String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([farmerId])
+  @@index([status])
+  @@map("certification_requests")
+}
+
+// ==========================================
+// VIDEO CALLS
+// ==========================================
+
+model VideoCallSession {
+  id              String   @id @default(uuid())
+  
+  // Call Details
+  channelName     String   @unique
+  callType        String   // "consultation", "demo", "support", "group"
+  
+  // Participants
+  hostId          String
+  hostName        String
+  participantIds  String[]
+  maxParticipants Int      @default(10)
+  
+  // Agora Details
+  agoraAppId      String
+  agoraToken      String?
+  
+  // Status
+  status          String   @default("scheduled") // "scheduled", "active", "ended", "cancelled"
+  
+  // Timing
+  scheduledAt     DateTime?
+  startedAt       DateTime?
+  endedAt         DateTime?
+  duration        Int?     // seconds
+  
+  // Recording
+  isRecorded      Boolean  @default(false)
+  recordingUrl    String?
+  recordingId     String?
+  
+  // Features
+  screenSharing   Boolean  @default(true)
+  chat            Boolean  @default(true)
+  
+  // Purpose
+  topic           String?
+  description     String?
+  agenda          String?
+  
+  // Follow-up
+  notes           String?
+  actionItems     String[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([hostId])
+  @@index([status])
+  @@index([scheduledAt])
+  @@map("video_call_sessions")
+}
+
+model CallParticipant {
+  id              String   @id @default(uuid())
+  sessionId       String
+  userId          String
+  
+  // Participation
+  joinedAt        DateTime?
+  leftAt          DateTime?
+  duration        Int?     // seconds
+  
+  // Connection Quality
+  avgLatency      Float?
+  avgPacketLoss   Float?
+  
+  // Actions
+  cameraEnabled   Boolean  @default(true)
+  micEnabled      Boolean  @default(true)
+  screenShared    Boolean  @default(false)
+  
+  @@index([sessionId])
+  @@index([userId])
+  @@map("call_participants")
+}
+
+// ==========================================
+// CARBON CREDITS
+// ==========================================
+
+model CarbonFootprint {
+  id              String   @id @default(uuid())
+  farmerId        String
+  
+  // Period
+  startDate       DateTime
+  endDate         DateTime
+  
+  // Emissions (in tons CO2e)
+  fuelEmissions   Float    @default(0)
+  fertilizerEmissions Float @default(0)
+  livestockEmissions Float  @default(0)
+  electricityEmissions Float @default(0)
+  otherEmissions  Float    @default(0)
+  totalEmissions  Float
+  
+  // Sequestration
+  soilSequestration Float  @default(0)
+  treeSequestration Float  @default(0)
+  coverCropSequestration Float @default(0)
+  totalSequestration Float
+  
+  // Net Carbon
+  netCarbon       Float    // Negative = carbon positive
+  
+  // Calculation Method
+  methodology     String   // "IPCC", "Cool_Farm_Tool", "custom"
+  calculatedBy    String?  // "ai", "manual", "third_party"
+  confidence      Float?   // 0-100
+  
+  // Verification
+  isVerified      Boolean  @default(false)
+  verifiedBy      String?
+  verifiedAt      DateTime?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([farmerId])
+  @@index([startDate, endDate])
+  @@map("carbon_footprints")
+}
+
+model CarbonCredit {
+  id              String   @id @default(uuid())
+  farmerId        String
+  
+  // Credit Details
+  creditNumber    String   @unique
+  creditType      String   // "reduction", "removal", "avoidance"
+  
+  // Amount
+  quantity        Float    // tons CO2e
+  pricePerTon     Decimal  @db.Decimal(10, 2)
+  totalValue      Decimal  @db.Decimal(12, 2)
+  
+  // Vintage
+  vintageYear     Int      // Year emissions were reduced
+  
+  // Certification
+  standard        String   // "VCS", "Gold_Standard", "CAR"
+  certifier       String
+  certificationDate DateTime
+  
+  // Registry
+  registryId      String?
+  registryUrl     String?
+  
+  // Blockchain
+  nftTokenId      String?
+  txHash          String?
+  
+  // Trading
+  status          String   @default("available") // "available", "reserved", "sold", "retired"
+  ownerId         String?
+  
+  // Listing
+  isListed        Boolean  @default(false)
+  listPrice       Decimal? @db.Decimal(10, 2)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([status])
+  @@map("carbon_credits")
+}
+
+model CarbonTrade {
+  id              String   @id @default(uuid())
+  creditId        String
+  
+  // Parties
+  sellerId        String
+  buyerId         String
+  
+  // Trade Details
+  quantity        Float
+  pricePerTon     Decimal  @db.Decimal(10, 2)
+  totalAmount     Decimal  @db.Decimal(12, 2)
+  
+  // Status
+  status          String   @default("pending") // "pending", "completed", "cancelled"
+  
+  // Payment
+  paymentId       String?
+  paidAt          DateTime?
+  
+  // Transfer
+  transferredAt   DateTime?
+  txHash          String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([creditId])
+  @@index([sellerId])
+  @@index([buyerId])
+  @@map("carbon_trades")
+}
+
+// ==========================================
+// COOPERATIVES
+// ==========================================
+
+model Cooperative {
+  id              String   @id @default(uuid())
+  name            String
+  code            String   @unique
+  
+  // Details
+  description     String?
+  region          String
+  focus           String   // "production", "marketing", "purchasing", "credit"
+  
+  // Leadership
+  chairmanId      String
+  secretaryId     String?
+  treasurerId     String?
+  
+  // Members
+  members         CooperativeMember[]
+  memberCount     Int      @default(0)
+  
+  // Financial
+  sharesIssued    Int      @default(0)
+  shareValue      Decimal  @db.Decimal(10, 2)
+  totalCapital    Decimal  @db.Decimal(12, 2) @default(0)
+  
+  // Banking
+  bankAccount     Json?
+  
+  // Resources
+  sharedEquipment SharedEquipment[]
+  bulkPurchases   BulkPurchase[]
+  
+  // Status
+  registrationNumber String?
+  registrationDate DateTime?
+  isActive        Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([code])
+  @@index([region])
+  @@map("cooperatives")
+}
+
+model CooperativeMember {
+  id              String   @id @default(uuid())
+  cooperativeId   String
+  cooperative     Cooperative @relation(fields: [cooperativeId], references: [id], onDelete: Cascade)
+  memberId        String   // User ID
+  
+  // Membership
+  memberNumber    String
+  role            String   @default("member") // "member", "board", "chairman", "secretary", "treasurer"
+  
+  // Shares
+  sharesOwned     Int      @default(0)
+  shareValue      Decimal  @db.Decimal(10, 2) @default(0)
+  
+  // Participation
+  joinedAt        DateTime @default(now())
+  isActive        Boolean  @default(true)
+  
+  // Voting
+  votingRights    Boolean  @default(true)
+  
+  // Distributions
+  totalDividends  Decimal  @db.Decimal(12, 2) @default(0)
+  
+  @@unique([cooperativeId, memberId])
+  @@index([cooperativeId])
+  @@map("cooperative_members")
+}
+
+model SharedEquipment {
+  id              String   @id @default(uuid())
+  cooperativeId   String
+  cooperative     Cooperative @relation(fields: [cooperativeId], references: [id], onDelete: Cascade)
+  
+  // Equipment Details
+  equipmentType   String   // "tractor", "harvester", "sprayer", "drone"
+  name            String
+  model           String?
+  serialNumber    String?
+  
+  // Ownership
+  ownerId         String?  // Member who owns it (if not coop-owned)
+  purchaseDate    DateTime?
+  purchasePrice   Decimal? @db.Decimal(10, 2)
+  
+  // Availability
+  status          String   @default("available") // "available", "in_use", "maintenance", "retired"
+  
+  // Booking
+  bookings        EquipmentBooking[]
+  
+  // Maintenance
+  lastMaintenanceDate DateTime?
+  nextMaintenanceDate DateTime?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([cooperativeId])
+  @@map("shared_equipment")
+}
+
+model EquipmentBooking {
+  id              String   @id @default(uuid())
+  equipmentId     String
+  equipment       SharedEquipment @relation(fields: [equipmentId], references: [id])
+  memberId        String
+  
+  // Booking Details
+  startDate       DateTime
+  endDate         DateTime
+  purpose         String?
+  
+  // Cost
+  rentalFee       Decimal? @db.Decimal(8, 2)
+  isPaid          Boolean  @default(false)
+  
+  // Status
+  status          String   @default("pending") // "pending", "approved", "active", "completed", "cancelled"
+  
+  // Usage
+  actualStartTime DateTime?
+  actualEndTime   DateTime?
+  hoursUsed       Float?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([equipmentId])
+  @@index([memberId])
+  @@map("equipment_bookings")
+}
+
+model BulkPurchase {
+  id              String   @id @default(uuid())
+  cooperativeId   String
+  cooperative     Cooperative @relation(fields: [cooperativeId], references: [id])
+  
+  // Purchase Details
+  productType     String   // "seeds", "fertilizer", "pesticides"
+  productName     String
+  supplier        String
+  
+  // Quantity
+  totalQuantity   Float
+  unit            String
+  pricePerUnit    Decimal  @db.Decimal(10, 2)
+  totalCost       Decimal  @db.Decimal(12, 2)
+  
+  // Savings
+  regularPrice    Decimal? @db.Decimal(10, 2)
+  savingsPercent  Float?
+  
+  // Orders
+  memberOrders    Json[]   // Array of { memberId, quantity, cost }
+  
+  // Status
+  status          String   @default("planning") // "planning", "ordered", "delivered", "distributed"
+  
+  // Dates
+  orderDate       DateTime?
+  expectedDelivery DateTime?
+  actualDelivery  DateTime?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([cooperativeId])
+  @@map("bulk_purchases")
+}
+
+// TO BE CONTINUED IN PART 4...

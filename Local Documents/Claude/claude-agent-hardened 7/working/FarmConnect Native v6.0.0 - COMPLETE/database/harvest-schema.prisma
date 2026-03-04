@@ -1,0 +1,253 @@
+// Add to existing schema.prisma
+
+model Harvest {
+  id              String   @id @default(cuid())
+  farmerId        String
+  farmer          User     @relation(fields: [farmerId], references: [id])
+  
+  // Harvest Details
+  cropType        String
+  cropVariety     String?
+  quantity        Float    // in kg or units
+  unit            String   // kg, tons, bushels, etc
+  expectedDate    DateTime
+  actualDate      DateTime?
+  status          HarvestStatus @default(PLANNED)
+  
+  // Location
+  farmLocation    String
+  latitude        Float?
+  longitude       Float?
+  
+  // Quality
+  quality         String?  // Grade A, B, C or Organic, Conventional
+  certifications  String[] // Organic, Fair Trade, etc
+  
+  // Market Intelligence
+  priceForecasts  PriceForecast[]
+  marketAlerts    MarketAlert[]
+  aggregationGroups AggregationGroup[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([cropType])
+  @@index([expectedDate])
+  @@index([status])
+}
+
+enum HarvestStatus {
+  PLANNED
+  GROWING
+  READY
+  HARVESTED
+  SOLD
+  CANCELLED
+}
+
+model PriceForecast {
+  id              String   @id @default(cuid())
+  harvestId       String
+  harvest         Harvest  @relation(fields: [harvestId], references: [id])
+  
+  // Forecast Data
+  forecastDate    DateTime
+  cropType        String
+  
+  // Price Predictions
+  predictedPrice  Float
+  minPrice        Float
+  maxPrice        Float
+  confidence      Float    // 0-100%
+  
+  // Market Conditions
+  supply          Float?   // Expected supply in market
+  demand          Float?   // Expected demand
+  competition     Int?     // Number of similar listings
+  
+  // Recommendations
+  bestSellDate    DateTime
+  bestMarkets     String[] // ["Wholesale", "Retail", "Export"]
+  targetBuyers    String[] // ["Restaurants", "Supermarkets"]
+  
+  // Historical Data
+  historicalAvg   Float?
+  seasonalTrend   String?  // UP, DOWN, STABLE
+  
+  generatedAt     DateTime @default(now())
+  accuracy        Float?   // Updated after actual sale
+  
+  @@index([harvestId])
+  @@index([forecastDate])
+}
+
+model AggregationGroup {
+  id              String   @id @default(cuid())
+  name            String
+  cropType        String
+  region          String
+  
+  // Members
+  harvests        Harvest[]
+  farmerIds       String[]
+  
+  // Collective Data
+  totalQuantity   Float
+  avgQuality      String
+  deliveryWindow  DateTime[]
+  
+  // Bargaining Power
+  status          AggregationStatus @default(FORMING)
+  targetBuyers    String[]
+  negotiatedPrice Float?
+  
+  // Market Position
+  marketShare     Float?
+  bargainingScore Int?     // 1-100
+  
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+  
+  @@index([cropType])
+  @@index([region])
+  @@index([status])
+}
+
+enum AggregationStatus {
+  FORMING
+  ACTIVE
+  NEGOTIATING
+  COMPLETED
+  CANCELLED
+}
+
+model MarketAlert {
+  id              String   @id @default(cuid())
+  harvestId       String?
+  harvest         Harvest? @relation(fields: [harvestId], references: [id])
+  
+  // Alert Details
+  type            AlertType
+  priority        AlertPriority
+  title           String
+  message         String
+  
+  // Target Audience
+  targetFarmers   String[]
+  targetBuyers    String[]
+  
+  // Market Data
+  cropType        String?
+  affectedRegions String[]
+  priceChange     Float?   // Percentage change
+  
+  // Actions
+  actionable      Boolean  @default(true)
+  actionUrl       String?
+  
+  // Status
+  read            Boolean  @default(false)
+  archived        Boolean  @default(false)
+  
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime?
+  
+  @@index([type])
+  @@index([createdAt])
+  @@index([read])
+}
+
+enum AlertType {
+  PRICE_SPIKE
+  PRICE_DROP
+  HIGH_DEMAND
+  LOW_SUPPLY
+  BEST_TIME_SELL
+  NEW_BUYER
+  AGGREGATION_OPPORTUNITY
+  WEATHER_IMPACT
+  MARKET_TREND
+}
+
+enum AlertPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model BuyerRequest {
+  id              String   @id @default(cuid())
+  buyerId         String
+  buyer           User     @relation(fields: [buyerId], references: [id])
+  
+  // Request Details
+  cropType        String
+  quantity        Float
+  unit            String
+  maxPrice        Float?
+  minQuality      String?
+  
+  // Delivery
+  deliveryLocation String
+  neededBy        DateTime
+  
+  // Matching
+  matchedHarvests String[]
+  status          RequestStatus @default(OPEN)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([buyerId])
+  @@index([cropType])
+  @@index([status])
+}
+
+enum RequestStatus {
+  OPEN
+  MATCHED
+  NEGOTIATING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model MarketData {
+  id              String   @id @default(cuid())
+  
+  // Market Info
+  cropType        String
+  region          String
+  date            DateTime
+  
+  // Prices
+  avgPrice        Float
+  minPrice        Float
+  maxPrice        Float
+  
+  // Volume
+  totalSupply     Float
+  totalDemand     Float
+  transactionCount Int
+  
+  // Trends
+  priceChange     Float    // % change from previous period
+  supplyChange    Float
+  demandChange    Float
+  
+  // External Factors
+  weatherImpact   String?
+  seasonalFactor  Float?
+  exportDemand    Float?
+  
+  source          String   // API, Manual, Calculated
+  
+  createdAt       DateTime @default(now())
+  
+  @@unique([cropType, region, date])
+  @@index([cropType])
+  @@index([region])
+  @@index([date])
+}

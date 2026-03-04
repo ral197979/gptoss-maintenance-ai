@@ -1,0 +1,31 @@
+{
+  "appId": "com.farmconnect.app",
+  "appName": "FarmConnect",
+  "webDir": "frontend/out",
+  "bundledWebRuntime": false,
+  "server": {
+    "hostname": "app.farmconnect.com",
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#16a34a",
+      "showSpinner": true,
+      "spinnerColor": "#ffffff"
+    },
+    "StatusBar": {
+      "style": "dark",
+      "backgroundColor": "#16a34a"
+    }
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true
+  }
+}

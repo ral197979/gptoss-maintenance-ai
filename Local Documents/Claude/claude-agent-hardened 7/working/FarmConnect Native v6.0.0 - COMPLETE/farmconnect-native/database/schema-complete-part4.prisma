@@ -1,0 +1,594 @@
+// ==========================================
+// FARMCONNECT V3.0 - SCHEMA PART 4 (FINAL)
+// Drone Integration & Predictive Maintenance
+// ==========================================
+
+// ==========================================
+// DRONE INTEGRATION
+// ==========================================
+
+model DroneDevice {
+  id              String   @id @default(uuid())
+  farmerId        String
+  
+  // Drone Details
+  droneId         String   @unique // Hardware ID
+  droneName       String
+  manufacturer    String   // "DJI", "Parrot", "Yuneec"
+  model           String
+  serialNumber    String
+  
+  // Capabilities
+  maxFlightTime   Int      // minutes
+  maxSpeed        Float    // m/s
+  maxAltitude     Float    // meters
+  cameraResolution String? // "4K", "12MP"
+  sensors         String[] // ["RGB", "Multispectral", "Thermal"]
+  
+  // Status
+  status          String   @default("idle") // "idle", "flying", "charging", "maintenance", "offline"
+  batteryLevel    Float?   // percentage
+  firmwareVersion String?
+  
+  // Location
+  homeLocation    Json?    // Base station coordinates
+  currentLocation Json?
+  
+  // Statistics
+  totalFlights    Int      @default(0)
+  totalFlightTime Int      @default(0) // minutes
+  totalDistance   Float    @default(0) // km
+  
+  // Maintenance
+  lastMaintenanceDate DateTime?
+  nextMaintenanceDate DateTime?
+  flightHours     Int      @default(0)
+  
+  // Relations
+  flights         DroneFlightLog[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([droneId])
+  @@map("drone_devices")
+}
+
+model DroneFlightLog {
+  id              String   @id @default(uuid())
+  droneId         String
+  drone           DroneDevice @relation(fields: [droneId], references: [id])
+  farmerId        String
+  farmId          String?
+  
+  // Flight Details
+  flightNumber    String   @unique
+  purpose         String   // "survey", "monitoring", "spraying", "inspection"
+  
+  // Plan
+  flightPlan      Json     // Waypoints and route
+  plannedArea     Float?   // hectares
+  plannedAltitude Float    // meters
+  plannedSpeed    Float    // m/s
+  
+  // Execution
+  status          String   @default("planned") // "planned", "in_progress", "completed", "aborted", "failed"
+  takeoffTime     DateTime?
+  landingTime     DateTime?
+  flightDuration  Int?     // seconds
+  
+  // Coverage
+  actualArea      Float?   // hectares covered
+  avgAltitude     Float?
+  avgSpeed        Float?
+  maxAltitude     Float?
+  
+  // Data Collected
+  dataTypes       String[] // ["rgb_images", "ndvi", "thermal", "elevation"]
+  imagesCount     Int      @default(0)
+  dataSize        Float?   // GB
+  
+  // Weather Conditions
+  weather         Json?    // Temperature, wind speed, etc.
+  windSpeed       Float?
+  
+  // Results
+  analysisResults Json?    // AI analysis results
+  issuesDetected  String[]
+  
+  // Files
+  imageFolder     String?
+  reportUrl       String?
+  orthomosaicUrl  String?  // Stitched map
+  
+  // Battery
+  batteryStart    Float?
+  batteryEnd      Float?
+  
+  // Pilot
+  pilotId         String?  // User who operated
+  
+  // Issues
+  hadIssues       Boolean  @default(false)
+  issueDescription String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([droneId])
+  @@index([farmerId])
+  @@index([takeoffTime])
+  @@map("drone_flight_logs")
+}
+
+model DroneImage {
+  id              String   @id @default(uuid())
+  flightLogId     String
+  droneId         String
+  
+  // Image Details
+  imageType       String   // "rgb", "multispectral", "thermal", "ndvi"
+  imageUrl        String
+  thumbnailUrl    String?
+  
+  // Location
+  latitude        Float
+  longitude       Float
+  altitude        Float    // meters
+  
+  // Camera Data
+  gimbalPitch     Float?   // degrees
+  gimbalRoll      Float?
+  gimbalYaw       Float?
+  
+  // Timestamp
+  capturedAt      DateTime
+  
+  // Analysis
+  isAnalyzed      Boolean  @default(false)
+  analysisResults Json?
+  
+  // Issues Detected
+  hasIssues       Boolean  @default(false)
+  issueTypes      String[] // ["pest", "disease", "drought_stress", "nutrient_deficiency"]
+  confidence      Float?
+  
+  // EXIF Data
+  exifData        Json?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([flightLogId])
+  @@index([capturedAt])
+  @@map("drone_images")
+}
+
+model CropHealthAnalysis {
+  id              String   @id @default(uuid())
+  farmId          String
+  farmerId        String
+  
+  // Data Source
+  sourceType      String   // "drone", "satellite", "manual"
+  sourceId        String?  // Flight log ID or satellite data ID
+  
+  // Analysis Date
+  analysisDate    DateTime
+  
+  // Coverage Area
+  area            Float    // hectares
+  location        Json     // GeoJSON polygon
+  
+  // Crop Info
+  cropType        String
+  growthStage     String?
+  
+  // Overall Health
+  overallHealth   Float    // 0-100
+  healthGrade     String   // "excellent", "good", "fair", "poor"
+  
+  // Specific Metrics
+  ndviAvg         Float?
+  ndviMin         Float?
+  ndviMax         Float?
+  vegetationCover Float?   // percentage
+  
+  // Issues Detected
+  hasIssues       Boolean  @default(false)
+  issues          Json[]   // Array of issue objects
+  
+  // Zones
+  healthZones     Json?    // Different health zones in field
+  
+  // Recommendations
+  recommendations String[]
+  actionRequired  String?  // "immediate", "soon", "monitoring", "none"
+  
+  // AI Model
+  modelVersion    String
+  confidence      Float
+  
+  // Visualization
+  heatmapUrl      String?
+  reportUrl       String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([farmId])
+  @@index([analysisDate])
+  @@map("crop_health_analyses")
+}
+
+model PestDetection {
+  id              String   @id @default(uuid())
+  farmId          String
+  farmerId        String
+  
+  // Detection Source
+  sourceType      String   // "drone_image", "trap", "scout_report", "ai_prediction"
+  sourceId        String?
+  
+  // Pest Details
+  pestType        String   // "insect", "disease", "weed", "rodent"
+  pestName        String
+  pestScientificName String?
+  
+  // Location
+  location        Json     // Coordinates
+  affectedArea    Float?   // hectares
+  
+  // Severity
+  severity        String   // "trace", "low", "moderate", "high", "severe"
+  infestation     Float?   // percentage or density
+  
+  // Crop Impact
+  cropType        String
+  expectedYieldLoss Float? // percentage
+  
+  // Detection
+  detectedAt      DateTime
+  confidence      Float?   // AI confidence
+  
+  // Images
+  images          String[]
+  
+  // Treatment
+  treatmentRecommendations String[]
+  treatmentApplied Boolean  @default(false)
+  treatmentDate   DateTime?
+  treatmentType   String?
+  
+  // Status
+  status          String   @default("active") // "active", "treated", "resolved", "spreading"
+  
+  // Monitoring
+  followUpDate    DateTime?
+  isResolved      Boolean  @default(false)
+  resolvedAt      DateTime?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([farmId])
+  @@index([status])
+  @@index([detectedAt])
+  @@map("pest_detections")
+}
+
+// ==========================================
+// PREDICTIVE MAINTENANCE
+// ==========================================
+
+model Equipment {
+  id              String   @id @default(uuid())
+  farmerId        String
+  
+  // Equipment Details
+  equipmentType   String   // "tractor", "harvester", "irrigation_system", "sprayer"
+  name            String
+  manufacturer    String
+  model           String
+  serialNumber    String?
+  
+  // Purchase
+  purchaseDate    DateTime
+  purchasePrice   Decimal? @db.Decimal(12, 2)
+  warrantyExpiry  DateTime?
+  
+  // Specifications
+  engineHours     Int      @default(0)
+  horsepower      Float?
+  capacity        Float?   // Depends on equipment type
+  fuelType        String?
+  
+  // Status
+  status          String   @default("operational") // "operational", "maintenance", "repair", "retired"
+  condition       String   @default("good") // "excellent", "good", "fair", "poor"
+  
+  // Location
+  location        String?
+  
+  // Insurance
+  insurancePolicyNumber String?
+  insuranceExpiry DateTime?
+  
+  // Relations
+  maintenanceSchedules MaintenanceSchedule[]
+  maintenanceLogs MaintenanceLog[]
+  usageLogs       EquipmentUsageLog[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([equipmentType])
+  @@map("equipment")
+}
+
+model MaintenanceSchedule {
+  id              String   @id @default(uuid())
+  equipmentId     String
+  equipment       Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  
+  // Schedule Details
+  maintenanceType String   // "routine", "preventive", "inspection", "service"
+  description     String
+  
+  // Frequency
+  frequency       String   // "hours", "days", "months"
+  interval        Int      // Interval value
+  
+  // Trigger
+  triggerType     String   // "hours", "date", "distance"
+  nextDueValue    Int?     // Hours or days
+  nextDueDate     DateTime?
+  
+  // Last Maintenance
+  lastCompletedDate DateTime?
+  lastCompletedHours Int?
+  
+  // Status
+  isActive        Boolean  @default(true)
+  isDue           Boolean  @default(false)
+  isOverdue       Boolean  @default(false)
+  
+  // Parts & Costs
+  estimatedCost   Decimal? @db.Decimal(10, 2)
+  estimatedDuration Int?   // minutes
+  
+  // Alerts
+  alertDays       Int      @default(7) // Alert before due
+  lastAlertSent   DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([equipmentId])
+  @@index([nextDueDate])
+  @@map("maintenance_schedules")
+}
+
+model MaintenanceLog {
+  id              String   @id @default(uuid())
+  equipmentId     String
+  equipment       Equipment @relation(fields: [equipmentId], references: [id])
+  scheduleId      String?  // If from schedule
+  
+  // Maintenance Details
+  maintenanceType String
+  description     String
+  
+  // Work Done
+  workPerformed   String[]
+  partsReplaced   Json[]   // Array of { partName, partNumber, cost }
+  
+  // Labor
+  performedBy     String   // Internal or vendor
+  technicianName  String?
+  laborHours      Float?
+  
+  // Costs
+  partsCost       Decimal  @db.Decimal(10, 2) @default(0)
+  laborCost       Decimal  @db.Decimal(10, 2) @default(0)
+  totalCost       Decimal  @db.Decimal(10, 2)
+  
+  // Timing
+  startedAt       DateTime
+  completedAt     DateTime
+  downtime        Int      // minutes
+  
+  // Equipment State
+  hoursBefore     Int?     // Equipment hours before maintenance
+  hoursAfter      Int?
+  
+  // Issues Found
+  issuesFound     String[]
+  recommendations String[]
+  
+  // Next Maintenance
+  nextMaintenanceDue DateTime?
+  
+  // Documents
+  invoiceUrl      String?
+  receipts        String[]
+  photos          String[]
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([equipmentId])
+  @@index([completedAt])
+  @@map("maintenance_logs")
+}
+
+model EquipmentUsageLog {
+  id              String   @id @default(uuid())
+  equipmentId     String
+  equipment       Equipment @relation(fields: [equipmentId], references: [id])
+  operatorId      String?
+  
+  // Usage Details
+  operation       String   // "plowing", "harvesting", "spraying", "transport"
+  fieldId         String?
+  
+  // Timing
+  startTime       DateTime
+  endTime         DateTime?
+  duration        Int?     // minutes
+  
+  // Metrics
+  hoursUsed       Float
+  distanceCovered Float?   // km
+  fuelConsumed    Float?   // liters
+  areaWorked      Float?   // hectares
+  
+  // Performance
+  efficiency      Float?   // hectares per hour or similar
+  fuelEfficiency  Float?   // km per liter
+  
+  // Conditions
+  weatherConditions String?
+  soilConditions  String?
+  
+  // Issues
+  hadIssues       Boolean  @default(false)
+  issuesReported  String[]
+  
+  // Odometer
+  odometerStart   Int?
+  odometerEnd     Int?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([equipmentId])
+  @@index([startTime])
+  @@map("equipment_usage_logs")
+}
+
+model EquipmentFailurePrediction {
+  id              String   @id @default(uuid())
+  equipmentId     String
+  
+  // Prediction
+  predictedFailureType String // "engine", "transmission", "hydraulic", "electrical"
+  component       String
+  description     String
+  
+  // Probability
+  failureProbability Float  // 0-100
+  confidence      Float
+  
+  // Timeline
+  predictedDate   DateTime?
+  predictedHours  Int?     // Equipment hours until failure
+  urgency         String   // "immediate", "soon", "moderate", "low"
+  
+  // Contributing Factors
+  factors         String[]
+  
+  // Recommendations
+  recommendations String[]
+  estimatedCost   Decimal? @db.Decimal(10, 2)
+  
+  // ML Model
+  modelVersion    String
+  predictionDate  DateTime @default(now())
+  
+  // Outcome (for model training)
+  actualFailure   Boolean?
+  actualFailureDate DateTime?
+  predictionAccuracy Float?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([equipmentId])
+  @@index([urgency])
+  @@map("equipment_failure_predictions")
+}
+
+model SparePart {
+  id              String   @id @default(uuid())
+  
+  // Part Details
+  partName        String
+  partNumber      String   @unique
+  manufacturer    String?
+  
+  // Compatibility
+  compatibleEquipment String[] // Equipment types this part fits
+  
+  // Inventory
+  quantityInStock Int      @default(0)
+  minStockLevel   Int      @default(1)
+  reorderLevel    Int      @default(3)
+  
+  // Pricing
+  unitCost        Decimal  @db.Decimal(10, 2)
+  supplier        String?
+  supplierContact String?
+  
+  // Location
+  warehouse       String?
+  shelfLocation   String?
+  
+  // Status
+  isActive        Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([partNumber])
+  @@map("spare_parts")
+}
+
+// ==========================================
+// ANALYTICS & REPORTING
+// ==========================================
+
+model SystemMetrics {
+  id              String   @id @default(uuid())
+  
+  // Timestamp
+  timestamp       DateTime @default(now())
+  
+  // User Metrics
+  activeUsers     Int
+  totalUsers      Int
+  newUsersToday   Int
+  
+  // Order Metrics
+  ordersToday     Int
+  revenueToday    Decimal  @db.Decimal(12, 2)
+  avgOrderValue   Decimal  @db.Decimal(10, 2)
+  
+  // Performance
+  apiResponseTime Float    // ms
+  errorRate       Float    // percentage
+  uptime          Float    // percentage
+  
+  // Features Usage
+  mlPredictions   Int      @default(0)
+  iotReadings     Int      @default(0)
+  chatMessages    Int      @default(0)
+  videoCallMinutes Int     @default(0)
+  
+  @@index([timestamp])
+  @@map("system_metrics")
+}
+
+// ==========================================
+// CONFIGURATION
+// ==========================================
+
+model SystemConfiguration {
+  id              String   @id @default(uuid())
+  key             String   @unique
+  value           String
+  dataType        String   // "string", "number", "boolean", "json"
+  category        String   // "ml", "iot", "blockchain", "api"
+  description     String?
+  isEncrypted     Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+  
+  @@map("system_configuration")
+}
+
+// END OF COMPLETE DATABASE SCHEMA

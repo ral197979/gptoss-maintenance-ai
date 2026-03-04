@@ -1,0 +1,546 @@
+import { Request, Response } from 'express';
+import loanService from '../services/fintech/loan-management.service';
+import insuranceService from '../services/fintech/parametric-insurance.service';
+import creditScoringService from '../services/ai/credit-scoring.service';
+import prisma from '../lib/prisma';
+
+export const fintechController = {
+  // ==========================================
+  // CREDIT PROFILE & SCORING
+  // ==========================================
+
+  /**
+   * Get farmer's credit profile
+   */
+  getCreditProfile: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+
+      let profile = await prisma.farmCreditProfile.findUnique({
+        where: { farmerId },
+        include: {
+          riskAssessments: {
+            orderBy: { assessedAt: 'desc' },
+            take: 5,
+          },
+        },
+      });
+
+      if (!profile) {
+        // Create new profile
+        const farmer = await prisma.user.findUnique({
+          where: { id: farmerId },
+          include: { products: true, harvests: true },
+        });
+
+        const creditScore = await creditScoringService.calculateCreditScore({
+          farmerId,
+          cropTypes: farmer?.products?.map(p => p.category) || [],
+          historicalYields: farmer?.harvests?.map(h => h.quantity) || [],
+        });
+
+        profile = await prisma.farmCreditProfile.create({
+          data: {
+            farmerId,
+            creditScore: creditScore.creditScore,
+            riskCategory: creditScore.riskCategory as any,
+            riskScore: creditScore.riskScore,
+            defaultProbability: creditScore.defaultProbability,
+            maxLoanAmount: creditScore.maxLoanAmount,
+            maxInsuranceCoverage: creditScore.maxInsuranceCoverage,
+          },
+        });
+      }
+
+      res.json({ success: true, profile });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Request credit score update
+   */
+  updateCreditScore: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+
+      // Get farmer data
+      const farmer = await prisma.user.findUnique({
+        where: { id: farmerId },
+        include: {
+          products: true,
+          harvests: true,
+        },
+      });
+
+      // Calculate new score
+      const result = await creditScoringService.calculateCreditScore({
+        farmerId,
+        farmSize: req.body.farmSize,
+        yearsOfFarming: req.body.yearsOfFarming,
+        cropTypes: farmer?.products?.map(p => p.category) || [],
+        historicalYields: farmer?.harvests?.map(h => h.quantity) || [],
+        avgRevenue: req.body.avgRevenue,
+        location: req.body.location,
+      });
+
+      // Update profile
+      const profile = await prisma.farmCreditProfile.upsert({
+        where: { farmerId },
+        update: {
+          creditScore: result.creditScore,
+          riskCategory: result.riskCategory as any,
+          riskScore: result.riskScore,
+          defaultProbability: result.defaultProbability,
+          maxLoanAmount: result.maxLoanAmount,
+          maxInsuranceCoverage: result.maxInsuranceCoverage,
+          farmSize: req.body.farmSize,
+          yearsOfFarming: req.body.yearsOfFarming,
+          avgProfitMargin: req.body.avgProfitMargin,
+        },
+        create: {
+          farmerId,
+          creditScore: result.creditScore,
+          riskCategory: result.riskCategory as any,
+          riskScore: result.riskScore,
+          defaultProbability: result.defaultProbability,
+          maxLoanAmount: result.maxLoanAmount,
+          maxInsuranceCoverage: result.maxInsuranceCoverage,
+        },
+      });
+
+      res.json({ success: true, profile, analysis: result });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  // ==========================================
+  // LOANS
+  // ==========================================
+
+  /**
+   * Apply for a loan
+   */
+  applyForLoan: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+      const { purpose, purposeDetails, amount, termMonths } = req.body;
+
+      if (!purpose || !amount || !termMonths) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const result = await loanService.applyForLoan({
+        farmerId,
+        purpose,
+        purposeDetails,
+        amount: parseFloat(amount),
+        termMonths: parseInt(termMonths),
+      });
+
+      res.json({ success: true, ...result });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Get all farmer's loans
+   */
+  getLoans: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+
+      const summary = await loanService.getFarmerLoanSummary(farmerId);
+
+      res.json({ success: true, ...summary });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Get loan details
+   */
+  getLoanDetails: async (req: Request, res: Response) => {
+    try {
+      const { loanId } = req.params;
+      const farmerId = (req as any).user.id;
+
+      const details = await loanService.getLoanDetails(loanId);
+
+      // Verify ownership
+      if (details.loan.farmerId !== farmerId) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+
+      res.json({ success: true, ...details });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Make loan payment
+   */
+  makeLoanPayment: async (req: Request, res: Response) => {
+    try {
+      const { loanId } = req.params;
+      const { amount, paymentMethod } = req.body;
+      const farmerId = (req as any).user.id;
+
+      // Verify ownership
+      const loan = await prisma.loan.findUnique({ where: { id: loanId } });
+      if (!loan || loan.farmerId !== farmerId) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+
+      const payment = await loanService.processPayment(
+        loanId,
+        parseFloat(amount),
+        paymentMethod
+      );
+
+      res.json({ success: true, payment });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  // ==========================================
+  // INSURANCE
+  // ==========================================
+
+  /**
+   * Get insurance quote
+   */
+  getInsuranceQuote: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+      const { cropType, farmSize, coverageAmount, location } = req.body;
+
+      if (!cropType || !farmSize || !coverageAmount) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      const quote = await insuranceService.getInsuranceQuote({
+        farmerId,
+        cropType,
+        farmSize: parseFloat(farmSize),
+        coverageAmount: parseFloat(coverageAmount),
+        location,
+      });
+
+      res.json({ success: true, quote });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Purchase insurance policy
+   */
+  purchaseInsurance: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+      const {
+        cropType,
+        farmLocation,
+        farmSize,
+        coverageAmount,
+        premium,
+        startDate,
+        endDate,
+        triggers,
+      } = req.body;
+
+      // Get credit profile
+      const profile = await prisma.farmCreditProfile.findUnique({
+        where: { farmerId },
+      });
+
+      if (!profile) {
+        return res.status(400).json({ error: 'Credit profile required' });
+      }
+
+      const policy = await insuranceService.createInsurancePolicy({
+        farmerId,
+        creditProfileId: profile.id,
+        cropType,
+        farmLocation,
+        farmSize: parseFloat(farmSize),
+        coverageAmount: parseFloat(coverageAmount),
+        premium: parseFloat(premium),
+        startDate: new Date(startDate),
+        endDate: new Date(endDate),
+        triggers: triggers || [],
+      });
+
+      // Record revenue
+      await prisma.fintechRevenue.create({
+        data: {
+          revenueType: 'INSURANCE_PREMIUM_COMMISSION',
+          sourceId: policy.id,
+          amount: parseFloat(policy.platformFee.toString()),
+          description: `Insurance premium commission for ${policy.policyNumber}`,
+          farmerId,
+        },
+      });
+
+      res.json({ success: true, policy });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Get all insurance policies
+   */
+  getInsurancePolicies: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+
+      const policies = await prisma.insurancePolicy.findMany({
+        where: { farmerId },
+        include: {
+          triggers: true,
+          claims: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      const activePolicies = policies.filter(p => p.status === 'ACTIVE');
+      const totalCoverage = activePolicies.reduce(
+        (sum, p) => sum + parseFloat(p.coverageAmount.toString()),
+        0
+      );
+      const totalPremiums = policies.reduce(
+        (sum, p) => sum + parseFloat(p.premium.toString()),
+        0
+      );
+
+      res.json({
+        success: true,
+        policies,
+        summary: {
+          totalPolicies: policies.length,
+          activePolicies: activePolicies.length,
+          totalCoverage,
+          totalPremiums,
+        },
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Get policy details
+   */
+  getPolicyDetails: async (req: Request, res: Response) => {
+    try {
+      const { policyId } = req.params;
+      const farmerId = (req as any).user.id;
+
+      const policy = await prisma.insurancePolicy.findUnique({
+        where: { id: policyId },
+        include: {
+          triggers: true,
+          claims: {
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      });
+
+      if (!policy || policy.farmerId !== farmerId) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+
+      res.json({ success: true, policy });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * File insurance claim (manual)
+   */
+  fileInsuranceClaim: async (req: Request, res: Response) => {
+    try {
+      const { policyId } = req.params;
+      const farmerId = (req as any).user.id;
+      const { claimReason, evidenceDescription, photos } = req.body;
+
+      // Verify ownership
+      const policy = await prisma.insurancePolicy.findUnique({
+        where: { id: policyId },
+      });
+
+      if (!policy || policy.farmerId !== farmerId) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+
+      const claimNumber = `CLM-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+
+      const claim = await prisma.insuranceClaim.create({
+        data: {
+          claimNumber,
+          policyId,
+          claimType: 'PARAMETRIC_MANUAL',
+          claimReason,
+          claimAmount: parseFloat(policy.coverageAmount.toString()),
+          farmerReport: evidenceDescription,
+          photos: photos || [],
+          status: 'PENDING',
+        },
+      });
+
+      res.json({ success: true, claim });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Get claims
+   */
+  getClaims: async (req: Request, res: Response) => {
+    try {
+      const farmerId = (req as any).user.id;
+
+      const claims = await prisma.insuranceClaim.findMany({
+        where: {
+          policy: { farmerId },
+        },
+        include: {
+          policy: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      const pendingClaims = claims.filter(c => c.status === 'PENDING').length;
+      const approvedClaims = claims.filter(c => c.status === 'APPROVED' || c.status === 'PAID').length;
+      const totalPaid = claims
+        .filter(c => c.status === 'PAID')
+        .reduce((sum, c) => sum + parseFloat(c.approvedAmount?.toString() || '0'), 0);
+
+      res.json({
+        success: true,
+        claims,
+        summary: {
+          totalClaims: claims.length,
+          pendingClaims,
+          approvedClaims,
+          totalPaid,
+        },
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  // ==========================================
+  // ADMIN / MONITORING
+  // ==========================================
+
+  /**
+   * Trigger monitoring (admin or cron job)
+   */
+  monitorTriggers: async (req: Request, res: Response) => {
+    try {
+      // In production, this would be protected and only callable by admin or cron
+      await insuranceService.monitorAllTriggers();
+
+      res.json({ success: true, message: 'Trigger monitoring completed' });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Check overdue loans (admin or cron job)
+   */
+  checkOverdueLoans: async (req: Request, res: Response) => {
+    try {
+      await loanService.checkOverdueLoans();
+
+      res.json({ success: true, message: 'Overdue loans checked' });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /**
+   * Get fintech statistics (admin)
+   */
+  getStatistics: async (req: Request, res: Response) => {
+    try {
+      // Loan statistics
+      const totalLoans = await prisma.loan.count();
+      const activeLoans = await prisma.loan.count({
+        where: { status: { in: ['ACTIVE', 'REPAYING'] } },
+      });
+      const totalLoanAmount = await prisma.loan.aggregate({
+        _sum: { amount: true },
+      });
+
+      // Insurance statistics
+      const totalPolicies = await prisma.insurancePolicy.count();
+      const activePolicies = await prisma.insurancePolicy.count({
+        where: { status: 'ACTIVE' },
+      });
+      const totalCoverage = await prisma.insurancePolicy.aggregate({
+        _sum: { coverageAmount: true },
+        where: { status: 'ACTIVE' },
+      });
+
+      // Claims statistics
+      const totalClaims = await prisma.insuranceClaim.count();
+      const paidClaims = await prisma.insuranceClaim.count({
+        where: { status: 'PAID' },
+      });
+      const totalClaimsPaid = await prisma.insuranceClaim.aggregate({
+        _sum: { approvedAmount: true },
+        where: { status: 'PAID' },
+      });
+
+      // Revenue statistics
+      const totalRevenue = await prisma.fintechRevenue.aggregate({
+        _sum: { amount: true },
+      });
+      const revenueByType = await prisma.fintechRevenue.groupBy({
+        by: ['revenueType'],
+        _sum: { amount: true },
+      });
+
+      res.json({
+        success: true,
+        statistics: {
+          loans: {
+            total: totalLoans,
+            active: activeLoans,
+            totalAmount: totalLoanAmount._sum.amount || 0,
+          },
+          insurance: {
+            total: totalPolicies,
+            active: activePolicies,
+            totalCoverage: totalCoverage._sum.coverageAmount || 0,
+          },
+          claims: {
+            total: totalClaims,
+            paid: paidClaims,
+            totalPaid: totalClaimsPaid._sum.approvedAmount || 0,
+          },
+          revenue: {
+            total: totalRevenue._sum.amount || 0,
+            byType: revenueByType,
+          },
+        },
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+};

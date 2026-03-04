@@ -1,0 +1,489 @@
+// ==========================================
+// FARMCONNECT V3.0 - COMPLETE DATABASE SCHEMA
+// All New Features Integrated
+// ==========================================
+
+// NOTE: This extends the existing schema from v2.0
+// Add these models to your existing schema.prisma file
+
+// ==========================================
+// AI/ML MODELS
+// ==========================================
+
+model MLModel {
+  id              String   @id @default(uuid())
+  name            String   // "credit_scoring_v1", "price_prediction_v2"
+  modelType       String   // "classification", "regression", "time_series"
+  version         String
+  description     String?
+  
+  // Model Files
+  modelPath       String   // Path to saved model
+  weightsPath     String?
+  configJson      Json     // Model configuration
+  
+  // Performance Metrics
+  accuracy        Float?
+  precision       Float?
+  recall          Float?
+  f1Score         Float?
+  mse             Float?   // Mean Squared Error
+  mae             Float?   // Mean Absolute Error
+  
+  // Training Data
+  trainingDataset String?
+  featuresUsed    String[]
+  lastTrainedAt   DateTime?
+  trainingSamples Int?
+  
+  // Status
+  status          ModelStatus @default(TRAINING)
+  isActive        Boolean  @default(false)
+  
+  // Usage
+  predictionCount Int      @default(0)
+  avgInferenceTime Float?  // milliseconds
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([name])
+  @@index([status])
+  @@index([isActive])
+  @@map("ml_models")
+}
+
+enum ModelStatus {
+  TRAINING
+  READY
+  DEPRECATED
+  FAILED
+}
+
+model MLPrediction {
+  id              String   @id @default(uuid())
+  modelId         String
+  modelVersion    String
+  
+  // Input
+  inputData       Json
+  features        Json
+  
+  // Output
+  prediction      Json
+  confidence      Float?
+  probability     Float?
+  
+  // Context
+  entityType      String   // "loan", "insurance", "price", "yield"
+  entityId        String?
+  userId          String?
+  
+  // Performance
+  inferenceTime   Float    // milliseconds
+  
+  // Feedback
+  actualOutcome   Json?    // For model improvement
+  accuracyScore   Float?   // How accurate was this prediction
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([modelId])
+  @@index([entityType])
+  @@index([createdAt])
+  @@map("ml_predictions")
+}
+
+// ==========================================
+// SATELLITE DATA
+// ==========================================
+
+model SatelliteData {
+  id              String   @id @default(uuid())
+  farmId          String?
+  location        Json     // { lat, lng, bounds }
+  
+  // Data Source
+  provider        String   // "sentinel", "nasa_power", "google_earth_engine"
+  satellite       String?  // "sentinel-2", "landsat-8"
+  
+  // Date Range
+  dataDate        DateTime // Date of satellite pass
+  acquiredAt      DateTime
+  
+  // Vegetation Indices
+  ndvi            Float?   // Normalized Difference Vegetation Index (-1 to 1)
+  evi             Float?   // Enhanced Vegetation Index
+  savi            Float?   // Soil Adjusted Vegetation Index
+  ndmi            Float?   // Normalized Difference Moisture Index
+  
+  // Soil & Water
+  soilMoisture    Float?   // 0-100%
+  surfaceTemp     Float?   // Celsius
+  precipitation   Float?   // mm
+  
+  // Analysis
+  healthScore     Float?   // 0-100 (AI-calculated overall health)
+  stressLevel     String?  // "none", "low", "medium", "high", "severe"
+  stressType      String?  // "drought", "waterlogging", "disease", "pest"
+  
+  // Imagery
+  imageUrl        String?  // RGB composite
+  ndviImageUrl    String?  // NDVI visualization
+  thumbnailUrl    String?
+  
+  // Quality
+  cloudCover      Float?   // 0-100%
+  dataQuality     String   @default("good") // "excellent", "good", "fair", "poor"
+  
+  // Raw Data
+  rawData         Json?    // Complete response from provider
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([farmId])
+  @@index([dataDate])
+  @@index([provider])
+  @@map("satellite_data")
+}
+
+model FarmMonitoring {
+  id              String   @id @default(uuid())
+  farmerId        String
+  farmName        String
+  
+  // Location
+  location        Json     // GeoJSON polygon
+  centerLat       Float
+  centerLng       Float
+  area            Float    // hectares
+  
+  // Monitoring Config
+  isActive        Boolean  @default(true)
+  frequency       String   @default("daily") // "realtime", "daily", "weekly"
+  
+  // Data Sources
+  satelliteMonitoring Boolean @default(true)
+  weatherMonitoring   Boolean @default(true)
+  iotMonitoring       Boolean @default(false)
+  
+  // Alerts
+  alertThresholds Json     // Custom thresholds for alerts
+  lastAlertAt     DateTime?
+  
+  // Statistics
+  lastDataUpdate  DateTime?
+  totalDataPoints Int      @default(0)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([isActive])
+  @@map("farm_monitoring")
+}
+
+// ==========================================
+// WEATHER DATA
+// ==========================================
+
+model WeatherData {
+  id              String   @id @default(uuid())
+  location        Json     // { lat, lng, city }
+  farmId          String?
+  
+  // Data Source
+  provider        String   // "openweathermap", "weatherapi"
+  
+  // Current Weather
+  temperature     Float    // Celsius
+  feelsLike       Float
+  humidity        Float    // percentage
+  pressure        Float    // hPa
+  windSpeed       Float    // m/s
+  windDirection   Int      // degrees
+  cloudCover      Float    // percentage
+  visibility      Float?   // meters
+  uvIndex         Float?
+  
+  // Precipitation
+  rainfall        Float?   // mm
+  snowfall        Float?   // mm
+  precipProb      Float?   // probability 0-100
+  
+  // Conditions
+  condition       String   // "clear", "cloudy", "rain", etc.
+  description     String
+  icon            String?
+  
+  // Forecast Data (if applicable)
+  isForecast      Boolean  @default(false)
+  forecastDate    DateTime?
+  forecastHour    Int?
+  
+  // Agricultural Specific
+  soilTemp        Float?   // Surface soil temperature
+  dewPoint        Float?
+  evapotranspiration Float? // mm/day
+  
+  // Timestamps
+  observedAt      DateTime
+  createdAt       DateTime @default(now())
+  
+  @@index([farmId])
+  @@index([observedAt])
+  @@index([isForecast])
+  @@map("weather_data")
+}
+
+model WeatherAlert {
+  id              String   @id @default(uuid())
+  farmId          String?
+  location        Json
+  
+  // Alert Details
+  alertType       String   // "severe_weather", "frost", "heat_wave", "drought", "flood"
+  severity        String   // "watch", "advisory", "warning", "emergency"
+  title           String
+  description     String
+  
+  // Timing
+  startTime       DateTime
+  endTime         DateTime
+  issuedAt        DateTime
+  expiresAt       DateTime?
+  
+  // Impact
+  affectedArea    String?
+  expectedImpact  String?
+  recommendations String[]
+  
+  // Status
+  isActive        Boolean  @default(true)
+  acknowledged    Boolean  @default(false)
+  acknowledgedAt  DateTime?
+  
+  // Source
+  provider        String
+  alertId         String?  // External alert ID
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([farmId])
+  @@index([alertType])
+  @@index([isActive])
+  @@map("weather_alerts")
+}
+
+// ==========================================
+// IOT SENSORS
+// ==========================================
+
+model IoTDevice {
+  id              String   @id @default(uuid())
+  farmerId        String
+  farmId          String?
+  
+  // Device Info
+  deviceId        String   @unique // Hardware device ID
+  deviceName      String
+  deviceType      String   // "soil_sensor", "weather_station", "camera", "moisture_sensor"
+  manufacturer    String?
+  model           String?
+  firmwareVersion String?
+  
+  // Location
+  location        Json?    // { lat, lng }
+  installLocation String?  // "Field A, Section 2"
+  
+  // Configuration
+  samplingInterval Int     @default(3600) // seconds
+  dataFields      String[] // ["temperature", "humidity", "soil_moisture"]
+  calibration     Json?
+  
+  // Connection
+  protocol        String   @default("mqtt") // "mqtt", "http", "lorawan"
+  endpoint        String?  // MQTT topic or HTTP endpoint
+  authToken       String?
+  lastSeen        DateTime?
+  
+  // Status
+  status          DeviceStatus @default(ACTIVE)
+  batteryLevel    Float?   // percentage
+  signalStrength  Int?     // dBm
+  
+  // Alerts
+  alertConfig     Json?    // Threshold-based alerts
+  lastAlertAt     DateTime?
+  
+  // Statistics
+  totalReadings   Int      @default(0)
+  lastReadingAt   DateTime?
+  
+  // Relations
+  readings        IoTReading[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([farmerId])
+  @@index([deviceId])
+  @@index([status])
+  @@map("iot_devices")
+}
+
+enum DeviceStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+  ERROR
+  OFFLINE
+}
+
+model IoTReading {
+  id              String   @id @default(uuid())
+  deviceId        String
+  device          IoTDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  
+  // Data
+  data            Json     // Flexible structure for any sensor data
+  
+  // Common Fields (extracted from data for indexing)
+  temperature     Float?
+  humidity        Float?
+  soilMoisture    Float?
+  soilPH          Float?
+  light           Float?
+  
+  // Quality
+  dataQuality     String   @default("good") // "good", "fair", "poor", "invalid"
+  signalStrength  Int?
+  
+  // Timestamps
+  readingTime     DateTime // When sensor took reading
+  receivedAt      DateTime @default(now()) // When server received
+  
+  @@index([deviceId])
+  @@index([readingTime])
+  @@map("iot_readings")
+}
+
+model IoTAlert {
+  id              String   @id @default(uuid())
+  deviceId        String
+  farmerId        String
+  
+  // Alert Info
+  alertType       String   // "threshold_exceeded", "device_offline", "battery_low"
+  severity        String   // "info", "warning", "critical"
+  message         String
+  
+  // Trigger
+  triggerValue    Float?
+  threshold       Float?
+  condition       String?  // "above", "below", "equal"
+  
+  // Status
+  isResolved      Boolean  @default(false)
+  resolvedAt      DateTime?
+  acknowledgedBy  String?
+  
+  // Actions Taken
+  actionsTaken    String[]
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([deviceId])
+  @@index([farmerId])
+  @@index([isResolved])
+  @@map("iot_alerts")
+}
+
+// ==========================================
+// REAL-TIME CHAT
+// ==========================================
+
+model ChatRoom {
+  id              String   @id @default(uuid())
+  roomType        String   // "direct", "group", "support"
+  name            String?
+  
+  // Participants
+  participantIds  String[]
+  
+  // Last Activity
+  lastMessageId   String?
+  lastMessageAt   DateTime?
+  lastMessage     String?
+  
+  // Status
+  isActive        Boolean  @default(true)
+  
+  // Relations
+  messages        ChatMessage[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([participantIds])
+  @@map("chat_rooms")
+}
+
+model ChatMessage {
+  id              String   @id @default(uuid())
+  roomId          String
+  room            ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  
+  // Sender
+  senderId        String
+  senderName      String
+  senderAvatar    String?
+  
+  // Message Content
+  messageType     String   @default("text") // "text", "image", "file", "system"
+  content         String
+  
+  // Attachments
+  attachments     Json?    // Array of file URLs
+  
+  // Status
+  isRead          Boolean  @default(false)
+  readBy          String[] // User IDs who read
+  readAt          DateTime?
+  
+  // Edit/Delete
+  isEdited        Boolean  @default(false)
+  editedAt        DateTime?
+  isDeleted       Boolean  @default(false)
+  deletedAt       DateTime?
+  
+  // Reply
+  replyToId       String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([roomId])
+  @@index([senderId])
+  @@index([createdAt])
+  @@map("chat_messages")
+}
+
+model UserPresence {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  
+  // Status
+  status          String   @default("offline") // "online", "away", "busy", "offline"
+  lastSeen        DateTime @default(now())
+  
+  // Socket Connection
+  socketId        String?
+  isTyping        Boolean  @default(false)
+  typingIn        String?  // Room ID
+  
+  updatedAt       DateTime @updatedAt
+  
+  @@map("user_presence")
+}
+
+// TO BE CONTINUED IN NEXT FILE (hitting size limits)...
