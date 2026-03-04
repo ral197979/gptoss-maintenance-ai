@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.12.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **KYC verification Prisma JSON type safety** - Replaced 7 `as any` casts in kyc-verification.service.ts with `Prisma.InputJsonValue` for JSON writes, `unknown` for reads, and `Record<string, string>` for address field.
+- **Redis client typing** - Replaced `private redis: any` with `ReturnType<typeof Redis.createClient> | null` in free-currency, exchange-rate, and free-weather services. Fixed `err: any` to `err: unknown` in connect catch blocks.
+- **Currency/weather `catch (error: any)` fix** - Replaced 7 unsafe `catch (error: any)` blocks with safe `error instanceof Error ? error.message : String(error)` pattern across 3 services.
+- **Subscription error typing** - Changed `handleFailedRecurringOrder` error parameter from `any` to `unknown` with safe message extraction.
+- **Loan-management creditProfile typing** - Created `CreditProfileData` interface, replaced `creditProfile: any` in 2 private methods and typed return value.
+- **Cloud-storage uploadOptions typing** - Changed `const uploadOptions: any` to `Record<string, string>` in Cloudinary upload.
+- **Auction where clause typing** - Changed `where: any` to `Record<string, unknown>` in `getActiveAuctions()`.
+- **Weather getHistoricalWeather return** - Changed `Promise<any>` return type to `Promise<Record<string, unknown>>`.
+
+---
+
 ## [6.11.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -553,5 +568,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.11.0
+**Current Version:** 6.12.0
 **Status:** Production Ready

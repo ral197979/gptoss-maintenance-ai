@@ -181,7 +181,7 @@ class CloudStorageService {
     options: UploadOptions
   ): Promise<UploadResult> {
     return new Promise((resolve, reject) => {
-      const uploadOptions: any = {
+      const uploadOptions: Record<string, string> = {
         folder: options.folder || 'farmconnect',
         public_id: path.parse(filename).name,
         resource_type: 'auto',

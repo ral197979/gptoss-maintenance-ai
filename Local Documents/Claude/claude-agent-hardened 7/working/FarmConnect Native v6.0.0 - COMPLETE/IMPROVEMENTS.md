@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.11.0
+# IMPROVEMENTS.md - FarmConnect Native v6.12.0
 
 Ranked by impact, descending.
 
@@ -74,6 +74,14 @@ Ranked by impact, descending.
 - [x] **Backend: upload.service fileFilter typing** - Replaced `req: any, cb: any` with `_req: Request, cb: (error: Error | null, acceptFile: boolean) => void` in multer fileFilter.
 - [x] **Backend: cache.service `value: any` fix** - Changed `value: any` to `value: unknown` in `set()`, `setWithExpiry()`, and `warmCache()` methods.
 - [x] **Backend: notification.service `data?: any` fix** - Changed `data?: any` to `data?: Record<string, unknown>` in NotificationData interface.
+- [x] **Backend: KYC verification Prisma JSON type safety** - Replaced 7 `as any` casts with `Prisma.InputJsonValue` (writes), `unknown` (reads), and `Record<string, string>` (address) in kyc-verification.service.ts.
+- [x] **Backend: Redis client typing** - Replaced `private redis: any` with `ReturnType<typeof Redis.createClient> | null` in free-currency.service.ts, exchange-rate.service.ts, and free-weather.service.ts (3 files). Also fixed `err: any` → `err: unknown` in Redis connect catch blocks.
+- [x] **Backend: currency/weather `catch (error: any)` fix** - Replaced 7 `catch (error: any)` blocks with `catch (error)` + `error instanceof Error ? error.message : String(error)` across free-currency, exchange-rate, and free-weather services.
+- [x] **Backend: subscription.service error typing** - Changed `handleFailedRecurringOrder` error param from `any` to `unknown` with safe message extraction.
+- [x] **Backend: loan-management creditProfile typing** - Created `CreditProfileData` interface, replaced `creditProfile: any` in `checkEligibility()` and `shouldAutoApprove()`, typed `createCreditProfile()` return.
+- [x] **Backend: cloud-storage uploadOptions typing** - Changed `uploadOptions: any` to `Record<string, string>` in Cloudinary upload.
+- [x] **Backend: auction.service where typing** - Changed `where: any` to `Record<string, unknown>` in `getActiveAuctions()`.
+- [x] **Backend: free-weather getHistoricalWeather return type** - Changed `Promise<any>` to `Promise<Record<string, unknown>>`.
 
 ## Pending
 

@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import { fileUploadService } from '../upload/file-upload.service';
 import logger from '../../utils/logger';
 
@@ -68,8 +68,8 @@ export class KYCVerificationService {
           address: data.address,
           phone: data.phone,
           email: data.email,
-          documents: data.documents as any,
-          businessInfo: data.businessInfo as any,
+          documents: data.documents as Prisma.InputJsonValue,
+          businessInfo: data.businessInfo as Prisma.InputJsonValue,
           status: 'PENDING',
           level: data.businessInfo ? 'BUSINESS' : 'STANDARD',
           submittedAt: new Date()
@@ -115,7 +115,7 @@ export class KYCVerificationService {
     checks.ageVerification = age >= 18;
 
     // Check 2: Required documents present
-    const documents = kyc.documents as any as KYCDocument[];
+    const documents = kyc.documents as unknown as KYCDocument[];
     checks.documentsPresent = documents && documents.length > 0;
 
     // Check 3: Document not expired
@@ -128,7 +128,7 @@ export class KYCVerificationService {
     checks.nameConsistency = this.checkNameConsistency(kyc.fullName);
 
     // Check 5: Address format valid
-    const address = kyc.address as any;
+    const address = kyc.address as Record<string, string>;
     checks.addressValid = !!(
       address.street &&
       address.city &&
@@ -148,7 +148,7 @@ export class KYCVerificationService {
     await prisma.kYCVerification.update({
       where: { id: kycId },
       data: {
-        verificationChecks: checks as any,
+        verificationChecks: checks as Prisma.InputJsonValue,
         status: allPassed ? 'IN_REVIEW' : 'REQUIRES_ADDITIONAL_INFO'
       }
     });
@@ -251,7 +251,7 @@ export class KYCVerificationService {
         status: 'REQUIRES_ADDITIONAL_INFO',
         reviewedBy: adminId,
         reviewedAt: new Date(),
-        additionalInfoRequired: requiredInfo as any
+        additionalInfoRequired: requiredInfo as Prisma.InputJsonValue
       }
     });
 
@@ -279,7 +279,7 @@ export class KYCVerificationService {
         ...updates,
         status: 'IN_REVIEW',
         updatedAt: new Date()
-      } as any
+      } as Record<string, unknown>
     });
 
     // Re-run auto verification

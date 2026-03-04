@@ -113,18 +113,18 @@ const CURRENCIES: Record<string, Currency> = {
 };
 
 export class FreeCurrencyService {
-  private redis: any;
+  private redis: ReturnType<typeof Redis.createClient> | null = null;
   private cacheTTL: number = 3600; // 1 hour cache
   private primaryAPI = 'https://api.frankfurter.app'; // FREE - No API key required
   private fallbackAPI = 'https://open.er-api.com/v6/latest'; // FREE backup
-  
+
   constructor() {
     // Initialize Redis client for caching
     if (process.env.REDIS_URL) {
       this.redis = Redis.createClient({
         url: process.env.REDIS_URL,
       });
-      this.redis.connect().catch((err: any) => {
+      this.redis.connect().catch((err: unknown) => {
         logger.error('Redis connection error:', err);
       });
     }
@@ -180,8 +180,8 @@ export class FreeCurrencyService {
       }
 
       return exchangeRate;
-    } catch (error: any) {
-      logger.error('Primary API error, trying fallback:', error.message);
+    } catch (error) {
+      logger.error('Primary API error, trying fallback:', error instanceof Error ? error.message : String(error));
       
       // Try fallback FREE API
       try {

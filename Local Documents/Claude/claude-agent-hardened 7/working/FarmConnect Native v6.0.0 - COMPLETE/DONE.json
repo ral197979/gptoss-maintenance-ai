@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.11.0",
+  "version": "6.12.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,12 +8,14 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: typed jwt.verify return and socket casts in websocket.service.ts (3 as any removed)",
-    "Backend: social-auth profile as any -> typed Record cast (2 occurrences)",
-    "Backend: server.ts unhandledRejection any -> unknown",
-    "Backend: upload.service fileFilter req/cb any -> typed with Request import",
-    "Backend: cache.service value: any -> unknown in set/setWithExpiry/warmCache",
-    "Backend: notification.service data?: any -> Record<string, unknown>",
-    "75 total improvements completed across 11 releases"
+    "Backend: KYC verification 7 as any -> Prisma.InputJsonValue / unknown / Record types",
+    "Backend: Redis client typing in 3 currency/weather services (redis: any -> ReturnType)",
+    "Backend: 7 catch (error: any) -> safe error extraction in currency/weather services",
+    "Backend: subscription error: any -> unknown with instanceof guard",
+    "Backend: loan-management CreditProfileData interface, typed 2 methods + return type",
+    "Backend: cloud-storage uploadOptions: any -> Record<string, string>",
+    "Backend: auction where: any -> Record<string, unknown>",
+    "Backend: free-weather getHistoricalWeather Promise<any> -> Promise<Record>",
+    "84 total improvements completed across 12 releases"
   ]
 }

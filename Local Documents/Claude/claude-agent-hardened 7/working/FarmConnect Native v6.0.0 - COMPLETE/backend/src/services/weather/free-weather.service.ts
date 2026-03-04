@@ -93,18 +93,18 @@ const WEATHER_CODES: Record<number, string> = {
 };
 
 export class FreeWeatherService {
-  private redis: any;
+  private redis: ReturnType<typeof Redis.createClient> | null = null;
   private cacheTTL: number = 1800; // 30 minutes cache for weather
   private apiUrl = 'https://api.open-meteo.com/v1'; // FREE - No API key required
   private geocodingUrl = 'https://geocoding-api.open-meteo.com/v1/search'; // FREE geocoding
-  
+
   constructor() {
     // Initialize Redis client for caching
     if (process.env.REDIS_URL) {
       this.redis = Redis.createClient({
         url: process.env.REDIS_URL,
       });
-      this.redis.connect().catch((err: any) => {
+      this.redis.connect().catch((err: unknown) => {
         logger.error('Redis connection error:', err);
       });
     }
@@ -188,8 +188,8 @@ export class FreeWeatherService {
       }
 
       return weather;
-    } catch (error: any) {
-      logger.error('Weather API error:', error.message);
+    } catch (error) {
+      logger.error('Weather API error:', error instanceof Error ? error.message : String(error));
       throw new Error('Unable to fetch current weather');
     }
   }
@@ -261,8 +261,8 @@ export class FreeWeatherService {
       }
 
       return forecast;
-    } catch (error: any) {
-      logger.error('Forecast API error:', error.message);
+    } catch (error) {
+      logger.error('Forecast API error:', error instanceof Error ? error.message : String(error));
       throw new Error('Unable to fetch weather forecast');
     }
   }
@@ -356,8 +356,8 @@ export class FreeWeatherService {
       }
 
       return agWeather;
-    } catch (error: any) {
-      logger.error('Agricultural weather API error:', error.message);
+    } catch (error) {
+      logger.error('Agricultural weather API error:', error instanceof Error ? error.message : String(error));
       throw new Error('Unable to fetch agricultural weather data');
     }
   }
@@ -370,7 +370,7 @@ export class FreeWeatherService {
     longitude: number,
     startDate: string, // YYYY-MM-DD
     endDate: string // YYYY-MM-DD
-  ): Promise<any> {
+  ): Promise<Record<string, unknown>> {
     try {
       const response = await axios.get(`${this.apiUrl}/forecast`, {
         params: {
@@ -388,8 +388,8 @@ export class FreeWeatherService {
       });
 
       return response.data.daily;
-    } catch (error: any) {
-      logger.error('Historical weather API error:', error.message);
+    } catch (error) {
+      logger.error('Historical weather API error:', error instanceof Error ? error.message : String(error));
       throw new Error('Unable to fetch historical weather data');
     }
   }
@@ -422,8 +422,8 @@ export class FreeWeatherService {
         location.longitude,
         location.name
       );
-    } catch (error: any) {
-      logger.error('Geocoding error:', error.message);
+    } catch (error) {
+      logger.error('Geocoding error:', error instanceof Error ? error.message : String(error));
       throw new Error(`Unable to get weather for city: ${cityName}`);
     }
   }

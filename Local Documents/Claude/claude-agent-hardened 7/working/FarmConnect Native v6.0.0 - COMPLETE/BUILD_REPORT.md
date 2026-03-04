@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.11.0
+# BUILD_REPORT.md - FarmConnect Native v6.12.0
 
 ## Build Status: PASS
 

@@ -377,7 +377,7 @@ class AuctionService {
     maxPrice?: number;
     location?: string;
   }): Promise<any[]> {
-    const where: any = {
+    const where: Record<string, unknown> = {
       status: 'active',
     };
 

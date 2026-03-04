@@ -406,14 +406,14 @@ class SubscriptionService {
   /**
    * Handle failed recurring order
    */
-  private async handleFailedRecurringOrder(orderId: string, error: any): Promise<void> {
+  private async handleFailedRecurringOrder(orderId: string, error: unknown): Promise<void> {
     await prisma.recurringOrder.update({
       where: { id: orderId },
       data: {
         failedAttempts: {
           increment: 1,
         },
-        lastError: error.message,
+        lastError: error instanceof Error ? error.message : String(error),
       },
     });
 

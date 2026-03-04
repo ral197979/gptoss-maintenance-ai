@@ -18,7 +18,7 @@ export interface ConversionResult {
 }
 
 export class CurrencyService {
-  private redis: any;
+  private redis: ReturnType<typeof Redis.createClient> | null = null;
   private apiKey: string;
   private apiUrl: string;
   private cacheTTL: number = 3600; // 1 hour in seconds
@@ -26,13 +26,13 @@ export class CurrencyService {
   constructor() {
     this.apiKey = process.env.EXCHANGE_RATE_API_KEY || '';
     this.apiUrl = process.env.EXCHANGE_RATE_API_URL || 'https://api.exchangerate-api.com/v4/latest';
-    
+
     // Initialize Redis client
     if (process.env.REDIS_URL) {
       this.redis = Redis.createClient({
         url: process.env.REDIS_URL,
       });
-      this.redis.connect().catch((err: any) => {
+      this.redis.connect().catch((err: unknown) => {
         logger.error('Redis connection error:', err);
       });
     }
@@ -84,8 +84,8 @@ export class CurrencyService {
       }
 
       return exchangeRate;
-    } catch (error: any) {
-      logger.error('Exchange rate API error:', error.message);
+    } catch (error) {
+      logger.error('Exchange rate API error:', error instanceof Error ? error.message : String(error));
       
       // Return fallback rates if API fails
       return this.getFallbackRates(baseCurrency);

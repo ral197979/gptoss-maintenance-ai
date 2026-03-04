@@ -20,6 +20,14 @@ interface LoanApprovalResult {
   recommendations?: string[];
 }
 
+interface CreditProfileData {
+  creditScore: number;
+  riskScore: number;
+  riskCategory: string;
+  maxLoanAmount: { toString(): string };
+  farmerId: string;
+}
+
 class LoanManagementService {
   /**
    * Apply for a micro-loan
@@ -100,7 +108,7 @@ class LoanManagementService {
   /**
    * Create credit profile for new farmer
    */
-  private async createCreditProfile(farmerId: string): Promise<any> {
+  private async createCreditProfile(farmerId: string): Promise<CreditProfileData> {
     // Get farmer data
     const farmer = await prisma.user.findUnique({
       where: { id: farmerId },
@@ -143,7 +151,7 @@ class LoanManagementService {
   /**
    * Check loan eligibility
    */
-  private async checkEligibility(creditProfile: any, requestedAmount: number) {
+  private async checkEligibility(creditProfile: CreditProfileData, requestedAmount: number) {
     const reasons = [];
     const recommendations = [];
 
@@ -275,7 +283,7 @@ class LoanManagementService {
   /**
    * Determine if loan should be auto-approved
    */
-  private shouldAutoApprove(creditProfile: any, amount: number): boolean {
+  private shouldAutoApprove(creditProfile: CreditProfileData, amount: number): boolean {
     // Auto-approve criteria:
     // 1. Credit score >= 700
     // 2. Risk category LOW or VERY_LOW
