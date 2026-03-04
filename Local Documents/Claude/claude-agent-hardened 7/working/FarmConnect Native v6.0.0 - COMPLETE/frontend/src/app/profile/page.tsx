@@ -113,7 +113,7 @@ export default function ProfilePage() {
           </div>
         )}
         {success && (
-          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-sm text-green-700">
+          <div role="status" className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-sm text-green-700">
             {success}
           </div>
         )}
@@ -177,10 +177,10 @@ export default function ProfilePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="account-type" className="block text-sm font-medium text-gray-700 mb-1">
               Account Type
             </label>
-            <div className="px-3 py-2 border border-gray-200 rounded-md text-sm bg-gray-50 text-gray-500">
+            <div id="account-type" className="px-3 py-2 border border-gray-200 rounded-md text-sm bg-gray-50 text-gray-500">
               {form.role || 'N/A'}
             </div>
           </div>

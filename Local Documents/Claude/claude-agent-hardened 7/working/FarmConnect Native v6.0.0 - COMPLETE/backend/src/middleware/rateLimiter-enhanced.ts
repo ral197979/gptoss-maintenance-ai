@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { AuthRequest } from './auth.middleware';
 import { cacheService } from '../services/cache.service';
 import { logger } from '../utils/logger';
 
@@ -37,7 +38,7 @@ export class RateLimiter {
   private defaultKeyGenerator(req: Request): string {
     // Use IP address and user ID if authenticated
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const userId = (req as any).user?.id;
+    const userId = (req as AuthRequest).user?.userId;
     return userId ? `ratelimit:user:${userId}` : `ratelimit:ip:${ip}`;
   }
 

@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.6.0",
+  "version": "6.7.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,11 +8,13 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: harvest controller AuthRequest typing, 7 req.user.id -> req.user!.userId",
-    "Backend: error response sanitization - upload (5), currency (4), payment (1) catches sanitized",
-    "Frontend: autoComplete on 5 checkout shipping inputs",
-    "Frontend: skip-to-content link in layout with id=main-content on main",
-    "Frontend: htmlFor/id on all 7 harvest form fields",
-    "45 total improvements completed across 6 releases"
+    "Backend: fixed req.user.id -> req.user!.userId in harvest.routes.ts, security.middleware.ts, rateLimiter-enhanced.ts",
+    "Backend: sanitized Stripe webhook err.message leak in payment.controller.ts",
+    "Frontend: orders page error state + Link navigation (was non-accessible clickable div)",
+    "Frontend: header dropdown keyboard access via group-focus-within + aria-haspopup",
+    "Frontend: CartDrawer role=dialog, aria-modal, aria-labelledby",
+    "Frontend: profile success role=status, Account Type htmlFor/id",
+    "Frontend: homepage category buttons aria-pressed",
+    "57 total improvements completed across 7 releases"
   ]
 }

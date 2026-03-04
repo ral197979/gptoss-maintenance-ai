@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
+import { AuthRequest } from './auth.middleware';
 import logger from '../utils/logger';
 
 /**
@@ -201,7 +202,7 @@ export const securityAuditLog = (req: Request, res: Response, next: NextFunction
       path: req.path,
       ip: req.ip,
       userAgent: req.get('user-agent'),
-      userId: (req as any).user?.id,
+      userId: (req as AuthRequest).user?.userId,
     };
 
     // In production, this would be sent to a security monitoring service

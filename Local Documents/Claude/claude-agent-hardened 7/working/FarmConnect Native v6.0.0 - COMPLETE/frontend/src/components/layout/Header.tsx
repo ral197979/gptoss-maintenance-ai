@@ -98,13 +98,13 @@ export default function Header() {
 
             {isAuthenticated ? (
               <div className="relative group hidden lg:block">
-                <button aria-label="Account menu" className="p-2 hover:bg-gray-100 rounded-md flex items-center gap-2">
+                <button aria-label="Account menu" aria-haspopup="true" className="p-2 hover:bg-gray-100 rounded-md flex items-center gap-2">
                   <User className="w-5 h-5 text-gray-600" />
                   <span className="text-sm font-medium text-gray-700">
                     {user?.firstName}
                   </span>
                 </button>
-                <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+                <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all">
                   <Link
                     href="/profile"
                     className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"

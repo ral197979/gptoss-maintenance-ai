@@ -165,10 +165,10 @@ export const handleStripeWebhook = async (req: Request, res: Response) => {
         sig,
         process.env.STRIPE_WEBHOOK_SECRET
       );
-    } catch (err: any) {
+    } catch {
       return res.status(400).json({
         success: false,
-        message: `Webhook signature verification failed: ${err.message}`,
+        message: 'Webhook signature verification failed',
       });
     }
 

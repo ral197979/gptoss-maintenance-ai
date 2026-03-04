@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.6.0
+# IMPROVEMENTS.md - FarmConnect Native v6.7.0
 
 Ranked by impact, descending.
 
@@ -47,6 +47,17 @@ Ranked by impact, descending.
 - [x] **Harvest form accessibility** - Added htmlFor/id pairings on all 7 harvest form fields (crop type, variety, quantity, unit, date, location, quality grade).
 - [x] **Backend: harvest controller type safety** - Replaced Request with AuthRequest, fixed 7 `req.user.id` to `req.user!.userId` (was referencing wrong property name from auth middleware).
 - [x] **Backend: error response sanitization** - Removed error.message leaks from upload controller (5 catches), currency controller (4 catches), payment controller (1 catch). All now return generic messages.
+- [x] **Backend: harvest routes req.user.id fix** - Fixed `req.user.id` to `req.user!.userId` in buyer matching route handler (was returning undefined).
+- [x] **Backend: security middleware userId fix** - Fixed `(req as any).user?.id` to `(req as AuthRequest).user?.userId` in audit log (was always logging undefined).
+- [x] **Backend: rate limiter userId fix** - Fixed `(req as any).user?.id` to `(req as AuthRequest).user?.userId` in rate limiter key generator (was always falling back to IP).
+- [x] **Backend: Stripe webhook error leak** - Removed `err.message` interpolation from webhook signature verification response.
+- [x] **Orders page error state** - Added error banner with `role="alert"` on API failure instead of silently showing empty state.
+- [x] **Orders page keyboard access** - Replaced clickable `<div>` with `<Link>` for proper keyboard navigation and screen reader support.
+- [x] **Header dropdown keyboard access** - Added `group-focus-within:` CSS to make account dropdown accessible via keyboard Tab. Added `aria-haspopup`.
+- [x] **CartDrawer dialog semantics** - Added `role="dialog"`, `aria-modal="true"`, `aria-labelledby="cart-heading"` to cart drawer.
+- [x] **Profile success announcement** - Added `role="status"` to success message for screen reader announcement.
+- [x] **Profile Account Type label** - Added `htmlFor`/`id` pairing on Account Type display field.
+- [x] **Homepage category aria-pressed** - Added `aria-pressed` to category filter buttons so screen readers announce selected state.
 
 ## Pending
 

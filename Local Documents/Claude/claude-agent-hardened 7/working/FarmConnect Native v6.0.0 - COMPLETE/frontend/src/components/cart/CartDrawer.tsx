@@ -38,9 +38,9 @@ export default function CartDrawer() {
         onClick={closeCart}
       />
 
-      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-lg z-50 flex flex-col">
+      <div role="dialog" aria-modal="true" aria-labelledby="cart-heading" className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-lg z-50 flex flex-col">
         <div className="flex items-center justify-between p-5 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Shopping Cart</h2>
+          <h2 id="cart-heading" className="text-lg font-semibold text-gray-900">Shopping Cart</h2>
           <button
             onClick={closeCart}
             aria-label="Close cart"

@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.6.0
+# BUILD_REPORT.md - FarmConnect Native v6.7.0
 
 ## Build Status: PASS
 
@@ -41,6 +41,41 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.7.0
+
+### Security
+
+1. **Harvest routes userId fix** - Fixed `req.user.id` to `req.user!.userId` in buyer matching route (was returning undefined at runtime).
+2. **Security middleware userId fix** - Fixed audit log from `(req as any).user?.id` to typed `AuthRequest.user?.userId`.
+3. **Rate limiter userId fix** - Fixed key generator from `(req as any).user?.id` to typed `AuthRequest.user?.userId` (was always falling back to IP).
+4. **Stripe webhook error sanitization** - Removed `err.message` leak from webhook signature verification response.
+
+### Accessibility
+
+1. **Orders page error state** - API failures show error banner with `role="alert"` instead of silently showing empty state.
+2. **Orders page Link navigation** - Replaced clickable `<div>` with `<Link>` for keyboard/screen reader access.
+3. **Header dropdown keyboard access** - Added `group-focus-within:` CSS and `aria-haspopup` on account menu button.
+4. **CartDrawer dialog semantics** - Added `role="dialog"`, `aria-modal="true"`, `aria-labelledby="cart-heading"`.
+5. **Profile success announcement** - Added `role="status"` for screen reader announcement.
+6. **Profile Account Type label** - Added `htmlFor`/`id` pairing.
+7. **Homepage category aria-pressed** - Category buttons announce selected state to screen readers.
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/routes/harvest.routes.ts | AuthRequest import, req.user!.userId fix |
+| backend/src/middleware/security.middleware.ts | AuthRequest import, userId fix in audit log |
+| backend/src/middleware/rateLimiter-enhanced.ts | AuthRequest import, userId fix in key generator |
+| backend/src/controllers/payment.controller.ts | Removed err.message from webhook response |
+| frontend/src/app/orders/page.tsx | Error state, Link navigation |
+| frontend/src/components/layout/Header.tsx | group-focus-within, aria-haspopup |
+| frontend/src/components/cart/CartDrawer.tsx | role="dialog", aria-modal, aria-labelledby |
+| frontend/src/app/profile/page.tsx | role="status", Account Type htmlFor/id |
+| frontend/src/app/page.tsx | aria-pressed on category buttons |
 
 ---
 

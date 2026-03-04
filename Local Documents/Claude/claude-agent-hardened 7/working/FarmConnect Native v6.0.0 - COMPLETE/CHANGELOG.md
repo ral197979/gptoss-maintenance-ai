@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.7.0] - 2026-03-04
+
+### Security
+
+- **Harvest routes userId fix** - Fixed `req.user.id` to `req.user!.userId` in buyer matching route (runtime bug returning undefined).
+- **Security middleware userId fix** - Fixed audit log userId from `(req as any).user?.id` to typed `AuthRequest.user?.userId`.
+- **Rate limiter userId fix** - Fixed key generator from `(req as any).user?.id` to typed `AuthRequest.user?.userId` (was always falling back to IP-based limiting).
+- **Stripe webhook error sanitization** - Removed `err.message` leak from webhook signature verification response.
+
+### Added
+
+- **Orders page error state** - API failures now show error banner with `role="alert"` instead of silently showing empty state.
+- **Orders page Link navigation** - Replaced non-accessible clickable `<div>` with `<Link>` for keyboard and screen reader support.
+- **Header dropdown keyboard access** - Account dropdown now opens on keyboard focus via `group-focus-within:`. Added `aria-haspopup`.
+- **CartDrawer dialog semantics** - Added `role="dialog"`, `aria-modal="true"`, `aria-labelledby` for screen readers.
+- **Profile success announcement** - Success message uses `role="status"` for screen reader announcement.
+- **Profile Account Type label** - Added `htmlFor`/`id` pairing on Account Type display.
+- **Homepage category aria-pressed** - Category buttons announce selected state to screen readers.
+
+---
+
 ## [6.6.0] - 2026-03-04
 
 ### Security

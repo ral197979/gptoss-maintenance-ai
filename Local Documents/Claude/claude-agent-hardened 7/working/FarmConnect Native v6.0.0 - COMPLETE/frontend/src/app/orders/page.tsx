@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Package, Clock, CheckCircle, XCircle, Truck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/store';
@@ -29,6 +30,7 @@ export default function OrdersPage() {
   const { isAuthenticated } = useAuthStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -41,10 +43,11 @@ export default function OrdersPage() {
   const fetchOrders = async () => {
     try {
       setLoading(true);
+      setError('');
       const response = await api.orders.getAll();
       setOrders(response.data.data.orders);
     } catch {
-      // Failed to load orders - empty state will show
+      setError('Failed to load orders. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -99,7 +102,13 @@ export default function OrdersPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">My Orders</h1>
 
-        {orders.length === 0 ? (
+        {error && (
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {!error && orders.length === 0 ? (
           <div className="bg-white rounded-lg p-12 border border-gray-200 text-center">
             <Package className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <h3 className="text-base font-semibold text-gray-900 mb-1">No orders yet</h3>
@@ -114,10 +123,10 @@ export default function OrdersPage() {
         ) : (
           <div className="space-y-4">
             {orders.map((order) => (
-              <div
+              <Link
                 key={order.id}
-                className="bg-white rounded-lg p-5 border border-gray-200 hover:border-gray-300 transition-colors cursor-pointer"
-                onClick={() => router.push(`/orders/${order.id}`)}
+                href={`/orders/${order.id}`}
+                className="block bg-white rounded-lg p-5 border border-gray-200 hover:border-gray-300 transition-colors"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div>
@@ -167,7 +176,7 @@ export default function OrdersPage() {
                     ${parseFloat(order.total).toFixed(2)}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

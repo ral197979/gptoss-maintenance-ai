@@ -89,6 +89,7 @@ export default function HomePage() {
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
+                aria-pressed={selectedCategory === category.id}
                 className={`flex-shrink-0 px-4 py-2 rounded-md font-medium text-sm transition-colors ${
                   selectedCategory === category.id
                     ? 'bg-blue-600 text-white'

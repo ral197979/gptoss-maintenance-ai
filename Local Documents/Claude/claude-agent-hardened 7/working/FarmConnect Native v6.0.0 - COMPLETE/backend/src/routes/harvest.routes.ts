@@ -1,6 +1,6 @@
 import express from 'express';
 import { harvestController } from '../controllers/harvest/harvest.controller';
-import { authenticate } from '../middleware/auth.middleware';
+import { authenticate, AuthRequest } from '../middleware/auth.middleware';
 import prisma from '../lib/prisma';
 
 const router = express.Router();
@@ -91,10 +91,10 @@ router.get('/market/trends', async (req, res) => {
  */
 
 // Get matching buyer requests
-router.get('/:id/buyers', async (req, res) => {
+router.get('/:id/buyers', async (req: AuthRequest, res) => {
   try {
     const { id } = req.params;
-    const farmerId = req.user.id;
+    const farmerId = req.user!.userId;
 
     const harvest = await prisma.harvest.findFirst({
       where: { id, farmerId }
