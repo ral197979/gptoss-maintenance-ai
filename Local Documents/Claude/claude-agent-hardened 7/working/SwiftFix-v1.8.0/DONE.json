@@ -1,16 +1,16 @@
 {
   "status": "done",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "S-24: Fixed asset-passport.js XSS — user-entered asset/record/document data unescaped in innerHTML",
-    "S-25: Fixed my-assets.js XSS — asset card data unescaped in innerHTML",
-    "S-26: Fixed calendar-settings.js XSS — provider name, event link unescaped in innerHTML",
-    "S-27: Fixed recurring.js XSS — service type, location unescaped in innerHTML",
-    "72 improvements done, 5 deferred"
+    "Fixed booking_inventory.py — 3 unguarded float() conversions wrapped in try/except",
+    "Fixed auth.py — null-safety on request.get_json() for /refresh and /change-password",
+    "Fixed payments.py — null-safety on request.get_json() for /payment-intent",
+    "Fixed fleet.py — null-safety on request.get_json() for all 13 POST/PUT endpoints",
+    "76 improvements done, 5 deferred"
   ]
 }

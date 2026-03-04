@@ -1,43 +1,47 @@
-# SwiftFix v1.17.0 — Build Report
+# SwiftFix v1.18.0 — Build Report
 
 ## Summary
 
-Fixed XSS vulnerabilities in 4 JS files that rendered API/user-entered data via innerHTML without HTML escaping: asset-passport.js, my-assets.js, calendar-settings.js, recurring.js.
+Fixed 3 unguarded float() conversions in booking_inventory.py and added null-safety (`or {}`) to request.get_json() calls in auth.py (2), payments.py (1), and fleet.py (13 endpoints).
 
 ## Changes
 
-### S-24 — Fix asset-passport.js XSS
+### Fix booking_inventory.py Unguarded float() (3 locations)
 
-**Problem:** Asset detail page rendered user-entered data (asset name, brand, model, serial number, location) and service record data (title, description, findings, parts, performer name, compliance standard/notes) and document data (title, type, file URL) via innerHTML without any escaping. An attacker could store XSS payloads in asset names or service records.
+**Problem:** Three float() conversions on user-supplied data could crash with ValueError:
+- `float(data.get('quantity_needed', 1))` in POST /booking-requirements
+- `float(o['quantity'])` in dict comprehension for reserve overrides
+- `float(o['quantity_consumed'])` in dict comprehension for consume items
 
-**Fix:** Added `h()` escape function. Wrapped all user/API-sourced data interpolations in `h()`. File URL in href also escaped.
+**Fix:** Wrapped all 3 in try/except returning 400 with descriptive error messages.
 
-### S-25 — Fix my-assets.js XSS
+### Fix auth.py Null-Safety (2 locations)
 
-**Problem:** Asset list cards rendered asset name, status, brand/model, serial number, and location via innerHTML without escaping. The `onclick` href used unescaped `a.id`.
+**Problem:** `request.get_json()` returns None when Content-Type is missing or body is malformed. POST `/auth/refresh` and POST `/auth/change-password` both called `.get()` on the result without null check, crashing with AttributeError.
 
-**Fix:** Added `h()` escape function. Wrapped all data fields in `h()`. Sanitized asset ID with `encodeURIComponent()`.
+**Fix:** Added `or {}` guard to both calls.
 
-### S-26 — Fix calendar-settings.js XSS
+### Fix payments.py Null-Safety
 
-**Problem:** Calendar events list rendered provider name, booking ID, and event link URL from API data without escaping. The `href="${e.event_link}"` was particularly dangerous — a malicious event link could inject `javascript:` URLs.
+**Problem:** POST `/payments/payment-intent` called `request.get_json()` then `.get('service_request_id')` without null check.
 
-**Fix:** Added `h()` escape function. Wrapped provider, booking ID, and event link in `h()`.
+**Fix:** Added `or {}` guard.
 
-### S-27 — Fix recurring.js XSS
+### Fix fleet.py Null-Safety (13 endpoints)
 
-**Problem:** Recurring schedule cards rendered service type label/icon (which falls back to API `service_type` string), frequency label, and location from API data without escaping. Schedule ID was interpolated into `onclick` handlers without sanitization.
+**Problem:** All 13 POST/PUT endpoints (create vehicle, add maintenance, add inspection, add fuel log, update vehicle, create driver, update driver, create trip, update trip, and more) called `request.get_json()` without `or {}`, crashing on any request without proper JSON Content-Type.
 
-**Fix:** Added `h()` escape function. Wrapped label, icon, frequency, and location in `h()`. Sanitized schedule ID with `parseInt()`.
+**Fix:** Used `replace_all` to add `or {}` to all 13 instances.
 
 ## Files Modified
 
-- `frontend/js/asset-passport.js` — added `h()`, wrapped ~15 data interpolations in timeline, documents, compliance sections
-- `frontend/js/my-assets.js` — added `h()`, wrapped 6 data interpolations in asset cards
-- `frontend/js/calendar-settings.js` — added `h()`, wrapped 4 data interpolations in events list
-- `frontend/js/recurring.js` — added `h()`, wrapped 5 data interpolations in schedule cards, sanitized IDs
+- `backend/routes/booking_inventory.py` — wrapped 3 float() conversions in try/except
+- `backend/routes/auth.py` — added `or {}` to 2 request.get_json() calls
+- `backend/routes/payments.py` — added `or {}` to 1 request.get_json() call
+- `backend/routes/fleet.py` — added `or {}` to 13 request.get_json() calls
 
 ## Verification
 
+- All modified Python files pass `py_compile`
 - No new dependencies introduced
-- 72 improvements done, 5 deferred
+- 76 improvements done, 5 deferred

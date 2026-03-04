@@ -111,7 +111,10 @@ def upsert_requirement():
 
         svc     = (data.get('service_type') or '').strip()
         item_id = (data.get('item_id') or '').strip()
-        qty     = float(data.get('quantity_needed', 1))
+        try:
+            qty = float(data.get('quantity_needed', 1))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'quantity_needed must be a number'}), 400
 
         if not svc or not item_id:
             return jsonify({'error': 'service_type and item_id are required'}), 400
@@ -197,7 +200,10 @@ def reserve_items(booking_id):
 
         # Build item list: template requirements + provider overrides
         reqs = BookingItemRequirement.query.filter_by(service_type=svc).all()
-        overrides = {o['item_id']: float(o['quantity']) for o in data.get('overrides', []) if o.get('item_id')}
+        try:
+            overrides = {o['item_id']: float(o['quantity']) for o in data.get('overrides', []) if o.get('item_id')}
+        except (TypeError, ValueError, KeyError):
+            return jsonify({'error': 'overrides must contain item_id and numeric quantity'}), 400
 
         items_to_reserve = {}
         for r in reqs:
@@ -285,8 +291,11 @@ def consume_items(booking_id):
         if not usages:
             return jsonify({'message': 'No reserved items found for this booking', 'usages': []}), 200
 
-        item_overrides = {o['usage_id']: float(o['quantity_consumed'])
-                         for o in (data.get('items') or []) if o.get('usage_id') is not None}
+        try:
+            item_overrides = {o['usage_id']: float(o['quantity_consumed'])
+                             for o in (data.get('items') or []) if o.get('usage_id') is not None}
+        except (TypeError, ValueError, KeyError):
+            return jsonify({'error': 'items must contain usage_id and numeric quantity_consumed'}), 400
 
         results    = []
         ref_num    = f'BK-{booking_id[:8].upper()}'

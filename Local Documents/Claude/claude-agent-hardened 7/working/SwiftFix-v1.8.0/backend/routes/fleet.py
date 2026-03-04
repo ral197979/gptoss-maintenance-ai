@@ -127,7 +127,7 @@ def list_vehicles():
 @fleet_bp.route('/vehicles', methods=['POST'])
 @require_auth
 def create_vehicle():
-    data = request.get_json()
+    data = request.get_json() or {}
     v = Vehicle(
         plate_number=data['plate_number'].upper().strip(),
         name=data.get('name'),
@@ -175,7 +175,7 @@ def get_vehicle(vehicle_id):
 @require_auth
 def update_vehicle(vehicle_id):
     v = Vehicle.query.get_or_404(vehicle_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     str_fields = ['name', 'make', 'model', 'color', 'vehicle_type', 'status',
                   'fuel_type', 'owner_type', 'or_cr_number', 'insurance_provider',
                   'insurance_policy', 'image_url', 'notes', 'assigned_driver_id']
@@ -210,7 +210,7 @@ def deactivate_vehicle(vehicle_id):
 @require_auth
 def update_vehicle_status(vehicle_id):
     v = Vehicle.query.get_or_404(vehicle_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     v.status = data['status']
     if 'odometer_km' in data:
         v.odometer_km = data['odometer_km']
@@ -235,7 +235,7 @@ def list_drivers():
 @fleet_bp.route('/drivers', methods=['POST'])
 @require_auth
 def create_driver():
-    data = request.get_json()
+    data = request.get_json() or {}
     d = FleetDriver(
         first_name=data['first_name'],
         last_name=data['last_name'],
@@ -270,7 +270,7 @@ def get_driver(driver_id):
 @require_auth
 def update_driver(driver_id):
     d = FleetDriver.query.get_or_404(driver_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     str_fields = ['first_name', 'last_name', 'phone', 'email', 'address',
                   'license_number', 'license_type', 'license_restrictions',
                   'status', 'employment_type', 'department', 'image_url', 'notes']
@@ -318,7 +318,7 @@ def list_maintenance():
 @fleet_bp.route('/maintenance', methods=['POST'])
 @require_auth
 def create_maintenance():
-    data = request.get_json()
+    data = request.get_json() or {}
     m = MaintenanceRecord(
         vehicle_id=data['vehicle_id'],
         maintenance_type=data['maintenance_type'],
@@ -353,7 +353,7 @@ def create_maintenance():
 @require_auth
 def update_maintenance(record_id):
     m = MaintenanceRecord.query.get_or_404(record_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     fields = ['title', 'description', 'status', 'service_provider',
               'service_provider_address', 'invoice_number', 'notes',
               'labor_cost', 'parts_cost', 'total_cost', 'odometer_at_service',
@@ -413,7 +413,7 @@ def list_fuel_logs():
 @fleet_bp.route('/fuel', methods=['POST'])
 @require_auth
 def create_fuel_log():
-    data = request.get_json()
+    data = request.get_json() or {}
     vehicle_id = data['vehicle_id']
 
     # Find last fuel log for this vehicle to compute km since last fill
@@ -506,7 +506,7 @@ def list_trips():
 @fleet_bp.route('/trips', methods=['POST'])
 @require_auth
 def create_trip():
-    data = request.get_json()
+    data = request.get_json() or {}
     trip = TripLog(
         vehicle_id=data['vehicle_id'],
         driver_id=data.get('driver_id'),
@@ -543,7 +543,7 @@ def create_trip():
 @require_auth
 def update_trip(trip_id):
     trip = TripLog.query.get_or_404(trip_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     str_fields = ['purpose', 'trip_type', 'origin', 'destination', 'status',
                   'cargo_description', 'notes', 'job_reference']
     for f in str_fields:
@@ -582,7 +582,7 @@ def update_trip(trip_id):
 @require_auth
 def start_trip(trip_id):
     trip = TripLog.query.get_or_404(trip_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     trip.status = 'in_progress'
     trip.start_time = datetime.utcnow()
     if data.get('odometer_start'):
@@ -603,7 +603,7 @@ def start_trip(trip_id):
 @require_auth
 def complete_trip(trip_id):
     trip = TripLog.query.get_or_404(trip_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     trip.status = 'completed'
     trip.end_time = datetime.utcnow()
     if data.get('odometer_end'):
@@ -643,7 +643,7 @@ def list_inspections():
 @fleet_bp.route('/inspections', methods=['POST'])
 @require_auth
 def create_inspection():
-    data = request.get_json()
+    data = request.get_json() or {}
     checklist_fields = ['engine_oil', 'coolant', 'brake_fluid', 'tires_front',
                         'tires_rear', 'spare_tire', 'lights_head', 'lights_tail',
                         'lights_signal', 'wipers', 'horn', 'brakes', 'steering',

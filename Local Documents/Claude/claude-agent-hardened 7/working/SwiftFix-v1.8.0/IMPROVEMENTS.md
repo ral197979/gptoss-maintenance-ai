@@ -72,8 +72,12 @@
 ## [DONE] 70. Fix my-assets.js XSS — asset name, status, brand/model, serial number, location interpolated into innerHTML without escaping; also sanitized asset ID in onclick href
 ## [DONE] 71. Fix calendar-settings.js XSS — provider name, booking ID, event link URL interpolated into innerHTML without escaping
 ## [DONE] 72. Fix recurring.js XSS — service type label/icon, frequency, location interpolated into innerHTML without escaping; sanitized schedule ID in onclick handlers with parseInt()
-## [DEFERRED] 73. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 74. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 75. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 76. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 77. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 73. Fix booking_inventory.py unguarded float() — quantity_needed, overrides quantity, and quantity_consumed float() conversions could raise ValueError on malformed input (3 locations)
+## [DONE] 74. Fix auth.py missing null-safety — request.get_json() on /refresh and /change-password could return None, crashing with AttributeError on .get()
+## [DONE] 75. Fix payments.py missing null-safety — request.get_json() on /payment-intent could return None, crashing with AttributeError on .get()
+## [DONE] 76. Fix fleet.py missing null-safety — 13 POST/PUT endpoints called request.get_json() without or {} guard, crashing with AttributeError on malformed requests
+## [DEFERRED] 77. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 78. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 79. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 80. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 81. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

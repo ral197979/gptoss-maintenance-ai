@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.18.0] — 2026-03-04
+
+### Fixed
+- **booking_inventory.py float ValueError:** `float(quantity_needed)`, `float(o['quantity'])` in overrides dict comprehension, and `float(o['quantity_consumed'])` in items dict comprehension could crash with ValueError on malformed input. Wrapped all 3 in try/except returning 400.
+- **auth.py null-safety:** `request.get_json()` on POST `/auth/refresh` and POST `/auth/change-password` could return None when Content-Type is missing, crashing with AttributeError. Added `or {}` guard.
+- **payments.py null-safety:** `request.get_json()` on POST `/payments/payment-intent` could return None. Added `or {}` guard.
+- **fleet.py null-safety:** All 13 POST/PUT endpoints called `request.get_json()` without `or {}` guard — any malformed request crashed with AttributeError. Fixed all 13 instances.
+
 ## [1.17.0] — 2026-03-04
 
 ### Security

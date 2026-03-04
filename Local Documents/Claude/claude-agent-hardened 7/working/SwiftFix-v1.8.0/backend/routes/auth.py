@@ -148,7 +148,7 @@ def login():
 @limiter.limit("20 per hour")
 def refresh():
     """Refresh access token"""
-    data = request.get_json()
+    data = request.get_json() or {}
     refresh_token = data.get('refresh_token')
     
     if not refresh_token:
@@ -243,7 +243,7 @@ def change_password():
     if not user:
         raise UnauthorizedError('User not found')
     
-    data = request.get_json()
+    data = request.get_json() or {}
     current_password = data.get('current_password')
     new_password = data.get('new_password')
     
