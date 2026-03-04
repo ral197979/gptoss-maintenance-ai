@@ -120,8 +120,15 @@
 ## [DONE] 118. Fix retention_routes.py unguarded db.session delete — delete_policy commit had no try/except with rollback
 ## [DONE] 119. Fix payments.py unguarded db.session commit — set_default_card had no try/except with rollback
 ## [DONE] 120. Remove ProviderLocationSender.jsx debug console.log — location update acknowledgment data leaked to browser console
-## [DEFERRED] 121. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
-## [DEFERRED] 122. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 123. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 124. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 125. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 121. Fix dispatch.py unguarded db.session ops — 12 CRUD operations (presence, trip lifecycle, offer lifecycle, ops cell, surge) had no try/except with rollback
+## [DONE] 122. Fix staffing.py unguarded db.session ops — 8 CRUD operations (categories, workers, bookings, reviews, v1 bookings) had no try/except with rollback
+## [DONE] 123. Fix paymongo.py unguarded db.session ops — 5 payment operations (source, intent, return, refund) had no try/except with rollback
+## [DONE] 124. Fix oauth.py unguarded db.session ops — 4 auth operations (social login find/create, email link, unlink) had no try/except with rollback
+## [DONE] 125. Fix disputes.py unguarded db.session ops — 4 operations (raise, review, resolve, dismiss) had no try/except with rollback
+## [DONE] 126. Fix push.py unguarded db.session ops — 3 operations (unsubscribe, send expired cleanup, broadcast expired cleanup) had no try/except with rollback
+## [DONE] 127. Fix monetization.py unguarded db.session ops — 2 operations (cancel_membership, upgrade_subscription) had no try/except with rollback
+## [DEFERRED] 128. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 129. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 130. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 131. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 132. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

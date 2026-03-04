@@ -146,7 +146,11 @@ def update_presence():
     if data.get("push_token"):
         presence.push_token = data["push_token"]
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to update presence"}), 500
     return jsonify({"success": True, "status": status}), 200
 
 
@@ -272,7 +276,11 @@ def create_trip():
     # Attempt to dispatch immediately
     _dispatch_to_nearest_provider(trip)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to create trip"}), 500
     return jsonify({"success": True, "trip": trip.to_dict()}), 201
 
 
@@ -321,7 +329,11 @@ def cancel_trip(trip_id):
     # Expire any outstanding offer
     _expire_pending_offers(trip.id)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to cancel trip"}), 500
     _log_ops_action("trip_cancelled_by_rider", {"trip_id": trip.id})
 
     return jsonify({"success": True, "trip": trip.to_dict()}), 200
@@ -380,13 +392,19 @@ def accept_offer(offer_id):
         return jsonify({"error": f"Offer already in status: {offer.status}"}), 409
     if offer.expires_at < datetime.utcnow():
         offer.status = "expired"
-        db.session.commit()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
         return jsonify({"error": "Offer has expired"}), 410
 
     trip = Trip.query.get(offer.trip_id)
     if not trip or trip.status not in ("searching", "offered"):
         offer.status = "expired"
-        db.session.commit()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
         return jsonify({"error": "Trip is no longer available"}), 409
 
     # Accept
@@ -405,7 +423,11 @@ def accept_offer(offer_id):
     if presence:
         presence.status = "on_trip"
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to accept offer"}), 500
     return jsonify({"success": True, "trip": trip.to_dict(include_provider=True)}), 200
 
 
@@ -444,7 +466,11 @@ def decline_offer(offer_id):
         else:
             _dispatch_to_nearest_provider(trip)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to decline offer"}), 500
     return jsonify({"success": True, "message": "Offer declined"}), 200
 
 
@@ -465,7 +491,11 @@ def mark_arrived(trip_id):
 
     trip.status     = "arriving"
     trip.arrived_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to update trip status"}), 500
     return jsonify({"success": True, "trip": trip.to_dict()}), 200
 
 
@@ -482,7 +512,11 @@ def start_trip(trip_id):
 
     trip.status     = "in_progress"
     trip.started_at = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to start trip"}), 500
     return jsonify({"success": True, "trip": trip.to_dict()}), 200
 
 
@@ -513,7 +547,11 @@ def complete_trip(trip_id):
         if sr and sr.status not in ("completed", "cancelled"):
             sr.status = "completed"
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to complete trip"}), 500
     _log_ops_action("trip_completed", {"trip_id": trip.id, "provider_id": pid})
 
     return jsonify({"success": True, "trip": trip.to_dict(include_provider=True)}), 200
@@ -572,7 +610,11 @@ def upsert_ops_cell():
     if "surge_cap" in data:
         cell.surge_cap = float(data["surge_cap"]) if data["surge_cap"] is not None else None
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to update ops cell"}), 500
     _log_ops_action("ops_cell_upsert", {"service_type": stype, "cell_lat": cell_lat, "cell_lng": cell_lng})
     return jsonify({"success": True, "cell": cell.to_dict()}), 200
 
@@ -706,7 +748,11 @@ def observe_surge():
         old = float(stat.ema_multiplier)
         stat.ema_multiplier = round(EMA_ALPHA * signal + (1 - EMA_ALPHA) * old, 3)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Failed to record surge signal"}), 500
     _log_ops_action("surge_observed", {
         "service_type": service_type,
         "cell_lat": cell_lat,

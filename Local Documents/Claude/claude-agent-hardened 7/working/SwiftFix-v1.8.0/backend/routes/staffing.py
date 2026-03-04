@@ -248,7 +248,11 @@ def initialize_categories():
                     setattr(existing, field, cat_data[field])
             updated += 1
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to initialize categories'}), 500
 
     return jsonify({
         'message': f'{created} categories created, {updated} updated',
@@ -359,8 +363,12 @@ def create_worker_profile():
     )
     
     db.session.add(worker)
-    db.session.commit()
-    
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create worker profile'}), 500
+
     return jsonify({
         'message': 'Worker profile created successfully',
         'worker': worker.to_dict()
@@ -388,9 +396,13 @@ def update_worker_profile(worker_id):
                   'languages', 'available_days', 'available_shifts', 'immediate_availability']:
         if field in data:
             setattr(worker, field, data[field])
-    
-    db.session.commit()
-    
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update worker profile'}), 500
+
     return jsonify({
         'message': 'Worker profile updated',
         'worker': worker.to_dict()
@@ -460,8 +472,12 @@ def create_booking():
     )
     
     db.session.add(booking)
-    db.session.commit()
-    
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create booking'}), 500
+
     return jsonify({
         'message': 'Booking created successfully',
         'booking': booking.to_dict()
@@ -529,8 +545,12 @@ def update_booking_status(booking_id):
         if worker:
             worker.total_shifts_completed += 1
     
-    db.session.commit()
-    
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update booking status'}), 500
+
     return jsonify({
         'message': 'Booking status updated',
         'booking': booking.to_dict()
@@ -584,8 +604,12 @@ def create_review():
             worker.rating = round(avg_rating, 2)
             worker.total_reviews = len(all_reviews)
     
-    db.session.commit()
-    
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to submit review'}), 500
+
     return jsonify({
         'message': 'Review submitted successfully',
         'review': review.to_dict()
@@ -873,7 +897,11 @@ def v1_create_booking():
             import logging
             logging.getLogger(__name__).warning('Auto-assign failed: %s', exc)
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create booking'}), 500
 
     # ── Send notifications ───────────────────────────────────────────────────
     try:
@@ -939,7 +967,11 @@ def v1_cancel_booking(booking_id):
     data = request.get_json(silent=True) or {}
     booking.status = 'cancelled'
     booking.notes  = (booking.notes or '') + f'\n[Cancelled: {data.get("reason", "no reason given")}]'
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to cancel booking'}), 500
     return jsonify({'message': 'Booking cancelled', 'booking': booking.to_dict()}), 200
 
 

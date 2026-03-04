@@ -70,7 +70,11 @@ def raise_dispute():
         status='open'
     )
     db.session.add(dispute)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to raise dispute'}), 500
 
     return jsonify({
         'message': 'Dispute raised. Our team will review it within 2 business days.',
@@ -147,7 +151,11 @@ def admin_review_dispute(dispute_id):
     if not dispute:
         return jsonify({'error': 'Dispute not found'}), 404
     dispute.status = 'under_review'
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to update dispute'}), 500
     return jsonify({'message': 'Dispute marked as under review', 'dispute': dispute.to_dict()}), 200
 
 
@@ -193,7 +201,11 @@ def admin_resolve_dispute(dispute_id):
     dispute.refund_amount     = refund_amount
     dispute.resolved_by_admin = getattr(g, 'user_email', 'admin')
     dispute.resolved_at       = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to resolve dispute'}), 500
 
     resp = {'message': 'Dispute resolved', 'dispute': dispute.to_dict()}
     if refund_info:
@@ -216,6 +228,10 @@ def admin_dismiss_dispute(dispute_id):
     dispute.resolution        = reason
     dispute.resolved_by_admin = getattr(g, 'user_email', 'admin')
     dispute.resolved_at       = datetime.utcnow()
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to dismiss dispute'}), 500
 
     return jsonify({'message': 'Dispute dismissed', 'dispute': dispute.to_dict()}), 200

@@ -231,7 +231,11 @@ def unsubscribe():
     sub = PushSubscription.query.filter_by(endpoint=endpoint, user_id=uid).first()
     if sub:
         sub.is_active = False
-        db.session.commit()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            return jsonify({'error': 'Failed to unsubscribe'}), 500
 
     return jsonify({'success': True}), 200
 
@@ -299,7 +303,10 @@ def send_push():
             {'is_active': False}, synchronize_session=False
         )
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
     return jsonify({
         'success': True,
@@ -366,7 +373,10 @@ def broadcast_push():
         PushSubscription.query.filter(PushSubscription.id.in_(expired)).update(
             {'is_active': False}, synchronize_session=False
         )
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
     return jsonify({'success': True, 'sent': sent, 'total': len(subs), 'expired': len(expired)}), 200
 

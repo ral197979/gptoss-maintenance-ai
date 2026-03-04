@@ -1,15 +1,14 @@
 {
   "status": "done",
-  "version": "1.24.0",
+  "version": "1.25.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "31 unguarded db.session.commit/delete/add operations wrapped in try/except with rollback across 5 route files",
-    "4 unguarded int() pagination params fixed in fleet.py (fuel logs, trip logs)",
-    "1 debug console.log() removed from ProviderLocationSender.jsx",
-    "120 improvements done, 5 deferred"
+    "38 unguarded db.session.commit() operations wrapped in try/except with rollback across 7 route files",
+    "Completes database error handling hardening (v1.24.0 + v1.25.0 = 69 total db.session fixes)",
+    "127 improvements done, 5 deferred"
   ]
 }

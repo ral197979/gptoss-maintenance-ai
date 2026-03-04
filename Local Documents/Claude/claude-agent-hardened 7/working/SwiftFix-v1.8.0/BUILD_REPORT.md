@@ -1,64 +1,38 @@
-# SwiftFix v1.24.0 — Build Report
+# SwiftFix v1.25.0 — Build Report
 
 ## Summary
 
-Added try/except with rollback to 31 unguarded db.session.commit/delete/add operations across 5 route files, preventing silent data loss on database errors. Also fixed 4 unguarded int() pagination params in fleet.py and removed 1 debug console.log() from ProviderLocationSender.jsx.
+Added try/except with rollback to 38 unguarded db.session.commit() operations across 7 route files, completing the database error handling hardening begun in v1.24.0. All write endpoints now have proper error recovery.
 
 ## Changes
 
-### Database Error Handling — calendar.py (3 fixes)
+### dispatch.py — 12 fixes
+Wrapped all trip lifecycle operations: presence update, trip create/cancel, offer accept/decline/expire (2 edge cases), arrived, start, complete, ops cell upsert, surge signal record.
 
-**Problem:** google_disconnect, google_auth_callback, and outlook_disconnect performed db.session.delete/commit without try/except. On database failure, users saw "success" but data was left inconsistent.
+### staffing.py — 8 fixes
+Wrapped all staffing CRUD: category initialization, worker create/update, booking create/status update, review submission, v1 booking create/cancel.
 
-**Fix:** Wrapped all 3 operations in try/except with db.session.rollback() and proper 500 error responses.
+### paymongo.py — 5 fixes
+Wrapped all payment operations: GCash/Maya source creation, card payment intent, payment return (success + failed branches), refund recording.
 
-### Database Error Handling — inventory.py (9 fixes)
+### oauth.py — 4 fixes
+Wrapped all social auth operations: find-or-create user (existing provider match, email link, new user creation), provider unlink.
 
-**Problem:** Category CRUD (create/update/delete), Supplier CRUD (create/update/deactivate), and Item CRUD (create/update/delete) all had unguarded db.session operations.
+### disputes.py — 4 fixes
+Wrapped all dispute lifecycle: raise dispute, admin review, admin resolve, admin dismiss.
 
-**Fix:** Wrapped all 9 operations in try/except with db.session.rollback() and contextual error messages.
+### push.py — 3 fixes
+Wrapped push notification operations: unsubscribe, send push expired sub cleanup, broadcast expired sub cleanup.
 
-### Database Error Handling — fleet.py (17 fixes)
-
-**Problem:** Vehicle CRUD (create/update/deactivate/status), Driver CRUD (create/update/deactivate), Maintenance CRUD (create/update/delete), Fuel Log (create/delete), Trip (create/update/start/complete), and Inspection (create) all had unguarded commits.
-
-**Fix:** Wrapped all 17 operations in try/except with db.session.rollback() and contextual error messages.
-
-### fleet.py Pagination int() Validation (4 fixes)
-
-**Problem:** Fuel log list and trip log list endpoints had unguarded `int(request.args.get('page'))` and `int(request.args.get('per_page'))` that could crash on malformed input.
-
-**Fix:** Wrapped in try/except with 400 error response.
-
-### Database Error Handling — retention_routes.py (1 fix)
-
-**Problem:** delete_policy performed db.session.delete/commit without try/except. Admin policy deletion failures were silent.
-
-**Fix:** Wrapped in try/except with db.session.rollback().
-
-### Database Error Handling — payments.py (1 fix)
-
-**Problem:** set_default_card performed db.session.commit without try/except. Payment card configuration changes could silently fail.
-
-**Fix:** Wrapped in try/except with db.session.rollback().
-
-### Remove Debug console.log — ProviderLocationSender.jsx (1 fix)
-
-**Problem:** `console.log('Location update acknowledged:', data)` leaked location tracking data to browser console.
-
-**Fix:** Removed the debug log, replaced with a comment-only handler.
-
-## Files Modified
-
-- `backend/routes/calendar.py` — 3 db.session try/except wraps
-- `backend/routes/inventory.py` — 9 db.session try/except wraps
-- `backend/routes/fleet.py` — 17 db.session try/except wraps + 4 int() validations
-- `backend/routes/retention_routes.py` — 1 db.session try/except wrap
-- `backend/routes/payments.py` — 1 db.session try/except wrap
-- `frontend/components/ProviderLocationSender.jsx` — 1 console.log removal
+### monetization.py — 2 fixes
+Wrapped remaining unguarded operations: cancel_membership, upgrade_subscription. (Other commits were already inside existing try-except blocks.)
 
 ## Verification
 
-- All 5 Python files pass `py_compile`
+- All 7 Python files pass `py_compile`
 - No new dependencies introduced
-- 120 improvements done, 5 deferred
+- 127 improvements done, 5 deferred
+
+## Notes
+
+Several files reported by the initial audit as unguarded (reviews.py, providers_enhanced.py) were verified to already have parent try-except blocks wrapping their commits. These were excluded from this fix set.

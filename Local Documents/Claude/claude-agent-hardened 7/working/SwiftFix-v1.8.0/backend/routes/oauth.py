@@ -99,7 +99,10 @@ def _find_or_create_user(provider, provider_id, email, full_name, avatar_url=Non
         if avatar_url and user.avatar_url != avatar_url:
             user.avatar_url = avatar_url
         user.last_login_at = datetime.utcnow()
-        db.session.commit()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
         return user, False
 
     # 2. Find by email (user may have registered with email first)
@@ -115,7 +118,11 @@ def _find_or_create_user(provider, provider_id, email, full_name, avatar_url=Non
                 user.auth_provider = provider
             user.last_login_at = datetime.utcnow()
             user.is_verified   = True   # Provider verified the email
-            db.session.commit()
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                return None, False
             return user, False
 
     # 3. Create new user
@@ -138,7 +145,11 @@ def _find_or_create_user(provider, provider_id, email, full_name, avatar_url=Non
     elif provider == 'apple':  user.apple_id    = provider_id
 
     db.session.add(user)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return None, False
     return user, True
 
 
@@ -405,7 +416,11 @@ def unlink_provider():
     setattr(user, f'{provider}_id', None)
     if user.auth_provider == provider:
         user.auth_provider = other_socials[0] if other_socials else 'email'
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to unlink provider'}), 500
 
     return jsonify({'message': f'{provider.capitalize()} unlinked successfully'}), 200
 

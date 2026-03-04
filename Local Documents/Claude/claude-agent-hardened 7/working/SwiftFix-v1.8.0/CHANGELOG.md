@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.25.0] — 2026-03-04
+
+### Fixed
+- **dispatch.py** — 12 unguarded db.session.commit() (presence, trip create/cancel, offer accept/decline/expire, arrived, start, complete, ops cell, surge) now wrapped in try/except with rollback
+- **staffing.py** — 8 unguarded db.session.commit() (categories init, worker create/update, booking create/status, review, v1 booking create/cancel) now wrapped in try/except with rollback
+- **paymongo.py** — 5 unguarded db.session.commit() (source payment, card intent, payment return success/fail, refund) now wrapped in try/except with rollback
+- **oauth.py** — 4 unguarded db.session.commit() (social login find/create user, email link, provider unlink) now wrapped in try/except with rollback
+- **disputes.py** — 4 unguarded db.session.commit() (raise, review, resolve, dismiss) now wrapped in try/except with rollback
+- **push.py** — 3 unguarded db.session.commit() (unsubscribe, send push expired cleanup, broadcast expired cleanup) now wrapped in try/except with rollback
+- **monetization.py** — 2 unguarded db.session.commit() (cancel_membership, upgrade_subscription) now wrapped in try/except with rollback
+
 ## [1.24.0] — 2026-03-04
 
 ### Fixed

@@ -695,7 +695,11 @@ def cancel_membership(current_user, membership_id):
 
     membership.status = 'cancelled'
     membership.auto_renew = False
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to cancel membership'}), 500
     return jsonify({'message': 'Membership cancelled. Benefits active until end of billing period.'}), 200
 
 
@@ -723,7 +727,11 @@ def upgrade_subscription(current_provider, sub_id):
     sub.price = price
     sub.billing_cycle = billing_cycle
     sub.features = plan['features']
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to upgrade subscription'}), 500
 
     return jsonify({
         'message': f'Plan changed from {old_plan} to {new_plan_type}',

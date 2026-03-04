@@ -230,7 +230,11 @@ def create_source():
     payment.paymongo_source_id   = source_id
     payment.checkout_url         = checkout_url
     payment.return_url           = redirect_url
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create payment'}), 500
 
     return jsonify({
         'success':      True,
@@ -320,7 +324,11 @@ def create_payment_intent():
     payment.payment_method_type           = 'card'
     payment.paymongo_payment_intent_id    = intent_id
     payment.paymongo_client_key           = client_key
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({'error': 'Failed to create payment intent'}), 500
 
     public_key = current_app.config.get('PAYMONGO_PUBLIC_KEY', '')
 
@@ -357,7 +365,10 @@ def payment_return():
             payment.status = 'chargeable'
             if source_id:
                 payment.paymongo_source_id = source_id
-            db.session.commit()
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
             logger.info(f'GCash/Maya return: booking {booking_id} chargeable')
 
         return redirect(f'{frontend}/customer-dashboard.html?payment=processing&booking={booking_id}&method={method}')
@@ -366,7 +377,10 @@ def payment_return():
         payment = Payment.query.filter_by(service_request_id=booking_id).first()
         if payment and payment.payment_gateway == 'paymongo':
             payment.status = 'failed'
-            db.session.commit()
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
 
         return redirect(f'{frontend}/customer-dashboard.html?payment=failed&booking={booking_id}')
 
@@ -633,7 +647,11 @@ def refund_payment(payment_id):
 
     if status_code in (200, 201):
         payment.status = 'refunded'
-        db.session.commit()
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            return jsonify({'error': 'Failed to record refund'}), 500
         refund_data = resp.get('data', {})
         return jsonify({
             'success':   True,
