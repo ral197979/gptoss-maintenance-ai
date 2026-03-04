@@ -427,8 +427,11 @@ def create_fuel_log():
         if km_since > 0 and last_log.liters > 0:
             consumption = round(km_since / last_log.liters, 2)
 
-    liters = float(data['liters'])
-    ppl = float(data['price_per_liter'])
+    try:
+        liters = float(data['liters'])
+        ppl = float(data['price_per_liter'])
+    except (TypeError, ValueError):
+        return jsonify({'error': 'liters and price_per_liter must be numbers'}), 400
     log = FuelLog(
         vehicle_id=vehicle_id,
         driver_id=data.get('driver_id'),

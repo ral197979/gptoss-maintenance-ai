@@ -1,7 +1,7 @@
 """
 Monetization Routes - Revenue Generation Endpoints
 """
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, g
 from functools import wraps
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -20,6 +20,15 @@ import stripe
 import os
 
 monetization_bp = Blueprint('monetization', __name__)
+
+
+def _current_user_for_route():
+    """Fetch the authenticated User from g.user_id set by @require_auth."""
+    uid = getattr(g, 'user_id', None)
+    if not uid:
+        return None
+    return User.query.get(uid)
+
 
 # Stripe setup
 stripe.api_key = os.getenv('STRIPE_SECRET_KEY')

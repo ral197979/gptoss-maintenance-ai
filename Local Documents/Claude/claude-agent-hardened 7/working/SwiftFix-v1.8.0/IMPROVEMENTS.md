@@ -59,8 +59,13 @@
 ## [DONE] 57. Fix reviews.py broken current_user param pattern — 9 route functions accepted current_user param that @require_auth never passes (same bug as notifications_enhanced.py and features.py)
 ## [DONE] 58. Fix swiftfix-premium.js XSS — innerHTML interpolated service names, provider names, message previews without escaping; added h() function and wrapped all values
 ## [DONE] 59. Fix oauth.py /unlink manual JWT parsing — replaced 15 lines of hand-rolled token decode with canonical @require_auth + g.user_id
-## [DEFERRED] 60. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 61. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 62. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 63. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 64. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 60. Fix monetization.py missing _current_user_for_route — custom require_auth decorator called undefined function, crashing every monetization endpoint with NameError
+## [DONE] 61. Fix search.py missing _current_user_for_route — search_my_requests() called undefined function, crashing with NameError
+## [DONE] 62. Fix fleet.py unguarded float() — liters and price_per_liter float() conversion could raise ValueError on malformed input
+## [DONE] 63. Fix inventory.py unguarded float() — quantity (adjust_stock) and quantity_received (receive_purchase_order) float() conversion could raise ValueError on malformed input
+## [DONE] 64. Fix staffing.py unguarded int()/float() — headcount int() and duration_hours float() conversion could raise ValueError on malformed input
+## [DEFERRED] 65. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 66. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 67. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 68. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 69. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

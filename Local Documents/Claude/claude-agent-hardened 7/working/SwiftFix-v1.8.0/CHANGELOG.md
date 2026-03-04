@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.15.0] — 2026-03-04
+
+### Security
+- **S-21:** Fixed `monetization.py` NameError — custom `require_auth` decorator called `_current_user_for_route()` which was never defined. Every monetization endpoint (featured listings, commission tracking, payouts) crashed on invocation. Added missing helper function.
+- **S-22:** Fixed `search.py` NameError — `search_my_requests()` called `_current_user_for_route()` which was never defined. Searching user's own service requests crashed with NameError. Added missing helper function.
+
+### Fixed
+- **fleet.py float ValueError:** `float(data['liters'])` and `float(data['price_per_liter'])` in fuel log endpoint could raise ValueError on malformed input. Wrapped in try/except returning 400.
+- **inventory.py float ValueError:** `float(data['quantity'])` in stock adjustment and `float(receipt['quantity_received'])` in PO receipt could raise ValueError. Wrapped in try/except.
+- **staffing.py int/float ValueError:** `int(data.get('headcount'))` and `float(data.get('duration_hours'))` in booking creation could raise ValueError. Wrapped in try/except returning 400.
+
 ## [1.14.0] — 2026-03-04
 
 ### Security

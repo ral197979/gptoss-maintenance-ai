@@ -768,11 +768,17 @@ def v1_create_booking():
     if not service_type:
         return jsonify({'error': 'service_type is required'}), 400
 
-    headcount = int(data.get('headcount', 1))
+    try:
+        headcount = int(data.get('headcount', 1))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'headcount must be a number'}), 400
     if not (1 <= headcount <= 50):
         return jsonify({'error': 'headcount must be between 1 and 50'}), 400
 
-    duration_hours = float(data.get('duration_hours', 8))
+    try:
+        duration_hours = float(data.get('duration_hours', 8))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'duration_hours must be a number'}), 400
     if not (0.5 <= duration_hours <= 24):
         return jsonify({'error': 'duration_hours must be between 0.5 and 24'}), 400
 

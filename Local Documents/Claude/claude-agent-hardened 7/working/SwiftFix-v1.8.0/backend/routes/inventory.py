@@ -331,7 +331,10 @@ def adjust_stock(item_id):
     data = request.get_json()
 
     txn_type = data.get('transaction_type', 'adjustment')
-    quantity = float(data['quantity'])  # positive = add, negative = remove
+    try:
+        quantity = float(data['quantity'])  # positive = add, negative = remove
+    except (TypeError, ValueError):
+        return jsonify({'error': 'quantity must be a number'}), 400
     q_before = item.quantity_on_hand
     q_after = q_before + quantity
 
@@ -445,7 +448,10 @@ def receive_purchase_order(po_id):
         line = PurchaseOrderLine.query.get(receipt['line_id'])
         if not line or line.purchase_order_id != po.id:
             continue
-        qty = float(receipt['quantity_received'])
+        try:
+            qty = float(receipt['quantity_received'])
+        except (TypeError, ValueError):
+            continue  # skip malformed receipt entries
         line.quantity_received += qty
 
         # Update inventory

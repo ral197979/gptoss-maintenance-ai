@@ -1,7 +1,7 @@
 """
 Advanced Search and Filtering Routes
 """
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, g
 from sqlalchemy import or_, and_, func, desc
 from datetime import datetime, timedelta
 from backend.models import db
@@ -11,6 +11,14 @@ from backend.models.user import User
 from backend.routes.reviews import Review
 
 search_bp = Blueprint('search', __name__)
+
+
+def _current_user_for_route():
+    """Fetch the authenticated User from g.user_id set by @require_auth."""
+    uid = getattr(g, 'user_id', None)
+    if not uid:
+        return None
+    return User.query.get(uid)
 
 
 @search_bp.route('/providers', methods=['GET'])

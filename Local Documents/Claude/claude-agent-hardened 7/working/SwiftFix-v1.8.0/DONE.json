@@ -1,15 +1,15 @@
 {
   "status": "done",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "S-18: Fixed reviews.py — 9 routes had broken current_user param causing TypeError on every call",
-    "S-19: Fixed swiftfix-premium.js XSS — innerHTML with unescaped service/provider/message data",
-    "S-20: Fixed oauth.py /unlink — replaced manual JWT parsing with canonical @require_auth",
-    "59 improvements done, 5 deferred"
+    "S-21: Fixed monetization.py — _current_user_for_route() was never defined, crashing all monetization endpoints",
+    "S-22: Fixed search.py — _current_user_for_route() was never defined, crashing search_my_requests()",
+    "Fixed unguarded float()/int() in fleet.py, inventory.py (2 locations), staffing.py (2 conversions)",
+    "64 improvements done, 5 deferred"
   ]
 }
