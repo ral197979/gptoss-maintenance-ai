@@ -107,8 +107,12 @@
 ## [DONE] 105. Fix push.py str(e) info leakage — 1 error response exposed exception string
 ## [DONE] 106. Fix paymongo.py str(e) info leakage — 2 error responses exposed exception strings
 ## [DONE] 107. Fix calendar.py str(e) info leakage — 1 error response exposed exception string
-## [DEFERRED] 108. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
-## [DEFERRED] 109. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 110. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 111. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 112. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 108. Fix disputes.py str(e) info leakage — refund failure response exposed raw exception string in f-string
+## [DONE] 109. Fix monetization.py str(e) info leakage — 2 Stripe error responses exposed raw StripeError in f-string
+## [DONE] 110. Fix two_factor.py str(exc) info leakage — 5 ValueError/exception responses (confirm, verify, disable, regenerate, init) exposed exception strings
+## [DONE] 111. Fix audit_routes.py unguarded int() — hours and batch_size params could raise ValueError on malformed input
+## [DEFERRED] 112. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 113. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 114. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 115. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 116. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

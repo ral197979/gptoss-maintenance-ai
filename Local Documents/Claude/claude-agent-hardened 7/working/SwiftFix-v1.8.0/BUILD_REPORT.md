@@ -1,54 +1,44 @@
-# SwiftFix v1.21.0 — Build Report
+# SwiftFix v1.22.0 — Build Report
 
 ## Summary
 
-Fixed information leakage vulnerability: 86 error responses across 13 route files exposed raw `str(e)` exception strings to API clients. Replaced all with generic error messages while preserving server-side logging.
+Fixed 8 remaining `str(e)`/`str(exc)` info leakage instances across 3 route files and 2 unguarded `int()` conversions in audit_routes.py.
 
 ## Changes
 
-### Fix str(e) Information Leakage (86 instances across 13 files)
+### Fix disputes.py str(e) Leakage (1 instance)
 
-**Problem:** Exception objects converted to strings in JSON error responses can leak database query syntax, internal function/module names, file paths, and stack trace fragments. This is an OWASP-classified information disclosure vulnerability.
+**Problem:** Line 189 — refund failure response included raw exception string in f-string: `f'Refund failed: {str(e)} — dispute not resolved yet'`. Could expose Stripe/database internals.
 
-**Patterns fixed:**
-- `'details': str(e)` — removed 'details' key entirely (v24_routes.py, reviews.py, search.py)
-- `'error': str(e)` — replaced with contextual generic messages (booking_inventory.py, tracking_routes.py, payments.py, etc.)
-- `e.user_message or str(e)` — kept user_message, replaced str(e) fallback with generic text (payments.py, providers_enhanced.py)
-- Multi-line `'error': str(e)` — replaced in regional_pricing.py, tracking_routes.py
+**Fix:** Replaced with `'Refund failed — dispute not resolved yet'`. Server-side logging preserved.
 
-**Instance counts by file:**
-- v24_routes.py: 29 (all `'details': str(e)`)
-- payments.py: 13 (5x 500, 5x 400, 1x 402, 2x mixed)
-- tracking_routes.py: 9 (8 single-line + 1 multi-line)
-- booking_inventory.py: 8
-- reviews.py: 6 (2 ValueError + 4 details)
-- oauth.py: 6
-- notifications_enhanced.py: 4
-- providers_enhanced.py: 4 (2x 400, 1x Stripe, 1x 500)
-- regional_pricing.py: 3
-- paymongo.py: 2
-- search.py: 1
-- push.py: 1
-- calendar.py: 1
+### Fix monetization.py str(e) Leakage (2 instances)
+
+**Problem:** Lines 266, 411 — Stripe subscription and featured listing payment errors exposed raw `StripeError` via `f'Payment failed: {str(e)}'`.
+
+**Fix:** Replaced both with `'Payment failed'`.
+
+### Fix two_factor.py str(exc) Leakage (5 instances)
+
+**Problem:** Lines 131, 176, 240, 275, 317 — 2FA endpoints (init, confirm, verify, disable, regenerate) exposed ValueError/exception strings to clients, potentially revealing internal 2FA implementation details.
+
+**Fix:** Replaced each with context-specific generic messages: "2FA service unavailable", "Invalid 2FA confirmation data", "Invalid 2FA code", "Invalid 2FA disable request", "Invalid 2FA regeneration request".
+
+### Fix audit_routes.py Unguarded int() (2 instances)
+
+**Problem:** Lines 52, 157 — `int(hours)` and `int(batch_size)` params could raise ValueError on malformed input like `?hours=abc`.
+
+**Fix:** Wrapped both in try/except returning 400 with descriptive error messages.
 
 ## Files Modified
 
-- `backend/routes/v24_routes.py`
-- `backend/routes/payments.py`
-- `backend/routes/tracking_routes.py`
-- `backend/routes/booking_inventory.py`
-- `backend/routes/reviews.py`
-- `backend/routes/oauth.py`
-- `backend/routes/notifications_enhanced.py`
-- `backend/routes/providers_enhanced.py`
-- `backend/routes/regional_pricing.py`
-- `backend/routes/paymongo.py`
-- `backend/routes/search.py`
-- `backend/routes/push.py`
-- `backend/routes/calendar.py`
+- `backend/routes/disputes.py` — 1 str(e) fix
+- `backend/routes/monetization.py` — 2 str(e) fixes
+- `backend/routes/two_factor.py` — 5 str(exc) fixes
+- `backend/routes/audit_routes.py` — 2 int() try/except wraps
 
 ## Verification
 
-- All 13 modified Python files pass `py_compile`
+- All 4 modified Python files pass `py_compile`
 - No new dependencies introduced
-- 107 improvements done, 5 deferred
+- 111 improvements done, 5 deferred

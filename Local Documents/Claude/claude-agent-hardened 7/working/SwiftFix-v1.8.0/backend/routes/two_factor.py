@@ -128,7 +128,7 @@ def setup():
     except ImportError as exc:
         return jsonify({
             "error":  "2FA not available on this server",
-            "detail": str(exc),
+            "detail": "2FA service unavailable",
         }), 503
     except Exception as exc:
         logger.error("2FA setup error for user %s: %s", user.id, exc)
@@ -172,8 +172,8 @@ def confirm():
             "message":        "Two-factor authentication enabled",
             "recovery_codes": result["recovery_codes"],
         }), 200
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 422
+    except ValueError:
+        return jsonify({"error": "Invalid 2FA confirmation data"}), 422
     except Exception as exc:
         logger.error("2FA confirm error for user %s: %s", user.id, exc)
         return jsonify({"error": "2FA confirmation failed"}), 500
@@ -236,8 +236,8 @@ def verify():
             "user":          user.to_dict(),
         }), 200
 
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 401
+    except ValueError:
+        return jsonify({"error": "Invalid 2FA code"}), 401
     except Exception as exc:
         logger.error("2FA verify error: %s", exc)
         return jsonify({"error": "Verification failed"}), 500
@@ -271,8 +271,8 @@ def disable():
     try:
         _get_manager().disable(user, code)
         return jsonify({"success": True, "message": "2FA disabled"}), 200
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 422
+    except ValueError:
+        return jsonify({"error": "Invalid 2FA disable request"}), 422
     except Exception as exc:
         logger.error("2FA disable error for user %s: %s", user.id, exc)
         return jsonify({"error": "Disable failed"}), 500
@@ -313,8 +313,8 @@ def regenerate_codes():
             "recovery_codes": codes,
             "message":        f"{len(codes)} new recovery codes generated. Store them safely.",
         }), 200
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 422
+    except ValueError:
+        return jsonify({"error": "Invalid 2FA regeneration request"}), 422
     except Exception as exc:
         logger.error("2FA regenerate error for user %s: %s", user.id, exc)
         return jsonify({"error": "Regeneration failed"}), 500

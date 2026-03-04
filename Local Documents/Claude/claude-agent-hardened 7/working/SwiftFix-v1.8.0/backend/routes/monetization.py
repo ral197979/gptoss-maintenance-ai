@@ -263,7 +263,7 @@ def subscribe_to_plan(current_provider):
                 )
                 stripe_sub_id = stripe_subscription.id
             except stripe.error.StripeError as e:
-                return jsonify({'error': f'Payment failed: {str(e)}'}), 400
+                return jsonify({'error': 'Payment failed'}), 400
         
         # Create subscription
         subscription = ProviderSubscription(
@@ -408,7 +408,7 @@ def purchase_featured_listing(current_provider):
                 }
             )
         except stripe.error.StripeError as e:
-            return jsonify({'error': f'Payment failed: {str(e)}'}), 400
+            return jsonify({'error': 'Payment failed'}), 400
         
         # Create featured listing
         listing = FeaturedListing(
@@ -562,7 +562,7 @@ def purchase_package(current_user, package_id):
                 }
             )
         except stripe.error.StripeError as e:
-            return jsonify({'error': f'Payment failed: {str(e)}'}), 400
+            return jsonify({'error': 'Payment failed'}), 400
         
         # Update purchase count
         package.current_purchases += 1
@@ -624,7 +624,7 @@ def subscribe_to_membership(current_user):
                 )
                 stripe_sub_id = stripe_subscription.id
             except stripe.error.StripeError as e:
-                return jsonify({'error': f'Payment failed: {str(e)}'}), 400
+                return jsonify({'error': 'Payment failed'}), 400
         
         # Create membership
         membership = UserMembership(

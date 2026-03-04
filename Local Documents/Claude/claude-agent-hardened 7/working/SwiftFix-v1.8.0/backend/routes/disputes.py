@@ -186,7 +186,7 @@ def admin_resolve_dispute(dispute_id):
         except Exception as e:
             import logging
             logging.getLogger(__name__).error(f'Refund for dispute {dispute.id} failed: {e}')
-            return jsonify({'error': f'Refund failed: {str(e)} — dispute not resolved yet'}), 400
+            return jsonify({'error': 'Refund failed — dispute not resolved yet'}), 400
 
     dispute.status            = 'resolved'
     dispute.resolution        = resolution

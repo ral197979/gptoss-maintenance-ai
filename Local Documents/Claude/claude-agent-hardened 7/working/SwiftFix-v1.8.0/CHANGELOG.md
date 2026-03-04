@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.22.0] — 2026-03-04
+
+### Security
+- **S-29:** Fixed remaining `str(e)` info leakage in disputes.py (1 refund failure f-string), monetization.py (2 Stripe StripeError f-strings), and two_factor.py (5 ValueError/exception responses across confirm, verify, disable, regenerate, and init endpoints). All replaced with generic error messages.
+
+### Fixed
+- **audit_routes.py int ValueError:** `int(hours)` and `int(batch_size)` params could raise ValueError on malformed input. Wrapped in try/except returning 400.
+
 ## [1.21.0] — 2026-03-04
 
 ### Security
