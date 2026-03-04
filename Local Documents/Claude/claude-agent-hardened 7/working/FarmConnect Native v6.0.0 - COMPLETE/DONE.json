@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.12.0",
+  "version": "6.13.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,14 +8,9 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: KYC verification 7 as any -> Prisma.InputJsonValue / unknown / Record types",
-    "Backend: Redis client typing in 3 currency/weather services (redis: any -> ReturnType)",
-    "Backend: 7 catch (error: any) -> safe error extraction in currency/weather services",
-    "Backend: subscription error: any -> unknown with instanceof guard",
-    "Backend: loan-management CreditProfileData interface, typed 2 methods + return type",
-    "Backend: cloud-storage uploadOptions: any -> Record<string, string>",
-    "Backend: auction where: any -> Record<string, unknown>",
-    "Backend: free-weather getHistoricalWeather Promise<any> -> Promise<Record>",
-    "84 total improvements completed across 12 releases"
+    "Backend: PayMaya 6 catch (error: any) -> axios.isAxiosError() + 4 any param/return types removed",
+    "Backend: GCash 3 catch (error: any) -> axios.isAxiosError() + webhook/refund any types removed",
+    "Backend: analytics.service 11 where: any -> Record<string, unknown>, item: any -> typed",
+    "87 total improvements completed across 13 releases"
   ]
 }

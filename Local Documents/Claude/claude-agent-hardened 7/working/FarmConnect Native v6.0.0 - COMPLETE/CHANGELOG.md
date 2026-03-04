@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.13.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **PayMaya payment service type safety** - Replaced 6 `catch (error: any)` blocks with `axios.isAxiosError()` type guard for safe axios response data extraction. Typed `createPayment`, `getCheckoutStatus`, `refundPayment`, `voidPayment` returns as `Record<string, unknown>`. Typed `handleWebhook` payload parameter.
+- **GCash payment service type safety** - Replaced 3 `catch (error: any)` blocks with `axios.isAxiosError()` type guard. Typed `handleWebhook` payload as `Record<string, unknown>`, typed `refundPayment` return. Added safe property access casts for webhook data.
+- **Analytics service where clause typing** - Replaced 11 `where: any` parameters with `Record<string, unknown>` across all private analytics methods. Typed order item callback from `any` to `{ productId: string; quantity: number }`.
+
+---
+
 ## [6.12.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -568,5 +578,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.12.0
+**Current Version:** 6.13.0
 **Status:** Production Ready

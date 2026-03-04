@@ -37,7 +37,7 @@ class AnalyticsService {
     };
   }
 
-  private async getTotalRevenue(where: any) {
+  private async getTotalRevenue(where: Record<string, unknown>) {
     const result = await prisma.order.aggregate({
       where: { ...where, paymentStatus: 'paid' },
       _sum: { total: true },
@@ -45,11 +45,11 @@ class AnalyticsService {
     return Number(result._sum.total || 0);
   }
 
-  private async getTotalOrders(where: any) {
+  private async getTotalOrders(where: Record<string, unknown>) {
     return await prisma.order.count({ where });
   }
 
-  private async getTotalProducts(where: any) {
+  private async getTotalProducts(where: Record<string, unknown>) {
     return await prisma.product.count({ where: where.userId ? { farmerId: where.userId } : {} });
   }
 
@@ -74,7 +74,7 @@ class AnalyticsService {
 
     const productSales = new Map<string, number>();
     orders.forEach(order => {
-      order.items.forEach((item: any) => {
+      order.items.forEach((item: { productId: string; quantity: number }) => {
         productSales.set(item.productId, (productSales.get(item.productId) || 0) + item.quantity);
       });
     });
@@ -114,7 +114,7 @@ class AnalyticsService {
     return result;
   }
 
-  private async calculateGrowthRate(where: any) {
+  private async calculateGrowthRate(where: Record<string, unknown>) {
     const now = new Date();
     const lastMonth = subMonths(now, 1);
     const twoMonthsAgo = subMonths(now, 2);
@@ -156,7 +156,7 @@ class AnalyticsService {
     };
   }
 
-  private async getActiveCustomers(where: any) {
+  private async getActiveCustomers(where: Record<string, unknown>) {
     const thirtyDaysAgo = subDays(new Date(), 30);
     return await prisma.user.count({
       where: {
@@ -167,14 +167,14 @@ class AnalyticsService {
     });
   }
 
-  private async getNewCustomers(where: any) {
+  private async getNewCustomers(where: Record<string, unknown>) {
     const thirtyDaysAgo = subDays(new Date(), 30);
     return await prisma.user.count({
       where: { ...where, role: 'CUSTOMER', createdAt: { gte: thirtyDaysAgo } },
     });
   }
 
-  private async getRepeatCustomers(where: any) {
+  private async getRepeatCustomers(where: Record<string, unknown>) {
     const users = await prisma.user.findMany({
       where: { ...where, role: 'CUSTOMER' },
       include: { _count: { select: { orders: true } } },
@@ -182,7 +182,7 @@ class AnalyticsService {
     return users.filter(u => u._count.orders > 1).length;
   }
 
-  private async getCustomerLifetimeValue(where: any) {
+  private async getCustomerLifetimeValue(where: Record<string, unknown>) {
     const result = await prisma.user.findMany({
       where: { ...where, role: 'CUSTOMER' },
       include: {
@@ -241,7 +241,7 @@ class AnalyticsService {
     };
   }
 
-  private async calculateDefaultRate(where: any) {
+  private async calculateDefaultRate(where: Record<string, unknown>) {
     const [total, defaulted] = await Promise.all([
       prisma.loan.count({ where }),
       prisma.loan.count({ where: { ...where, status: 'defaulted' } }),

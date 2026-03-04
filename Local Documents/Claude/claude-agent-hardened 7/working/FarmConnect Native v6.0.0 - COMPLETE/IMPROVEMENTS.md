@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.12.0
+# IMPROVEMENTS.md - FarmConnect Native v6.13.0
 
 Ranked by impact, descending.
 
@@ -82,6 +82,9 @@ Ranked by impact, descending.
 - [x] **Backend: cloud-storage uploadOptions typing** - Changed `uploadOptions: any` to `Record<string, string>` in Cloudinary upload.
 - [x] **Backend: auction.service where typing** - Changed `where: any` to `Record<string, unknown>` in `getActiveAuctions()`.
 - [x] **Backend: free-weather getHistoricalWeather return type** - Changed `Promise<any>` to `Promise<Record<string, unknown>>`.
+- [x] **Backend: PayMaya payment service type safety** - Replaced 6 `catch (error: any)` with `axios.isAxiosError()` type guard, typed 4 method params/returns (`createPayment`, `getCheckoutStatus`, `refundPayment`, `voidPayment`, `handleWebhook`). Removed 10 `any` annotations total.
+- [x] **Backend: GCash payment service type safety** - Replaced 3 `catch (error: any)` with `axios.isAxiosError()` type guard, typed `handleWebhook` payload and `refundPayment` return. Replaced unsafe `payload.data.attributes` access with typed casts.
+- [x] **Backend: analytics.service where clause typing** - Replaced 11 `where: any` parameters with `Record<string, unknown>` across all private methods (getTotalRevenue, getTotalOrders, getTotalProducts, getRecentOrders, getTopProducts, getRevenueByMonth, calculateGrowthRate, getActiveCustomers, getNewCustomers, getRepeatCustomers, getCustomerLifetimeValue, calculateDefaultRate). Typed `item: any` callback to `{ productId: string; quantity: number }`.
 
 ## Pending
 

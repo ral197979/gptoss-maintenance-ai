@@ -106,8 +106,8 @@ export class PayMayaService {
         status: 'pending',
         referenceNumber: data.requestReferenceNumber,
       };
-    } catch (error: any) {
-      logger.error('PayMaya checkout creation failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('PayMaya checkout creation failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to create PayMaya checkout');
     }
   }
@@ -115,7 +115,7 @@ export class PayMayaService {
   /**
    * Get checkout status
    */
-  async getCheckoutStatus(checkoutId: string): Promise<any> {
+  async getCheckoutStatus(checkoutId: string): Promise<Record<string, unknown>> {
     try {
       const response = await axios.get(
         `${this.apiUrl}/checkout/v1/checkouts/${checkoutId}`,
@@ -127,8 +127,8 @@ export class PayMayaService {
       );
 
       return response.data;
-    } catch (error: any) {
-      logger.error('PayMaya status check failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('PayMaya status check failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to get PayMaya checkout status');
     }
   }
@@ -136,7 +136,7 @@ export class PayMayaService {
   /**
    * Create PayMaya payment (direct charge)
    */
-  async createPayment(data: any): Promise<any> {
+  async createPayment(data: Record<string, unknown>): Promise<Record<string, unknown>> {
     try {
       const response = await axios.post(
         `${this.apiUrl}/payments/v1/payments`,
@@ -150,8 +150,8 @@ export class PayMayaService {
       );
 
       return response.data;
-    } catch (error: any) {
-      logger.error('PayMaya payment failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('PayMaya payment failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to create PayMaya payment');
     }
   }
@@ -159,7 +159,7 @@ export class PayMayaService {
   /**
    * Refund PayMaya payment
    */
-  async refundPayment(paymentId: string, amount?: number): Promise<any> {
+  async refundPayment(paymentId: string, amount?: number): Promise<Record<string, unknown>> {
     try {
       const payload = amount ? { totalAmount: { amount, currency: 'PHP' } } : {};
 
@@ -175,8 +175,8 @@ export class PayMayaService {
       );
 
       return response.data;
-    } catch (error: any) {
-      logger.error('PayMaya refund failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('PayMaya refund failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to process PayMaya refund');
     }
   }
@@ -184,10 +184,10 @@ export class PayMayaService {
   /**
    * Handle PayMaya webhook
    */
-  async handleWebhook(payload: any): Promise<boolean> {
+  async handleWebhook(payload: Record<string, unknown>): Promise<boolean> {
     try {
-      const eventType = payload.name; // PAYMENT_SUCCESS, PAYMENT_FAILED, PAYMENT_EXPIRED
-      const paymentId = payload.id;
+      const eventType = payload.name as string; // PAYMENT_SUCCESS, PAYMENT_FAILED, PAYMENT_EXPIRED
+      const paymentId = payload.id as string;
 
       logger.info(`PayMaya webhook received: ${eventType} for payment ${paymentId}`);
 
@@ -207,8 +207,8 @@ export class PayMayaService {
       }
 
       return true;
-    } catch (error: any) {
-      logger.error('PayMaya webhook processing failed:', error.message);
+    } catch (error) {
+      logger.error('PayMaya webhook processing failed:', error instanceof Error ? error.message : String(error));
       return false;
     }
   }
@@ -216,7 +216,7 @@ export class PayMayaService {
   /**
    * Void/Cancel payment
    */
-  async voidPayment(paymentId: string): Promise<any> {
+  async voidPayment(paymentId: string): Promise<Record<string, unknown>> {
     try {
       const response = await axios.post(
         `${this.apiUrl}/payments/v1/payments/${paymentId}/voids`,
@@ -230,8 +230,8 @@ export class PayMayaService {
       );
 
       return response.data;
-    } catch (error: any) {
-      logger.error('PayMaya void failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('PayMaya void failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to void PayMaya payment');
     }
   }

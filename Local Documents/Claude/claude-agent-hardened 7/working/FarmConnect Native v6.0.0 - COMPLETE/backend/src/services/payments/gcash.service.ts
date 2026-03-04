@@ -71,8 +71,8 @@ export class GCashService {
         amount: data.amount,
         createdAt: response.data.data.attributes.created_at,
       };
-    } catch (error: any) {
-      logger.error('GCash payment creation failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('GCash payment creation failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to create GCash payment');
     }
   }
@@ -99,8 +99,8 @@ export class GCashService {
         amount: response.data.data.attributes.amount / 100, // Convert from cents
         createdAt: response.data.data.attributes.created_at,
       };
-    } catch (error: any) {
-      logger.error('GCash payment verification failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('GCash payment verification failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to verify GCash payment');
     }
   }
@@ -108,7 +108,7 @@ export class GCashService {
   /**
    * Handle GCash webhook
    */
-  async handleWebhook(payload: any, signature: string): Promise<boolean> {
+  async handleWebhook(payload: Record<string, unknown>, signature: string): Promise<boolean> {
     // Verify webhook signature
     const crypto = require('crypto');
     const expectedSignature = crypto
@@ -122,8 +122,10 @@ export class GCashService {
     }
 
     // Process webhook event
-    const eventType = payload.data.attributes.type;
-    const paymentId = payload.data.id;
+    const payloadData = payload.data as Record<string, unknown>;
+    const attributes = payloadData.attributes as Record<string, unknown>;
+    const eventType = attributes.type as string;
+    const paymentId = payloadData.id as string;
 
     logger.info(`GCash webhook received: ${eventType} for payment ${paymentId}`);
 
@@ -133,7 +135,7 @@ export class GCashService {
   /**
    * Refund GCash payment
    */
-  async refundPayment(paymentId: string, amount?: number): Promise<any> {
+  async refundPayment(paymentId: string, amount?: number): Promise<Record<string, unknown>> {
     try {
       const response = await axios.post(
         `${this.apiUrl}/refunds`,
@@ -155,8 +157,8 @@ export class GCashService {
       );
 
       return response.data;
-    } catch (error: any) {
-      logger.error('GCash refund failed:', error.response?.data || error.message);
+    } catch (error) {
+      logger.error('GCash refund failed:', axios.isAxiosError(error) ? error.response?.data : (error instanceof Error ? error.message : String(error)));
       throw new Error('Failed to process GCash refund');
     }
   }
