@@ -394,7 +394,7 @@ export default function ServiceRequestsPage() {
         )}
       </Modal>
 
-      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);}}
+      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);setForm({...EMPTY});}}
         title={editItem?`Edit ${editItem.sr_number}`:'New Service Request'} size="lg">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">

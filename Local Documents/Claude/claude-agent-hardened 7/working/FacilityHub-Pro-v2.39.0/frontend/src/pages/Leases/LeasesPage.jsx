@@ -377,7 +377,7 @@ export default function LeasesPage() {
         )}
       </Modal>
 
-      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);}}
+      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);setForm({...EMPTY});}}
         title={editItem?`Edit: ${editItem.tenant}`:'New Lease'} size="xl">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><FormField label="Tenant Name" value={form.tenant} onChange={v=>setForm(p=>({...p,tenant:v}))} required name="lt" placeholder="Acme Corporation"/></div>

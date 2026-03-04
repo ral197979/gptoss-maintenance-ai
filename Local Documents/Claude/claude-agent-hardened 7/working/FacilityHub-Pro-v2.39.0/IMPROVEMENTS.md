@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.41.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.42.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -16,28 +16,30 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **5. Numeric input validation** — FormField component now enforces `min="0"` on all `type="number"` inputs, preventing negative values across all forms (Assets, Inventory, Vendors, PM Schedules, Capital Plan, etc). *(v2.41.0)*
 
+- [x] **6. CSV import tenant isolation** — Fixed work order CSV import missing `organization_id` column in INSERT statement. Imported WOs had NULL org, breaking multi-tenant data isolation. *(v2.42.0)*
+
 ## Medium Impact
 
-- [x] **6. Confirm dialog for destructive actions** — CalendarPage `window.confirm()` replaced with `ConfirmDialog`. *(v2.40.0)*
+- [x] **7. Confirm dialog for destructive actions** — CalendarPage `window.confirm()` replaced with `ConfirmDialog`. *(v2.40.0)*
 
-- [x] **7. Email format validation** — LoginPage validates email format before API call. *(v2.40.0)*
+- [x] **8. Email format validation** — LoginPage validates email format before API call. *(v2.40.0)*
 
-- [x] **8. Production console statements** — Gated `console.warn/error` behind DEV check. *(v2.40.0)*
+- [x] **9. Production console statements** — Gated `console.warn/error` behind DEV check. *(v2.40.0)*
 
-- [x] **9. Version fallback strings** — Unified from stale `'2.37.0'` to `'2.40.0'`. *(v2.40.0)*
+- [x] **10. Version fallback strings** — Unified from stale `'2.37.0'` to `'2.40.0'`. *(v2.40.0)*
 
-- [x] **10. Form state reset on modal close** — Vendors and Inventory modal `onClose` now resets form to empty defaults, preventing stale data on reopen. *(v2.41.0)*
+- [x] **11. Form state reset on modal close** — All 11 CRUD pages now reset form to empty defaults on modal close, preventing stale data on reopen. *(v2.41.0 + v2.42.0)*
 
-- [x] **11. API key copy toast** — Settings page copy button now shows toast confirmation instead of silent clipboard write. *(v2.41.0)*
+- [x] **12. API key copy toast** — Settings page copy button now shows toast confirmation instead of silent clipboard write. *(v2.41.0)*
 
-- [x] **12. Keys page empty state** — Added "Add First Key" CTA button and filter-aware messaging to empty state. *(v2.41.0)*
+- [x] **13. Keys page empty state** — Added "Add First Key" CTA button and filter-aware messaging to empty state. *(v2.41.0)*
 
-- [x] **13. Dashboard accessibility** — Added `aria-label` and `aria-hidden` to icon-only refresh button. *(v2.41.0)*
+- [x] **14. Dashboard accessibility** — Added `aria-label` and `aria-hidden` to icon-only refresh button. *(v2.41.0)*
 
 ## Low Impact / Deferred
 
-- [ ] **14. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **15. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **15. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **16. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **16. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **17. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]

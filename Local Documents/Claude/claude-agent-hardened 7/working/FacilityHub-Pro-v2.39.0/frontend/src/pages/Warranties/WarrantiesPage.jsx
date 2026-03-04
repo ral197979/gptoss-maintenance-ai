@@ -317,7 +317,7 @@ export default function WarrantiesPage() {
         {selected && <WarrantyDetail warranty={selected} onEdit={()=>{openEdit(selected);setSelected(null);}} onDelete={()=>{setDeleteItem(selected);setSelected(null);}}/>}
       </Modal>
 
-      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);}}
+      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);setForm({...EMPTY});}}
         title={editItem?`Edit: ${editItem.asset_name}`:'New Warranty'} size="xl">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><FormField label="Asset Name" value={form.asset_name||''} onChange={v=>setForm(p=>({...p,asset_name:v}))} required name="wan" placeholder="HVAC Unit A — Building A"/></div>

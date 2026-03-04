@@ -663,7 +663,7 @@ export default function AssetsPage() {
       </Modal>
 
       {/* ── Create / Edit Modal ──────────────────────────────────── */}
-      <Modal isOpen={showCreate || !!editItem} onClose={() => { setShowCreate(false); setEditItem(null); }}
+      <Modal isOpen={showCreate || !!editItem} onClose={() => { setShowCreate(false); setEditItem(null); setForm({...EMPTY}); }}
         title={editItem ? `Edit: ${editItem.name}` : 'New Asset'} size="xl">
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Asset Tag"    value={form.asset_tag}    onChange={v => setForm(p => ({ ...p, asset_tag: v }))}    required name="at"  placeholder="HVAC-001" />

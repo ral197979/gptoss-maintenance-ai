@@ -250,8 +250,8 @@ router.post('/workorders', authenticate, writeRoles,
         try {
           await query(
             `INSERT INTO work_orders (wo_number,title,type,priority,status,asset_id,building_id,
-               description,due_date,estimated_hours,notes,created_by_id)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+               description,due_date,estimated_hours,notes,created_by_id,organization_id)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
             [woNum, row.title.trim(), row.type||'corrective', row.priority||'medium',
              row.status||'open', assetId, bldgId, row.description||null,
              row.due_date||null, estHours, row.notes||null, req.user.id, req.orgId]

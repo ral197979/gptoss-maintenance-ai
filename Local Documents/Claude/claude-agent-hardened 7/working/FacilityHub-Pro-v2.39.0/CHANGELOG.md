@@ -1,3 +1,15 @@
+## [2.42.0] — 2026-03-04 — Tenant Isolation Fix & Form Reset
+
+### Security
+
+- **CSV import tenant isolation** — Work order CSV import INSERT was missing `organization_id` column (`$13` placeholder absent). Imported WOs had NULL `organization_id`, breaking multi-tenant data isolation. Fixed in `backend/src/routes/import.js`.
+
+### UX
+
+- **Form state reset on close** — 9 additional CRUD modals now reset form to defaults on close (Assets, WorkOrders, ServiceRequests, Leases, Warranties, CapitalPlan, Procurement, Keys, PMSchedules). Combined with v2.41.0 (Vendors, Inventory), all 11 pages are now consistent.
+
+---
+
 ## [2.41.0] — 2026-03-04 — UX & Validation Polish
 
 ### API Client

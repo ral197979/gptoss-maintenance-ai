@@ -384,7 +384,7 @@ export default function CapitalPlanPage() {
         )}
       </Modal>
 
-      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);}}
+      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);setForm({...EMPTY});}}
         title={editItem?`Edit: ${editItem.title}`:'New Capital Project'} size="xl">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2"><FormField label="Project Title" value={form.title} onChange={v=>setForm(p=>({...p,title:v}))} required name="cpt" placeholder="Roof Replacement — Building A"/></div>

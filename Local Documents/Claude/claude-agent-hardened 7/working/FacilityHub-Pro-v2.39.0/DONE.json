@@ -1,18 +1,16 @@
 {
   "status": "done",
-  "version": "2.41.0",
+  "version": "2.42.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 51 chunks, 4.27s, zero errors",
+    "Frontend build: 51 chunks, 3.76s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "API: 429 rate limit interceptor with Retry-After feedback",
-    "Validation: min=0 on all numeric FormField inputs",
-    "UX: form reset on modal close (Vendors, Inventory), Keys empty state CTA, API key copy toast",
-    "A11y: aria-label on Dashboard refresh button"
+    "SECURITY: Fixed CSV import missing organization_id — tenant isolation restored",
+    "UX: Form state reset on modal close for all 11 CRUD pages"
   ]
 }

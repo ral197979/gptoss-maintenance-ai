@@ -1,38 +1,26 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.41.0
+# BUILD_REPORT.md — FacilityHub Pro v2.42.0
 
 ## Summary
 
-Third iteration: added 429 rate limit handling, numeric input validation, form state reset fixes, empty state improvements, accessibility enhancements, and copy feedback on API keys.
+Fourth iteration: fixed critical tenant isolation bug in CSV work order import, and completed form state reset across all remaining CRUD modals.
 
 ---
 
 ## What Changed
 
-### API Client (Global)
+### Security (Critical)
 
 | Change | File |
 |--------|------|
-| **429 rate limit interceptor** — All API responses with HTTP 429 now surface a user-friendly "Too many requests" message with `Retry-After` guidance instead of a generic error | `frontend/src/api/client.js` |
+| **CSV import tenant isolation** — Work order CSV import INSERT was missing `organization_id` column. The SQL had 12 placeholders ($1-$12) but 13 params were passed; `req.orgId` was silently dropped. Imported work orders had NULL `organization_id`, making them invisible to all tenants and breaking multi-tenant data isolation. Fixed by adding `organization_id` column and `$13` placeholder. | `backend/src/routes/import.js` |
 
-### Input Validation
-
-| Change | File |
-|--------|------|
-| **Numeric inputs enforce min=0** — FormField component adds `min="0"` to all `type="number"` inputs, preventing negative values across all forms | `frontend/src/components/shared/index.jsx` |
-
-### UX Improvements
+### UX — Form State Reset
 
 | Change | File |
 |--------|------|
-| **Form state reset** — Modal `onClose` now resets form to empty defaults | `VendorsPage.jsx`, `InventoryPage.jsx` |
-| **Keys empty state** — Added "Add First Key" CTA button and filter-aware messaging | `KeysPage.jsx` |
-| **API key copy toast** — Copy button shows "Copied to clipboard" toast | `SettingsPage.jsx` |
+| **Modal close resets form** — 9 additional pages now call `setForm({...EMPTY})` in `onClose`, preventing stale edit data from appearing when reopening the create modal | `AssetsPage.jsx`, `WorkOrdersPage.jsx`, `ServiceRequestsPage.jsx`, `LeasesPage.jsx`, `WarrantiesPage.jsx`, `CapitalPlanPage.jsx`, `ProcurementPage.jsx`, `KeysPage.jsx`, `PMSchedulesPage.jsx` |
 
-### Accessibility
-
-| Change | File |
-|--------|------|
-| **Dashboard refresh button** — Added `aria-label="Refresh dashboard"` and `aria-hidden="true"` on icon | `Dashboard.jsx` |
+Combined with the v2.41.0 fixes (Vendors, Inventory), all 11 CRUD pages with create/edit modals now consistently reset form state on close.
 
 ---
 
@@ -40,7 +28,7 @@ Third iteration: added 429 rate limit handling, numeric input validation, form s
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (4.27s, 51 chunks) |
+| Frontend build | Pass (3.76s, 51 chunks) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

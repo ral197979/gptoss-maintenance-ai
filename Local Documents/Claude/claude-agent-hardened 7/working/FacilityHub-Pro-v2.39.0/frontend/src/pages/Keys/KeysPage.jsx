@@ -447,7 +447,7 @@ export default function KeysPage() {
         )}
       </Modal>
 
-      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);}}
+      <Modal isOpen={showCreate||!!editItem} onClose={()=>{setShowCreate(false);setEditItem(null);setForm({...EMPTY_KEY});}}
         title={editItem?`Edit: ${editItem.key_id}`:'New Key'} size="lg">
         <div className="grid grid-cols-2 gap-4">
           <FormField label="Key ID"      value={form.key_id}      onChange={v=>setForm(p=>({...p,key_id:v}))}      required name="kid" placeholder="K-001"/>

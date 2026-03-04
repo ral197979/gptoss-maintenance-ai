@@ -679,7 +679,7 @@ export default function WorkOrdersPage() {
       </Modal>
 
       {/* Create / Edit */}
-      <Modal isOpen={showCreate || !!editItem} onClose={() => { setShowCreate(false); setEditItem(null); }}
+      <Modal isOpen={showCreate || !!editItem} onClose={() => { setShowCreate(false); setEditItem(null); setForm({...EMPTY}); }}
         title={editItem ? `Edit ${editItem.wo_number}` : 'New Work Order'} size="xl">
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
