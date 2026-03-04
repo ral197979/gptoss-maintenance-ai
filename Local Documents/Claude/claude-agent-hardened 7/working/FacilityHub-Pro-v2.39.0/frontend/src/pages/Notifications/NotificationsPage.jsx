@@ -44,7 +44,11 @@ const NotifRow = ({ notif, onMarkRead }) => {
 
   return (
     <div
+      role={notif.is_read ? undefined : 'button'}
+      tabIndex={notif.is_read ? undefined : 0}
+      aria-label={notif.is_read ? undefined : `Mark "${notif.title}" as read`}
       onClick={() => !notif.is_read && onMarkRead(notif.id)}
+      onKeyDown={e => { if (!notif.is_read && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onMarkRead(notif.id); } }}
       className={`flex items-start gap-4 p-4 rounded-xl border transition-all
         ${notif.is_read
           ? 'border-gray-100 dark:border-slate-800 opacity-70'

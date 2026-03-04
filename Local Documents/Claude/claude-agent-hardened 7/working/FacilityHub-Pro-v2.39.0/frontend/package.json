@@ -1,6 +1,6 @@
 {
   "name": "facilityhub-pro-frontend",
-  "version": "2.59.0",
+  "version": "2.60.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

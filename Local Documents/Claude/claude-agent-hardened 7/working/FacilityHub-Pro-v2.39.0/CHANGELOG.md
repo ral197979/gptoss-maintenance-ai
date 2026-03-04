@@ -1,3 +1,16 @@
+## [2.60.0] — 2026-03-04 — IoT, Preferences & Notification Accessibility
+
+### Security
+
+- **IoT readings POST validation** — Added express-validator to `POST /api/iot/:id/readings`: `value` must be a valid float, `unit` capped at 20 characters. Non-numeric values previously caused a 500 server error from PostgreSQL type mismatch.
+- **Preferences key-count limit** — Added a 50-key guard to `PUT /api/preferences`. The JSONB merge operation previously accepted unlimited keys, enabling unbounded document growth and potential resource exhaustion.
+
+### Accessibility
+
+- **Notification row keyboard access** — Unread notification rows now have `role="button"`, `tabIndex={0}`, `aria-label="Mark '{title}' as read"`, and `onKeyDown` handler for Enter/Space. Keyboard-only and screen reader users can now activate unread notifications.
+
+---
+
 ## [2.59.0] — 2026-03-04 — Reports, Billing & Procurement Validation
 
 ### Security

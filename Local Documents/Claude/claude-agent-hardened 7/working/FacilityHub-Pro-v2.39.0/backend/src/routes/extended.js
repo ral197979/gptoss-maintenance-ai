@@ -86,12 +86,16 @@ iotRouter.patch('/:id', useIoT, [
   } catch(err) { next(err); }
 });
 
-iotRouter.post('/:id/readings', authenticate, requirePermission('iot'), async (req, res, next) => {
+iotRouter.post('/:id/readings', authenticate, requirePermission('iot'),
+  [body('value').notEmpty().isFloat().withMessage('value must be a number'),
+   body('unit').optional().trim().isLength({ max: 20 })],
+  async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { rows: dev } = await query('SELECT id FROM iot_devices WHERE id=$1 AND organization_id=$2', [req.params.id, req.orgId]);
     if (!dev.length) return res.status(404).json({ error: 'Device not found' });
     const { value, unit } = req.body;
-    if (value === undefined) return res.status(400).json({ error: 'value required' });
     await query(`INSERT INTO iot_readings (device_id, value, unit) VALUES ($1,$2,$3)`, [req.params.id, value, unit||null]);
     await query(`UPDATE iot_devices SET last_reading=$1, last_seen=NOW() WHERE id=$2 AND organization_id=$3`, [value, req.params.id, req.orgId]);
     res.status(201).json({ ok: true });

@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.59.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.60.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -112,11 +112,17 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **52. Procurement PATCH status enum validation** — Added express-validator to `PATCH /api/procurement/:id`: `status` constrained to the 6 valid PO states, `title` (max 200), `notes` (max 2000). Previously, any string was accepted for `status`, potentially bypassing the dedicated `/approve` workflow. *(v2.59.0)*
 
+- [x] **53. IoT readings POST validation** — Added express-validator to `POST /api/iot/:id/readings`: `value` must be a valid float, `unit` (max 20 chars). Previously, non-numeric values caused PostgreSQL type errors (500), and `unit` had no length limit. *(v2.60.0)*
+
+- [x] **54. Preferences key-count limit** — Added guard to `PUT /api/preferences` limiting the payload to 50 keys max. Previously, the JSONB merge operation accepted unlimited keys, enabling unbounded document growth. *(v2.60.0)*
+
+- [x] **55. Notification row keyboard accessibility** — Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` handler to unread notification rows. Keyboard-only users can now activate unread notifications with Enter or Space. *(v2.60.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **53. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **56. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **54. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **57. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **55. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **58. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

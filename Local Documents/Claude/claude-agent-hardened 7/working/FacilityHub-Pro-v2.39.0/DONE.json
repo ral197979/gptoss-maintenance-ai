@@ -1,17 +1,17 @@
 {
   "status": "done",
-  "version": "2.59.0",
+  "version": "2.60.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.72s, zero errors",
+    "Frontend build: 3.56s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Reports: days parameter clamped to 1-365",
-    "Billing: plan and interval validated on checkout endpoint",
-    "Procurement: PATCH status constrained to 6 valid PO states plus text length limits"
+    "IoT readings: value validated as float, unit capped at 20 chars",
+    "Preferences: key-count limited to 50 per request",
+    "Notifications: unread rows now keyboard-accessible with role, tabIndex, aria-label, onKeyDown"
   ]
 }

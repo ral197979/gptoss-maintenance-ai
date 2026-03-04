@@ -27,6 +27,9 @@ router.put('/', authenticate, async (req, res, next) => {
     if (typeof patch !== 'object' || Array.isArray(patch)) {
       return res.status(400).json({ error: 'Preferences must be a JSON object' });
     }
+    if (Object.keys(patch).length > 50) {
+      return res.status(400).json({ error: 'Too many preference keys (max 50)' });
+    }
 
     const { rows } = await query(
       `INSERT INTO user_preferences (user_id, prefs, updated_at)
