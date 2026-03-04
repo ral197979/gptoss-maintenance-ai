@@ -171,7 +171,7 @@ export class SocialAuthService {
         providerId: profile.providerId,
         accessToken: profile.accessToken,
         refreshToken: profile.refreshToken,
-        profileData: profile as any,
+        profileData: profile as unknown as Record<string, unknown>,
         lastUsed: new Date()
       }
     });
@@ -245,7 +245,7 @@ export class SocialAuthService {
         providerId: profile.providerId,
         accessToken: profile.accessToken,
         refreshToken: profile.refreshToken,
-        profileData: profile as any,
+        profileData: profile as unknown as Record<string, unknown>,
         lastUsed: new Date()
       }
     });

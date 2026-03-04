@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.11.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **websocket.service JWT/socket type safety** - Typed `jwt.verify()` return as `{ userId: string; role: string }`, replaced `(socket as any)` with typed cast (3 `as any` removed).
+- **social-auth profile type safety** - Replaced `profile as any` with `profile as unknown as Record<string, unknown>` for Prisma JSON field (2 occurrences).
+- **server.ts unhandledRejection typing** - Changed `(reason: any, promise: Promise<any>)` to `(reason: unknown, promise: Promise<unknown>)`.
+- **upload.service fileFilter typing** - Replaced `req: any, cb: any` with typed `Request` and callback signature in multer fileFilter.
+- **cache.service `value: any` fix** - Changed `value: any` to `value: unknown` in `set()`, `setWithExpiry()`, and `warmCache()` methods.
+- **notification.service `data?: any` fix** - Changed `data?: any` to `data?: Record<string, unknown>` in NotificationData interface.
+
+---
+
 ## [6.10.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -540,5 +553,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.10.0
+**Current Version:** 6.11.0
 **Status:** Production Ready

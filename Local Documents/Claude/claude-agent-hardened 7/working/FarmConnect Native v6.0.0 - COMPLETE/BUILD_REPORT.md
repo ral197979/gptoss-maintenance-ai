@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.10.0
+# BUILD_REPORT.md - FarmConnect Native v6.11.0
 
 ## Build Status: PASS
 
@@ -41,6 +41,30 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.11.0
+
+### Type Safety
+
+1. **WebSocket JWT/socket typing** - Typed `jwt.verify()` return as `{ userId: string; role: string }`, replaced `(socket as any)` with typed cast (3 casts eliminated).
+2. **Social auth profile** - Replaced `profile as any` with `profile as unknown as Record<string, unknown>` for Prisma JSON fields (2 occurrences).
+3. **Server unhandledRejection** - Changed `reason: any, promise: Promise<any>` to `reason: unknown, promise: Promise<unknown>`.
+4. **Upload fileFilter** - Typed multer fileFilter: `_req: Request, cb: (error: Error | null, acceptFile: boolean) => void`. Added Express Request import.
+5. **Cache service** - Changed `value: any` to `value: unknown` in `set()`, `setWithExpiry()`, `warmCache()` (3 methods).
+6. **Notification service** - Changed `data?: any` to `data?: Record<string, unknown>` in NotificationData interface.
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/services/websocket.service.ts | Typed jwt.verify return, socket casts (3 as any removed) |
+| backend/src/services/auth/social-auth.service.ts | profile as any -> typed Record cast (2 occurrences) |
+| backend/src/server.ts | unhandledRejection any -> unknown |
+| backend/src/services/upload.service.ts | fileFilter req/cb any -> typed, added Request import |
+| backend/src/services/cache.service.ts | value: any -> unknown in 3 methods |
+| backend/src/services/notification.service.ts | data?: any -> Record<string, unknown> |
 
 ---
 

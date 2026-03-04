@@ -8,7 +8,7 @@ interface NotificationData {
   type: 'email' | 'sms' | 'push' | 'all';
   subject: string;
   message: string;
-  data?: any;
+  data?: Record<string, unknown>;
 }
 
 export class NotificationService {

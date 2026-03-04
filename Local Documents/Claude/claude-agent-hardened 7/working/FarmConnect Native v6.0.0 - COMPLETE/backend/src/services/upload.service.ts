@@ -1,3 +1,4 @@
+import { Request } from 'express';
 import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import multer from 'multer';
@@ -59,7 +60,7 @@ class UploadService {
       },
     });
 
-    const fileFilter = (req: any, file: Express.Multer.File, cb: any) => {
+    const fileFilter = (_req: Request, file: Express.Multer.File, cb: (error: Error | null, acceptFile: boolean) => void) => {
       const allowedTypes = options.allowedTypes || [
         'image/jpeg',
         'image/jpg',

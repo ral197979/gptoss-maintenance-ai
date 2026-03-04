@@ -65,7 +65,7 @@ class CacheService {
     }
   }
 
-  async set(key: string, value: any, ttlSeconds: number = 3600): Promise<boolean> {
+  async set(key: string, value: unknown, ttlSeconds: number = 3600): Promise<boolean> {
     if (!this.isEnabled || !this.client) return false;
 
     try {
@@ -161,7 +161,7 @@ class CacheService {
     }
   }
 
-  async setWithExpiry(key: string, value: any, expiryMs: number): Promise<boolean> {
+  async setWithExpiry(key: string, value: unknown, expiryMs: number): Promise<boolean> {
     if (!this.isEnabled || !this.client) return false;
 
     try {
@@ -202,7 +202,7 @@ class CacheService {
   }
 
   // Cache warming for frequently accessed data
-  async warmCache(warmingFunctions: Array<{ key: string; fn: () => Promise<any>; ttl: number }>) {
+  async warmCache(warmingFunctions: Array<{ key: string; fn: () => Promise<unknown>; ttl: number }>) {
     logger.info('Warming cache...');
     
     const results = await Promise.allSettled(

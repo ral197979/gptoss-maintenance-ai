@@ -248,7 +248,7 @@ process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 // UNHANDLED REJECTIONS & EXCEPTIONS
 // ========================================
 
-process.on('unhandledRejection', (reason: any, promise: Promise<any>) => {
+process.on('unhandledRejection', (reason: unknown, promise: Promise<unknown>) => {
   logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
 });
 

@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.10.0
+# IMPROVEMENTS.md - FarmConnect Native v6.11.0
 
 Ranked by impact, descending.
 
@@ -68,6 +68,12 @@ Ranked by impact, descending.
 - [x] **Backend: comprehensive emoji cleanup** - Stripped all remaining emojis from logger messages and API response strings across 8 files: loan-management, parametric-insurance, prisma-optimized, cache.middleware, cache.service, server.ts, email.service (HTML template), free-weather.service (recommendation strings + summaries). 40+ total emoji removals.
 - [x] **Backend: loan-management `as any` fix** - Removed `riskCategory: creditScore.riskCategory as any` cast in loan-management.service.ts (same pattern as fintech controller fix).
 - [x] **Backend: performance.ts `res.end` type safety** - Replaced `(...args: any[]) => ... as any` override with typed `(...args: unknown[]) => ... as typeof res.end` using `Parameters<typeof originalEnd>`.
+- [x] **Backend: websocket JWT/socket type safety** - Typed `jwt.verify()` return as `{ userId: string; role: string }`, replaced `(socket as any)` with typed cast in websocket.service.ts.
+- [x] **Backend: social-auth profile `as any` fix** - Replaced `profile as any` with `profile as unknown as Record<string, unknown>` for Prisma JSON field in social-auth.service.ts (2 occurrences).
+- [x] **Backend: server.ts unhandledRejection typing** - Changed `(reason: any, promise: Promise<any>)` to `(reason: unknown, promise: Promise<unknown>)`.
+- [x] **Backend: upload.service fileFilter typing** - Replaced `req: any, cb: any` with `_req: Request, cb: (error: Error | null, acceptFile: boolean) => void` in multer fileFilter.
+- [x] **Backend: cache.service `value: any` fix** - Changed `value: any` to `value: unknown` in `set()`, `setWithExpiry()`, and `warmCache()` methods.
+- [x] **Backend: notification.service `data?: any` fix** - Changed `data?: any` to `data?: Record<string, unknown>` in NotificationData interface.
 
 ## Pending
 

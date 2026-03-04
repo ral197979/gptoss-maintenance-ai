@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.10.0",
+  "version": "6.11.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,10 +8,12 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: stripped all remaining emojis from production logger messages and API response strings (~40 removals across 8 files)",
-    "Backend: removed riskCategory as any cast in loan-management.service.ts",
-    "Backend: typed res.end override in performance.ts (any[] -> unknown[], as any -> as typeof res.end)",
-    "Only mock-services.ts retains emojis (intentional dev/mock code)",
-    "68 total improvements completed across 10 releases"
+    "Backend: typed jwt.verify return and socket casts in websocket.service.ts (3 as any removed)",
+    "Backend: social-auth profile as any -> typed Record cast (2 occurrences)",
+    "Backend: server.ts unhandledRejection any -> unknown",
+    "Backend: upload.service fileFilter req/cb any -> typed with Request import",
+    "Backend: cache.service value: any -> unknown in set/setWithExpiry/warmCache",
+    "Backend: notification.service data?: any -> Record<string, unknown>",
+    "75 total improvements completed across 11 releases"
   ]
 }

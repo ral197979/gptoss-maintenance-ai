@@ -37,9 +37,9 @@ class WebSocketService {
           return next(new Error('Authentication error'));
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as any;
-        (socket as any).userId = decoded.userId;
-        (socket as any).role = decoded.role;
+        const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string; role: string };
+        (socket as unknown as { userId: string; role: string }).userId = decoded.userId;
+        (socket as unknown as { userId: string; role: string }).role = decoded.role;
         
         next();
       } catch (error) {
