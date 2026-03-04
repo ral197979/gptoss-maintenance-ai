@@ -82,8 +82,14 @@ router.post('/', use,
   } catch(err) { next(err); }
 });
 
-router.patch('/:id', use, auditMiddleware('edit','procurement'), async (req, res, next) => {
+router.patch('/:id', use,
+  [body('status').optional().isIn(['draft','pending-approval','approved','ordered','received','cancelled']),
+   body('title').optional().trim().isLength({min:1, max:200}),
+   body('notes').optional().trim().isLength({max:2000})],
+  auditMiddleware('edit','procurement'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['status','vendor_id','title','expected_delivery','notes','approver_id'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });

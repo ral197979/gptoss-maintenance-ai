@@ -12,6 +12,7 @@
  */
 
 const router   = require('express').Router();
+const { body, validationResult } = require('express-validator');
 const { query } = require('../config/db');
 const { authenticate, requireRole } = require('../middleware/auth');
 const { requireOrg } = require('../middleware/tenancy');
@@ -76,8 +77,13 @@ router.get('/subscription', [authenticate, requireOrg], async (req, res, next) =
 });
 
 // ── POST /api/billing/checkout — Create Stripe Checkout session ─
-router.post('/checkout', [authenticate, requireOrg, requireRole('admin', 'facility_manager'), stripeRequired], async (req, res, next) => {
+router.post('/checkout', [authenticate, requireOrg, requireRole('admin', 'facility_manager'), stripeRequired,
+  body('plan').notEmpty().trim().isLength({ max: 50 }).withMessage('plan is required'),
+  body('interval').optional().isIn(['month', 'year']).withMessage('interval must be month or year'),
+], async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { plan, interval = 'month' } = req.body; // interval: 'month' | 'year'
 
     // Resolve Stripe Price ID from billing_plans

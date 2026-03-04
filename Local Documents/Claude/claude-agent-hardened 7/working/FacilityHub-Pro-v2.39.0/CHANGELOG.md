@@ -1,3 +1,13 @@
+## [2.59.0] — 2026-03-04 — Reports, Billing & Procurement Validation
+
+### Security
+
+- **Reports `days` parameter validation** — Clamped the `?days=` query parameter on `/api/reports/maintenance` to 1–365. Previously, NaN values caused a 500 server error and extremely large values triggered expensive full-table scans.
+- **Billing checkout input validation** — Added express-validator to `POST /api/billing/checkout`: `plan` must be non-empty (max 50 chars), `interval` must be `month` or `year`. Prevents unvalidated user input from being echoed in error responses.
+- **Procurement PATCH status enum** — Added express-validator to `PATCH /api/procurement/:id`: `status` constrained to the 6 valid PO states (`draft`, `pending-approval`, `approved`, `ordered`, `received`, `cancelled`), plus `title` (max 200) and `notes` (max 2000) length limits. Closes a workflow integrity gap where any string was accepted for `status`.
+
+---
+
 ## [2.58.0] — 2026-03-04 — Calendar Validation, Compliance Label, Import Length Checks
 
 ### Security

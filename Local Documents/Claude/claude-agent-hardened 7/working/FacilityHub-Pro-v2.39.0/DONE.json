@@ -1,17 +1,17 @@
 {
   "status": "done",
-  "version": "2.58.0",
+  "version": "2.59.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.65s, zero errors",
+    "Frontend build: 3.72s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Calendar PATCH: added all_day (isBoolean) and building_id (isUUID) validators",
-    "Compliance: dynamic aria-label on edit buttons",
-    "CSV import: text field length limits matching API route validators"
+    "Reports: days parameter clamped to 1-365",
+    "Billing: plan and interval validated on checkout endpoint",
+    "Procurement: PATCH status constrained to 6 valid PO states plus text length limits"
   ]
 }

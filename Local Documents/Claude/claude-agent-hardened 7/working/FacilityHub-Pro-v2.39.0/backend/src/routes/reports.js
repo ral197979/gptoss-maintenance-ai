@@ -272,7 +272,7 @@ router.get('/assets', authenticate, requirePermission('assets'), async (req, res
 router.get('/maintenance', authenticate, requirePermission('workorders'), async (req, res, next) => {
   try {
     const { days = '30' } = req.query;
-    const d = parseInt(days);
+    const d = Math.min(Math.max(parseInt(days) || 30, 1), 365);
     const { rows: wos } = await query(`
       SELECT w.wo_number, w.title, w.type, w.priority, w.status,
              a.asset_tag, b.name AS building_name,

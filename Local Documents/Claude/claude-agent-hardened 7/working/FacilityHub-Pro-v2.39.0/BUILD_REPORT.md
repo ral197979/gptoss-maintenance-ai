@@ -1,32 +1,33 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.58.0
+# BUILD_REPORT.md — FacilityHub Pro v2.59.0
 
 ## Summary
 
-Twentieth iteration: Calendar PATCH validation parity, Compliance dynamic aria-label, CSV import text field length validation.
+Twenty-first iteration: Reports days parameter validation, billing checkout input validation, procurement PATCH status enum validation.
 
 ---
 
 ## What Changed
 
-### Security — Calendar PATCH Validation
+### Security — Reports Days Parameter
+
+| File | Line | Change |
+|------|------|--------|
+| reports.js | 275 | `parseInt(days)` → `Math.min(Math.max(parseInt(days) \|\| 30, 1), 365)` |
+
+### Security — Billing Checkout Validation
 
 | Validator | Rule | File |
 |-----------|------|------|
-| `all_day` | `.optional().isBoolean()` | calendar.js:143 |
-| `building_id` | `.optional({ nullable: true }).isUUID()` | calendar.js:147 |
+| `plan` | `.notEmpty().trim().isLength({ max: 50 })` | billing.js |
+| `interval` | `.optional().isIn(['month', 'year'])` | billing.js |
 
-### Accessibility — Compliance Edit Button
+### Security — Procurement PATCH Validation
 
-| Element | Change | File |
-|---------|--------|------|
-| Edit button | `aria-label="Edit checklist"` → `aria-label="Edit {name} checklist"` | CompliancePage.jsx |
-
-### Security — CSV Import Length Validation
-
-| Import | Fields | Limits | File |
-|--------|--------|--------|------|
-| Asset | asset_tag, name, category, location, manufacturer, model, serial_number, notes | 100–2000 chars | import.js |
-| Work Order | title, description, notes, location | 200–2000 chars | import.js |
+| Validator | Rule | File |
+|-----------|------|------|
+| `status` | `.optional().isIn([6 valid PO states])` | procurement.js |
+| `title` | `.optional().trim().isLength({min:1, max:200})` | procurement.js |
+| `notes` | `.optional().trim().isLength({max:2000})` | procurement.js |
 
 ---
 
@@ -34,7 +35,7 @@ Twentieth iteration: Calendar PATCH validation parity, Compliance dynamic aria-l
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.65s, zero errors) |
+| Frontend build | Pass (3.72s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

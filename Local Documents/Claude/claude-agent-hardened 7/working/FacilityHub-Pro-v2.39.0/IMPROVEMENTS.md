@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.58.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.59.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -106,11 +106,17 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **49. CSV import text field length validation** — Added text field length checks to both asset and work order CSV import validation: asset_tag (100), name (200), category (100), location/manufacturer/model (200), serial_number (100), notes (2000), title (200), description (2000). Matches the limits enforced by the corresponding API route validators. *(v2.58.0)*
 
+- [x] **50. Reports `days` parameter validation** — Clamped the `?days=` query parameter on `/api/reports/maintenance` to 1–365. Previously, NaN values caused a 500 server error and extremely large values triggered expensive full-table scans. *(v2.59.0)*
+
+- [x] **51. Billing checkout input validation** — Added express-validator guards to `POST /api/billing/checkout`: `plan` must be non-empty (max 50 chars), `interval` must be `month` or `year`. Previously, the endpoint accepted any values and echoed unvalidated `plan` in error responses. *(v2.59.0)*
+
+- [x] **52. Procurement PATCH status enum validation** — Added express-validator to `PATCH /api/procurement/:id`: `status` constrained to the 6 valid PO states, `title` (max 200), `notes` (max 2000). Previously, any string was accepted for `status`, potentially bypassing the dedicated `/approve` workflow. *(v2.59.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **50. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **53. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **51. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **54. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **52. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **55. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 
