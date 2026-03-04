@@ -315,13 +315,27 @@ def get_worker(worker_id):
 def create_worker_profile():
     """Create worker profile"""
     user_id = g.user_id
-    data = request.get_json()
+    data = request.get_json() or {}
     
     # Check if profile already exists
     existing = StaffingWorker.query.filter_by(user_id=user_id).first()
     if existing:
         return jsonify({'error': 'Worker profile already exists'}), 409
     
+    # Validate numeric fields
+    try:
+        hourly_rate = float(data['hourly_rate'])
+    except (TypeError, ValueError, KeyError):
+        return jsonify({'error': 'hourly_rate is required and must be a number'}), 400
+    try:
+        daily_rate = float(data['daily_rate']) if data.get('daily_rate') is not None else None
+    except (TypeError, ValueError):
+        return jsonify({'error': 'daily_rate must be a number'}), 400
+    try:
+        years_experience = int(data.get('years_experience', 0))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'years_experience must be an integer'}), 400
+
     # Create worker profile
     worker = StaffingWorker(
         user_id=user_id,
@@ -330,12 +344,12 @@ def create_worker_profile():
         email=data['email'],
         category=data['category'],
         position=data['position'],
-        hourly_rate=data['hourly_rate'],
-        daily_rate=data.get('daily_rate'),
+        hourly_rate=hourly_rate,
+        daily_rate=daily_rate,
         rate_type=data.get('rate_type', 'hourly'),
         city=data.get('city'),
         state=data.get('state'),
-        years_experience=data.get('years_experience', 0),
+        years_experience=years_experience,
         skills=data.get('skills', []),
         certifications=data.get('certifications', []),
         languages=data.get('languages', ['Filipino', 'English']),
@@ -366,7 +380,7 @@ def update_worker_profile(worker_id):
     if worker.user_id != user_id:
         return jsonify({'error': 'Unauthorized'}), 403
     
-    data = request.get_json()
+    data = request.get_json() or {}
     
     # Update fields
     for field in ['full_name', 'phone', 'category', 'position', 'hourly_rate', 
@@ -390,7 +404,7 @@ def update_worker_profile(worker_id):
 def create_booking():
     """Create a staffing booking"""
     employer_id = g.user_id
-    data = request.get_json()
+    data = request.get_json() or {}
     
     # Validate worker exists
     worker = StaffingWorker.query.get(data['worker_id'])
@@ -498,7 +512,7 @@ def update_booking_status(booking_id):
     if not booking:
         return jsonify({'error': 'Booking not found'}), 404
     
-    data = request.get_json()
+    data = request.get_json() or {}
     new_status = data.get('status')
     
     if new_status not in ['confirmed', 'in_progress', 'completed', 'cancelled', 'no_show']:
@@ -530,7 +544,7 @@ def update_booking_status(booking_id):
 def create_review():
     """Create a review for a worker"""
     employer_id = g.user_id
-    data = request.get_json()
+    data = request.get_json() or {}
     
     # Check if booking exists and is completed
     booking = StaffingBooking.query.get(data['booking_id'])

@@ -182,7 +182,7 @@ def contact_provider(request_id):
 def cancel_request(request_id):
     """Cancel a service request"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         reason = data.get('reason', 'Customer cancelled')
         
         service_req = ServiceRequest.query.filter_by(

@@ -175,7 +175,7 @@ def _try_get_image_dimensions(file_path: str):
 def submit_review():
     """Submit a review for a completed service"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         if not data or not isinstance(data, dict):
             return jsonify({'error': 'Request body must be a JSON object'}), 400
 
@@ -354,7 +354,7 @@ def update_review(review_id):
         if review.user_id != _current_user_for_route().id:
             return jsonify({'error': 'Not authorized'}), 403
 
-        data = request.get_json()
+        data = request.get_json() or {}
         for field in ('rating', 'title', 'comment', 'quality_rating',
                       'timeliness_rating', 'communication_rating', 'value_rating'):
             if field in data:
@@ -413,7 +413,7 @@ def respond_to_review(review_id):
         if review.provider_id != provider.id:
             return jsonify({'error': 'Not authorized'}), 403
 
-        data = request.get_json()
+        data = request.get_json() or {}
         if not data or not isinstance(data, dict):
             return jsonify({'error': 'Request body must be a JSON object'}), 400
         response_text = data.get('response')

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.20.0] — 2026-03-04
+
+### Fixed
+- **staffing.py null-safety:** 5 `request.get_json()` calls could return None. Added `or {}` guard.
+- **staffing.py numeric validation:** `hourly_rate`, `daily_rate`, `years_experience` passed directly to model without type validation. Added float()/int() with try/except returning 400.
+- **reviews.py null-safety:** 3 `request.get_json()` calls could return None. Added `or {}` guard.
+- **providers_enhanced.py null-safety:** 4 `request.get_json()` calls could return None. Added `or {}` guard.
+- **navigation.py null-safety:** 1 `request.get_json()` call could return None. Added `or {}` guard.
+- **features.py null-safety:** 2 `request.get_json()` calls could return None. Added `or {}` guard.
+- **tracking_routes.py null-safety:** 3 `request.get_json()` calls could return None. Added `or {}` guard.
+- **payments.py null-safety:** 1 remaining `request.get_json()` call (create refund) could return None. Added `or {}` guard.
+
 ## [1.19.0] — 2026-03-04
 
 ### Fixed

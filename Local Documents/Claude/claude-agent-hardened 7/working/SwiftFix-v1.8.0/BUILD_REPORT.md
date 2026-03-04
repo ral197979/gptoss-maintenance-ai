@@ -1,71 +1,53 @@
-# SwiftFix v1.19.0 — Build Report
+# SwiftFix v1.20.0 — Build Report
 
 ## Summary
 
-Fixed 15 unguarded `int()`/`float()` conversions across 6 route files and added null-safety (`or {}`) to 24 `request.get_json()` calls across 4 route files.
+Added null-safety (`or {}`) to 19 `request.get_json()` calls across 7 route files and fixed 3 unguarded numeric field assignments in staffing.py's worker profile creation.
 
 ## Changes
 
-### Fix admin.py Unguarded int() (6 locations)
+### Fix staffing.py Null-Safety (5) + Numeric Validation (3)
 
-**Problem:** Pagination params (`page`, `per_page`) and `days` query params across 6 admin endpoints could raise ValueError on malformed input like `?page=abc`.
+**Problem:** 5 `request.get_json()` calls lacked `or {}` guard. `hourly_rate`, `daily_rate`, `years_experience` passed directly to model without type conversion.
 
-**Fix:** Wrapped all 6 locations in try/except returning 400.
+**Fix:** Added `or {}` to all 5 calls. Added float()/int() conversion with try/except for the 3 numeric fields.
 
-### Fix admin.py Null-Safety (2 locations)
+### Fix reviews.py Null-Safety (3)
 
-**Problem:** POST `/promo-codes` and POST `/notifications/send` called `request.get_json()` without `or {}` guard.
+**Problem:** submit, update, and report review endpoints' `request.get_json()` could return None.
 
-**Fix:** Added `or {}` guard to both.
+**Fix:** Added `or {}` guard to all 3.
 
-### Fix search.py Unguarded int()/float() (2 locations)
+### Fix providers_enhanced.py Null-Safety (4)
 
-**Problem:** `/trending` `days` param and `/providers/nearby` `radius`/`limit` params could raise ValueError.
+**Problem:** register, login, update profile, and set availability endpoints' `request.get_json()` could return None.
 
-**Fix:** Wrapped in try/except returning 400.
+**Fix:** Added `or {}` guard to all 4.
 
-### Fix inventory.py Unguarded int() (4 locations) + Null-Safety (13 locations)
+### Fix navigation.py, features.py, tracking_routes.py Null-Safety (6)
 
-**Problem:** Pagination params on `/items` and `/transactions` list endpoints could raise ValueError. Additionally, all 13 `request.get_json()` calls across CRUD endpoints lacked `or {}` guard.
+**Problem:** 6 endpoints across 3 files called `request.get_json()` without `or {}`.
 
-**Fix:** Wrapped 4 int() locations in try/except. Added `or {}` to all 13 get_json() calls via replace_all.
+**Fix:** Added `or {}` guard to all 6.
 
-### Fix forecasting.py Unguarded int() (1 location)
+### Fix payments.py Remaining Null-Safety (1)
 
-**Problem:** `/capacity` endpoint `days_ahead` param had no try/except (other endpoints already fixed in v1.16.0).
+**Problem:** create refund endpoint at line 174 lacked `or {}` (line 46 already had it).
 
-**Fix:** Wrapped in try/except returning 400.
-
-### Fix booking_inventory.py Unguarded int() (1 location)
-
-**Problem:** `/bookings/usage/summary` `days` param could raise ValueError.
-
-**Fix:** Wrapped in try/except returning 400.
-
-### Fix notifications_enhanced.py Null-Safety (3 locations)
-
-**Problem:** `request.get_json()` on send, booking-confirmation, and payment-receipt endpoints could return None.
-
-**Fix:** Added `or {}` guard to all 3 via replace_all.
-
-### Fix monetization.py Null-Safety (6 locations) + int() (1 location)
-
-**Problem:** 6 `request.get_json()` calls (subscribe, cancel, purchase featured, track, membership subscribe, commission calculate) lacked `or {}` guard. `/analytics/revenue` `days` param had no try/except.
-
-**Fix:** Added `or {}` to all 6 via replace_all. Wrapped int() in try/except returning 400.
+**Fix:** Added `or {}` guard.
 
 ## Files Modified
 
-- `backend/routes/admin.py` — 6 int() try/except wraps + 2 null-safety guards
-- `backend/routes/search.py` — 2 int()/float() try/except wraps
-- `backend/routes/inventory.py` — 4 int() try/except wraps + 13 null-safety guards
-- `backend/routes/forecasting.py` — 1 int() try/except wrap
-- `backend/routes/booking_inventory.py` — 1 int() try/except wrap
-- `backend/routes/notifications_enhanced.py` — 3 null-safety guards
-- `backend/routes/monetization.py` — 6 null-safety guards + 1 int() try/except wrap
+- `backend/routes/staffing.py` — 5 null-safety + 3 numeric validations
+- `backend/routes/reviews.py` — 3 null-safety guards
+- `backend/routes/providers_enhanced.py` — 4 null-safety guards
+- `backend/routes/navigation.py` — 1 null-safety guard
+- `backend/routes/features.py` — 2 null-safety guards
+- `backend/routes/tracking_routes.py` — 3 null-safety guards
+- `backend/routes/payments.py` — 1 null-safety guard
 
 ## Verification
 
 - All 7 modified Python files pass `py_compile`
 - No new dependencies introduced
-- 86 improvements done, 5 deferred
+- 94 improvements done, 5 deferred

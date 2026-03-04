@@ -1,19 +1,19 @@
 {
   "status": "done",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Fixed admin.py — 6 unguarded int() conversions + 2 null-safety guards on request.get_json()",
-    "Fixed search.py — 2 unguarded int()/float() conversions (trending days, nearby radius/limit)",
-    "Fixed inventory.py — 4 unguarded int() conversions + 13 null-safety guards on request.get_json()",
-    "Fixed forecasting.py — 1 unguarded int() (capacity days_ahead)",
-    "Fixed booking_inventory.py — 1 unguarded int() (usage summary days)",
-    "Fixed notifications_enhanced.py — 3 null-safety guards on request.get_json()",
-    "Fixed monetization.py — 6 null-safety guards + 1 unguarded int() (analytics days)",
-    "86 improvements done, 5 deferred"
+    "Fixed staffing.py — 5 null-safety guards + 3 numeric field validations (hourly_rate, daily_rate, years_experience)",
+    "Fixed reviews.py — 3 null-safety guards on request.get_json()",
+    "Fixed providers_enhanced.py — 4 null-safety guards on request.get_json()",
+    "Fixed navigation.py — 1 null-safety guard on request.get_json()",
+    "Fixed features.py — 2 null-safety guards on request.get_json()",
+    "Fixed tracking_routes.py — 3 null-safety guards on request.get_json()",
+    "Fixed payments.py — 1 remaining null-safety guard on request.get_json()",
+    "94 improvements done, 5 deferred"
   ]
 }

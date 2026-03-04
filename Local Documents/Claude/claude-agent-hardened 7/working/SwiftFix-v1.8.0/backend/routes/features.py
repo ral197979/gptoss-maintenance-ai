@@ -128,7 +128,7 @@ def get_schedules():
 def create_schedule():
     """Create a recurring schedule"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         
         # Validate required fields
         required = ['service_type', 'selected_tasks', 'frequency', 'start_date', 
@@ -180,7 +180,7 @@ def update_schedule(schedule_id):
         if not schedule:
             return jsonify({'error': 'Schedule not found'}), 404
         
-        data = request.get_json()
+        data = request.get_json() or {}
         
         # Update fields
         updateable = ['frequency', 'day_of_week', 'day_of_month', 'time_of_day',

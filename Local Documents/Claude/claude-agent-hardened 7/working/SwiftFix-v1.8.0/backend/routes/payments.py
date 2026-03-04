@@ -171,7 +171,7 @@ def create_refund():
         if not current_user:
             return jsonify({'error': 'User not found'}), 404
 
-        data = request.get_json()
+        data = request.get_json() or {}
         payment_intent_id = data.get('payment_intent_id')
         amount = data.get('amount')
         reason = data.get('reason', 'requested_by_customer')

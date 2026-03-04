@@ -86,8 +86,16 @@
 ## [DONE] 84. Fix notifications_enhanced.py missing null-safety — 3 request.get_json() calls (send, booking-confirmation, payment-receipt) could return None
 ## [DONE] 85. Fix monetization.py missing null-safety — 6 request.get_json() calls (subscribe, cancel, purchase, track, membership subscribe, commission calculate) could return None
 ## [DONE] 86. Fix monetization.py unguarded int() — analytics revenue days param (line 823) could raise ValueError on malformed input
-## [DEFERRED] 87. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 88. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 89. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 90. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 91. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 87. Fix staffing.py null-safety — 5 request.get_json() calls (create/update worker, create booking, update booking status, create review) could return None
+## [DONE] 88. Fix staffing.py numeric validation — hourly_rate, daily_rate, years_experience passed to StaffingWorker without type validation, could cause database type mismatch
+## [DONE] 89. Fix reviews.py null-safety — 3 request.get_json() calls (submit, update, report review) could return None
+## [DONE] 90. Fix providers_enhanced.py null-safety — 4 request.get_json() calls (register, login, update profile, set availability) could return None
+## [DONE] 91. Fix navigation.py null-safety — 1 request.get_json() call (cancel request) could return None
+## [DONE] 92. Fix features.py null-safety — 2 request.get_json() calls (create/update recurring schedule) could return None
+## [DONE] 93. Fix tracking_routes.py null-safety — 3 request.get_json() calls (update location, mark arrived, start tracking) could return None
+## [DONE] 94. Fix payments.py remaining null-safety — 1 request.get_json() call (create refund) could return None (inconsistent with line 46 which already had `or {}`)
+## [DEFERRED] 95. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 96. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 97. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 98. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 99. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

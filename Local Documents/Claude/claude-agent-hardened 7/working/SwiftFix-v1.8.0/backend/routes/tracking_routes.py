@@ -42,7 +42,7 @@ def update_provider_location(provider_id):
         if current_user_id != provider_id:
             return jsonify({'error': 'Unauthorized'}), 403
         
-        data = request.get_json()
+        data = request.get_json() or {}
         
         latitude = data.get('latitude')
         longitude = data.get('longitude')
@@ -140,7 +140,7 @@ def mark_provider_arrived(provider_id):
         if current_user_id != provider_id:
             return jsonify({'error': 'Unauthorized'}), 403
         
-        data = request.get_json()
+        data = request.get_json() or {}
         booking_id = data.get('booking_id')
         
         if not booking_id:
@@ -171,7 +171,7 @@ def start_tracking(booking_id):
     }
     """
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         provider_id = data.get('provider_id')
         
         if not provider_id:
