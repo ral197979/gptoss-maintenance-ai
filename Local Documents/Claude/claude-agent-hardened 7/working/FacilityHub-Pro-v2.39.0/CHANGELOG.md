@@ -1,3 +1,18 @@
+## [2.52.0] — 2026-03-04 — Extended Routes PATCH Validation & IoT List Accessibility
+
+### Security
+
+- **IoT PATCH validation** — Added express-validator to PATCH `/api/iot/:id`: `status` validated against enum (online/offline/warning), `threshold_high` and `threshold_low` must be numeric, `location` max 200 chars.
+- **Warranties PATCH validation** — Added express-validator to PATCH `/api/warranties/:id`: `type` max 100 chars, `coverage` max 200 chars, `cost` must be >= 0, `end_date` must be ISO 8601.
+- **Leases PATCH validation** — Added express-validator to PATCH `/api/leases/:id`: `tenant` max 200 chars, `monthly_rent` and `sqft` must be >= 0, `end_date` ISO 8601, `notes` max 2000, `escalation` max 500.
+- **Capital Projects PATCH validation** — Added express-validator to PATCH `/api/capital/:id`: `name` max 200, `description` max 2000, `priority` enum, `budget`/`spent` >= 0, `progress` 0-100, `risk_level` enum.
+
+### Accessibility
+
+- **IoT list view keyboard access** — Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` (Enter/Space) to IoT list view table rows. Rows are now keyboard-navigable and screen reader accessible.
+
+---
+
 ## [2.51.0] — 2026-03-04 — Vendors/Buildings Validation, Asset Cards & Dialog ARIA
 
 ### Accessibility

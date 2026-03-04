@@ -67,8 +67,15 @@ iotRouter.get('/:id/readings', useIoT, async (req, res, next) => {
   } catch(err) { next(err); }
 });
 
-iotRouter.patch('/:id', useIoT, auditMiddleware('edit','iot'), async (req, res, next) => {
+iotRouter.patch('/:id', useIoT, [
+  body('status').optional().isIn(['online','offline','warning']).withMessage('Invalid status'),
+  body('threshold_high').optional({ checkFalsy: true }).isFloat().withMessage('Threshold high must be a number'),
+  body('threshold_low').optional({ checkFalsy: true }).isFloat().withMessage('Threshold low must be a number'),
+  body('location').optional().trim().isLength({ max: 200 }).withMessage('Location max 200 chars'),
+], auditMiddleware('edit','iot'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['status','threshold_high','threshold_low','location','building_id','asset_id'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });
@@ -131,8 +138,15 @@ warrantiesRouter.post('/', useWarr,
   } catch(err) { next(err); }
 });
 
-warrantiesRouter.patch('/:id', useWarr, auditMiddleware('edit','warranty'), async (req, res, next) => {
+warrantiesRouter.patch('/:id', useWarr, [
+  body('type').optional().trim().isLength({ max: 100 }).withMessage('Type max 100 chars'),
+  body('coverage').optional().trim().isLength({ max: 200 }).withMessage('Coverage max 200 chars'),
+  body('cost').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Cost must be >= 0'),
+  body('end_date').optional({ checkFalsy: true }).isISO8601().withMessage('Invalid date format'),
+], auditMiddleware('edit','warranty'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['type','coverage','end_date','cost','vendor_id'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });
@@ -194,8 +208,17 @@ leasesRouter.post('/', useLease,
   } catch(err) { next(err); }
 });
 
-leasesRouter.patch('/:id', useLease, auditMiddleware('edit','leases'), async (req, res, next) => {
+leasesRouter.patch('/:id', useLease, [
+  body('tenant').optional().trim().isLength({ max: 200 }).withMessage('Tenant max 200 chars'),
+  body('monthly_rent').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Monthly rent must be >= 0'),
+  body('sqft').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Square footage must be >= 0'),
+  body('end_date').optional({ checkFalsy: true }).isISO8601().withMessage('Invalid date format'),
+  body('notes').optional().trim().isLength({ max: 2000 }).withMessage('Notes max 2000 chars'),
+  body('escalation').optional().trim().isLength({ max: 500 }).withMessage('Escalation max 500 chars'),
+], auditMiddleware('edit','leases'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['tenant','type','end_date','monthly_rent','sqft','status','renewal_option','escalation','notes'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });
@@ -253,8 +276,18 @@ capitalRouter.post('/', useCap,
   } catch(err) { next(err); }
 });
 
-capitalRouter.patch('/:id', useCap, auditMiddleware('edit','capitalplan'), async (req, res, next) => {
+capitalRouter.patch('/:id', useCap, [
+  body('name').optional().trim().isLength({ max: 200 }).withMessage('Name max 200 chars'),
+  body('description').optional().trim().isLength({ max: 2000 }).withMessage('Description max 2000 chars'),
+  body('priority').optional().isIn(['low','medium','high','critical']).withMessage('Invalid priority'),
+  body('budget').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Budget must be >= 0'),
+  body('spent').optional({ checkFalsy: true }).isFloat({ min: 0 }).withMessage('Spent must be >= 0'),
+  body('progress').optional().isInt({ min: 0, max: 100 }).withMessage('Progress must be 0-100'),
+  body('risk_level').optional().isIn(['low','medium','high']).withMessage('Invalid risk level'),
+], auditMiddleware('edit','capitalplan'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['name','description','status','priority','budget','spent','progress','start_date','end_date','assigned_to_id','risk_level'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });

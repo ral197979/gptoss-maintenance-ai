@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.51.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.52.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -76,11 +76,15 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **34. Shortcuts dialog ARIA** — Added `aria-modal="true"` and `aria-labelledby="shortcuts-title"` to keyboard shortcuts dialog in AppShell. Screen readers now properly announce the dialog as modal. *(v2.51.0)*
 
+- [x] **35. Extended routes PATCH validation** — Added express-validator to all 4 PATCH routes in extended.js: IoT (status enum, thresholds numeric, location max 200), warranties (type/coverage length, cost >= 0, end_date ISO 8601), leases (tenant max 200, rent/sqft >= 0, notes/escalation length), capital projects (name/description length, priority/risk_level enum, budget/spent >= 0, progress 0-100). *(v2.52.0)*
+
+- [x] **36. IoT list view keyboard accessibility** — Added `role="button"`, `tabIndex={0}`, `aria-label="View device: {name} ({id}) — Status: {status}"`, and `onKeyDown` (Enter/Space) to IoT list view table rows. Rows are now keyboard-navigable and screen reader accessible. *(v2.52.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **35. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **37. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **36. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **38. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **37. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **39. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

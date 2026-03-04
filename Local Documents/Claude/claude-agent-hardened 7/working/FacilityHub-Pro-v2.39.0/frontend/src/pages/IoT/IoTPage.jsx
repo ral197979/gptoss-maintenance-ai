@@ -455,8 +455,9 @@ export default function IoTPage() {
                 const unit = TYPE_UNIT[d.sensor_type]||'';
                 const inAlarm = d.last_value!=null&&((d.threshold_low!=null&&d.last_value<d.threshold_low)||(d.threshold_high!=null&&d.last_value>d.threshold_high));
                 return (
-                  <tr key={d.id} className={`hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors cursor-pointer ${inAlarm?'bg-red-50/20 dark:bg-red-900/5':''}`}
-                    onClick={()=>setSelected(d)}>
+                  <tr key={d.id} role="button" tabIndex={0} aria-label={`View device: ${d.name} (${d.device_id}) — Status: ${d.status}`}
+                    className={`hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors cursor-pointer ${inAlarm?'bg-red-50/20 dark:bg-red-900/5':''}`}
+                    onClick={()=>setSelected(d)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(d);}}}>
                     <td className="px-4 py-3 font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{d.device_id}</td>
                     <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white">{d.name}</td>
                     <td className="px-4 py-3 text-xs text-gray-500 capitalize">{d.sensor_type}</td>
