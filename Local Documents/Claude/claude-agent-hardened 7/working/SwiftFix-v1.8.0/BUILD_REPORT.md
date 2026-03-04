@@ -1,24 +1,32 @@
-# SwiftFix v1.28.0 — Build Report
+# SwiftFix v1.29.0 — Build Report
 
 ## Summary
 
-Fixed a critical file duplication that crashed the KPI dashboard, eliminated 12 XSS vulnerabilities across 3 frontend files, and removed a hardcoded secret key fallback in the desktop configuration.
+Fixed 14 error message info leakage vulnerabilities across 8 frontend files, added missing `@require_auth` to 8 dashboard/report routes across 3 backend files, and added Authorization headers to 2 HTML management pages that were sending unauthenticated API requests.
 
 ## Changes
 
-### Critical Fix
-- **owner-kpi.js** — The entire file content was duplicated (lines 388-769 = lines 1-386). The `const S` redeclaration caused an uncaught SyntaxError that prevented the owner KPI dashboard script from executing at all. Removed the duplicate content (383 lines deleted).
+### Security — Info Leakage (14 fixes across 8 files)
+- **oauth.js** — 4 `showSocialError(e.message)` calls replaced with generic messages for Google, Facebook, Apple login and provider unlink flows
+- **video-call.js** — `err.message` in WebRTC error toast replaced with generic message
+- **index.js** — 2 `showToast(e.message)` in login/register replaced with generic messages
+- **booking.js** — `e.message` in PayMongo payment setup toast replaced with generic message
+- **owner-kpi.js** — 2 `e.message` leaks (connection toast, API error banner) replaced with generic messages
+- **analytics.js** — `err.message` in API error banner replaced with generic message
+- **payout-management.html** — 2 `showToast(e.message)` calls replaced with generic messages
+- **card-payment.html** — `e.message` in payment error toast replaced with generic message
 
-### Security — XSS (12 fixes across 3 files)
-- **owner-kpi.js** — `r.status` in activity table, `d.date` in revenue chart tooltip, health status values in system health display — all now escaped with `h()`
-- **customer-dashboard.js** — `b.service_type` injected raw into 2 onclick URL attributes. Now uses `encodeURIComponent()` for proper URL-context escaping
-- **index.js** — `s.icon` (3 instances in grid/list/search views), `s.subcategory`/`s.category` (4 instances) — all now escaped with `h()`
+### Security — Missing Authentication (8 routes across 3 files)
+- **fleet.py** — Added `@require_auth` to `get_dashboard`, `compliance_report`, `fuel_analysis`, `utilization_report`
+- **inventory.py** — Added `@require_auth` to `get_dashboard`, `report_low_stock`, `report_valuation`
+- **staffing.py** — Added `@require_auth` to `get_staffing_stats`
 
-### Security — Hardcoded Secret
-- **config.py** — `DesktopConfig.SECRET_KEY` had a known hardcoded fallback (`'desktop-secret-key-change-in-production'`). Replaced with `os.urandom(32).hex()` to generate a random key when env var is unset.
+### Security — Missing Auth Headers (2 HTML files)
+- **inventory-management.html** — `apiFetch()` now retrieves JWT from sessionStorage/localStorage and sends `Authorization: Bearer` header
+- **fleet-management.html** — `apiFetch()` now retrieves JWT from sessionStorage/localStorage and sends `Authorization: Bearer` header
 
 ## Verification
 
-- config.py passes `py_compile`
+- fleet.py, inventory.py, staffing.py pass `py_compile`
 - No new dependencies introduced
-- 150 improvements done, 5 deferred
+- 163 improvements done, 5 deferred

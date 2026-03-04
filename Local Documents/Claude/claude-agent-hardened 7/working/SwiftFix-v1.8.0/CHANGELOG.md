@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.29.0] — 2026-03-04
+
+### Security
+- **oauth.js** — 4 `showSocialError(e.message)` info leakage calls replaced with generic error messages (Google, Facebook, Apple login + unlink)
+- **video-call.js** — `err.message` in WebRTC error toast replaced with generic message
+- **index.js** — 2 `showToast(e.message)` info leakage calls in login/register replaced with generic messages
+- **booking.js** — `e.message` in payment setup toast replaced with generic message
+- **owner-kpi.js** — 2 `e.message` leaks (connection toast, API error banner) replaced with generic messages
+- **analytics.js** — `err.message` in API error banner replaced with generic message
+- **payout-management.html** — 2 `showToast(e.message)` info leakage calls replaced with generic messages
+- **card-payment.html** — `e.message` in payment error toast replaced with generic message
+- **fleet.py** — Added `@require_auth` to dashboard + 3 report routes (compliance, fuel-analysis, utilization) — were publicly accessible
+- **inventory.py** — Added `@require_auth` to dashboard + 2 report routes (low-stock, valuation) — were publicly accessible
+- **staffing.py** — Added `@require_auth` to stats route — was publicly accessible
+
+### Fixed
+- **inventory-management.html** — `apiFetch()` now includes `Authorization: Bearer` header — was sending unauthenticated requests
+- **fleet-management.html** — `apiFetch()` now includes `Authorization: Bearer` header — was sending unauthenticated requests
+
 ## [1.28.0] — 2026-03-04
 
 ### Critical

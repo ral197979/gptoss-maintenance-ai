@@ -1,15 +1,15 @@
 {
   "status": "done",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Critical: Fixed owner-kpi.js duplicate content causing SyntaxError crash — KPI dashboard was completely non-functional",
-    "Security: 12 XSS fixes across owner-kpi.js (3), customer-dashboard.js (2), index.js (7)",
-    "Security: Replaced hardcoded DesktopConfig secret key with os.urandom(32).hex()",
-    "150 improvements done, 5 deferred"
+    "Security: 14 e.message info leakage fixes across 8 frontend files (oauth.js, video-call.js, index.js, booking.js, owner-kpi.js, analytics.js, payout-management.html, card-payment.html)",
+    "Security: Added @require_auth to 8 dashboard/report GET routes in fleet.py (4), inventory.py (3), staffing.py (1)",
+    "Security: Added Authorization headers to inventory-management.html and fleet-management.html apiFetch functions",
+    "163 improvements done, 5 deferred"
   ]
 }

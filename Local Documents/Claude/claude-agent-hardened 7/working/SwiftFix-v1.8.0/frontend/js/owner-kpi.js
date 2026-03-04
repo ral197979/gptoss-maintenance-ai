@@ -108,7 +108,7 @@ async function connect(){
     toast('Connected — loading data', 'success');
     loadAll();
   } catch(e){
-    toast(`Connection failed: ${e.message}`, 'error');
+    toast('Connection failed. Check server URL and credentials.', 'error');
   }
 }
 
@@ -151,7 +151,7 @@ async function loadAll(){
     document.getElementById('lastRefreshed').textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
   } catch(e){
     loadDemo();
-    showDemoBanner(`API error: ${e.message}`);
+    showDemoBanner('API error — showing sample data');
   }
 }
 

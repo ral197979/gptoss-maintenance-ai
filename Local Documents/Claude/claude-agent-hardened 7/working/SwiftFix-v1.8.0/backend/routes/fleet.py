@@ -18,6 +18,7 @@ fleet_bp = Blueprint('fleet', __name__, url_prefix='/api/fleet')
 # ─── DASHBOARD ───────────────────────────────────────────────────────────────
 
 @fleet_bp.route('/dashboard', methods=['GET'])
+@require_auth
 def get_dashboard():
     total_vehicles = Vehicle.query.filter_by(is_active=True).count()
     available = Vehicle.query.filter_by(is_active=True, status='available').count()
@@ -768,6 +769,7 @@ def create_inspection():
 # ─── REPORTS ─────────────────────────────────────────────────────────────────
 
 @fleet_bp.route('/reports/compliance', methods=['GET'])
+@require_auth
 def compliance_report():
     """All compliance dates for all vehicles"""
     vehicles = Vehicle.query.filter_by(is_active=True).all()
@@ -814,6 +816,7 @@ def compliance_report():
 
 
 @fleet_bp.route('/reports/fuel-analysis', methods=['GET'])
+@require_auth
 def fuel_analysis():
     """Fuel cost and consumption analytics"""
     vehicle_id = request.args.get('vehicle_id')
@@ -856,6 +859,7 @@ def fuel_analysis():
 
 
 @fleet_bp.route('/reports/utilization', methods=['GET'])
+@require_auth
 def utilization_report():
     """Trip-based utilization analytics"""
     trips = TripLog.query.filter_by(status='completed').all()

@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-owner">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563EB">
+<title>SwiftFix — Inventory Management</title>
+<link rel="stylesheet" href="/sf-design-tokens.css">
+  <link rel="stylesheet" href="/sf-components.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#F8FAFC;
+  --surface:#FFFFFF;
+  --surface2:#F1F5F9;
+  --surface3:#E2E8F0;
+  --border:#E2E8F0;
+  --text:#0F172A;
+  --text2:#64748B;
+  --text3:#94A3B8;
+  --orange:#2563EB;
+  --orange-dim:rgba(37,99,235,0.08);
+  --green:#60A5FA;
+  --green-dim:rgba(22,163,74,0.08);
+  --red:#F87171;
+  --red-dim:rgba(220,38,38,0.08);
+  --amber:#D97706;
+  --amber-dim:rgba(217,119,6,0.08);
+  --blue:#2563EB;
+  --blue-dim:rgba(37,99,235,0.08);
+  --purple:#60A5FA;
+  --purple-dim:rgba(96,165,250,0.12);
+  --mono:'SF Mono', 'Fira Code',monospace;
+  --sans:'Inter',sans-serif;
+  --r:8px;
+}
+
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+
+/* ── LAYOUT ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:230px;min-width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.logo{padding:18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--orange),#1D4ED8);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.logo-text{font-size:15px;font-weight:700;color:var(--text)}
+.logo-badge{font-size:9px;color:var(--orange);font-family:var(--mono);font-weight:600;background:var(--orange-dim);padding:2px 5px;border-radius:3px;margin-left:auto}
+
+.nav-section{padding:10px 0}
+.nav-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.02em;padding:8px 16px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;border-left:3px solid transparent;transition:all 0.15s;color:var(--text2);font-size:12.5px;font-weight:500;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text);border-left-color:rgba(255,255,255,0.15)}
+.nav-item.active{background:var(--orange-dim);color:var(--text);border-left-color:var(--orange)}
+.nav-item .ms{font-size:16px}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;font-family:var(--mono)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:700;color:var(--text);flex:1}
+.topbar-sub{font-size:11px;color:var(--text2);font-family:var(--mono)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--sans);font-size:12.5px;font-weight:600;transition:all 0.15s;text-decoration:none}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:#1D4ED8}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,0.2)}
+.btn-sm{padding:5px 10px;font-size:11.5px}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2)}
+.btn-success{background:var(--green-dim);color:var(--green);border:1px solid rgba(52,211,153,0.2)}
+
+/* ── CONTENT ── */
+.content{padding:24px;flex:1}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:24px;width:fit-content;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--surface3);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.tab .ms{font-size:15px}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.stat-card.alert-card{border-color:rgba(248,113,113,0.3);background:linear-gradient(135deg,var(--surface),rgba(248,113,113,0.06))}
+.stat-card.success-card{border-color:rgba(52,211,153,0.25)}
+.stat-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.stat-label .ms{font-size:14px}
+.stat-val{font-size:26px;font-weight:700;color:var(--text);font-family:var(--mono);line-height:1}
+.stat-val.red{color:var(--red)}
+.stat-val.green{color:var(--green)}
+.stat-val.amber{color:var(--amber)}
+.stat-val.orange{color:var(--orange)}
+.stat-meta{font-size:11px;color:var(--text3);margin-top:5px}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.table-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.table-title{font-size:14px;font-weight:700;color:var(--text);flex:1}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 10px;min-width:200px}
+.search-box .ms{font-size:16px;color:var(--text3)}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--sans);font-size:12.5px;width:100%}
+.search-box input::placeholder{color:var(--text3)}
+.filter-select{background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text2);padding:6px 10px;font-size:12px;font-family:var(--sans);outline:none;cursor:pointer}
+.filter-select option{background:var(--surface2)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.02em;padding:10px 16px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid rgba(40,70,130,0.2);font-size:12.5px;color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.cell-primary{color:var(--text);font-weight:600}
+.cell-mono{font-family:var(--mono);font-size:11.5px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:8px;font-size:10.5px;font-weight:700;font-family:var(--mono)}
+.badge-green{background:var(--green-dim);color:var(--green)}
+.badge-red{background:var(--red-dim);color:var(--red)}
+.badge-amber{background:var(--amber-dim);color:var(--amber)}
+.badge-blue{background:var(--blue-dim);color:var(--blue)}
+.badge-purple{background:var(--purple-dim);color:var(--purple)}
+.badge-gray{background:rgba(255,255,255,0.06);color:var(--text2)}
+.badge-orange{background:var(--orange-dim);color:var(--orange)}
+
+/* ── STOCK BAR ── */
+.stock-bar-wrap{width:100%;max-width:90px}
+.stock-bar-bg{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+.stock-bar-fill{height:100%;border-radius:3px;transition:width 0.3s}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;animation:modalIn 0.2s ease}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--border)}
+@keyframes modalIn{from{transform:scale(0.94) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.modal-head-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.modal-title{font-size:15px;font-weight:700;color:var(--text)}
+.modal-sub{font-size:11px;color:var(--text3)}
+.modal-close{margin-left:auto;background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:2px;border-radius:5px}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid.cols-1{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.span-2{grid-column:span 2}
+label{font-size:11.5px;font-weight:600;color:var(--text2)}
+.form-control{background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:8px 11px;font-family:var(--sans);font-size:12.5px;outline:none;transition:border-color 0.15s;width:100%}
+.form-control:focus{border-color:rgba(37,99,235,0.4);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.form-control option{background:var(--surface2)}
+textarea.form-control{resize:vertical;min-height:72px}
+.form-section{margin-bottom:16px}
+.form-section-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* ── PANEL VIEWS ── */
+.panel-view{display:none}
+.panel-view.active{display:block}
+
+/* ── PO LINE ITEMS ── */
+.po-lines-table{width:100%;border-collapse:collapse;margin-top:8px}
+.po-lines-table th{font-size:10.5px;color:var(--text3);padding:6px 8px;border-bottom:1px solid var(--border);text-align:left}
+.po-lines-table td{padding:6px 8px;border-bottom:1px solid rgba(40,70,130,0.15);font-size:12px}
+.po-lines-table tr:last-child td{border-bottom:none}
+
+/* ── ALERTS ── */
+.alert{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:9px;margin-bottom:16px;font-size:12.5px}
+.alert-warn{background:var(--amber-dim);border:1px solid rgba(251,191,36,0.25);color:var(--amber)}
+.alert-info{background:var(--blue-dim);border:1px solid rgba(96,165,250,0.2);color:var(--blue)}
+.alert .ms{font-size:18px;flex-shrink:0;margin-top:1px}
+
+/* ── TRANSACTION TYPE ICONS ── */
+.txn-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty-state .ms{font-size:40px;margin-bottom:10px;display:block;opacity:0.4}
+.empty-state p{font-size:13px;margin-bottom:16px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{width:52px;min-width:52px}
+  .sidebar .logo-text,.sidebar .logo-badge,.sidebar .nav-label,.sidebar .nav-item span:not(.ms),.sidebar .nav-badge{display:none}
+  .nav-item{justify-content:center;padding:10px}
+}
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr}
+  .form-group.span-2{grid-column:span 1}
+  .stat-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><span class="material-symbols-outlined" style="font-size:16px;color:white">inventory_2</span></div>
+    <span class="logo-text">SwiftFix</span>
+    <span class="logo-badge">PREMIUM</span>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-label">Owner Console</div>
+    <a class="nav-item" href="owner-kpi.html"><span class="material-symbols-outlined ms">dashboard</span><span>KPI Dashboard</span></a>
+    <a class="nav-item" href="job-queue.html"><span class="material-symbols-outlined ms">queue</span><span>Job Queue</span></a>
+    <a class="nav-item" href="payout-management.html"><span class="material-symbols-outlined ms">payments</span><span>Payouts</span></a>
+    <a class="nav-item" href="dispute-resolution.html"><span class="material-symbols-outlined ms">gavel</span><span>Disputes</span></a>
+    <a class="nav-item" href="promo-manager.html"><span class="material-symbols-outlined ms">local_offer</span><span>Promos</span></a>
+    <a class="nav-item" href="push-center.html"><span class="material-symbols-outlined ms">campaign</span><span>Broadcast</span></a>
+  </nav>
+  <nav class="nav-section">
+    <div class="nav-label">Premium</div>
+    <a class="nav-item active" href="inventory-management.html"><span class="material-symbols-outlined ms">inventory_2</span><span>Inventory</span></a>
+    <a class="nav-item" href="fleet-management.html"><span class="material-symbols-outlined ms">local_shipping</span><span>Fleet</span></a>
+  </nav>
+  <nav class="nav-section">
+    <div class="nav-label">Platform</div>
+    <a class="nav-item" href="admin-ops.html"><span class="material-symbols-outlined ms">settings</span><span>Admin Ops</span></a>
+    <a class="nav-item" href="provider-search.html"><span class="material-symbols-outlined ms">people</span><span>Providers</span></a>
+  </nav>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="material-symbols-outlined" style="color:var(--orange);font-size:22px">inventory_2</span>
+    <div style="flex:1">
+      <div class="topbar-title">Inventory Management</div>
+      <div class="topbar-sub">Parts • Equipment • Tools • Consumables</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="openTab('stocktake')">
+      <span class="material-symbols-outlined" style="font-size:15px">fact_check</span>Stocktake
+    </button>
+    <button class="btn btn-primary btn-sm" onclick="openAddItemModal()">
+      <span class="material-symbols-outlined" style="font-size:15px">add</span>Add Item
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TAB BAR -->
+    <div class="tab-bar">
+      <div class="tab active" onclick="openTab('dashboard')" id="tab-dashboard">
+        <span class="material-symbols-outlined ms">dashboard</span>Dashboard
+      </div>
+      <div class="tab" onclick="openTab('items')" id="tab-items">
+        <span class="material-symbols-outlined ms">inventory_2</span>Items
+      </div>
+      <div class="tab" onclick="openTab('purchase-orders')" id="tab-purchase-orders">
+        <span class="material-symbols-outlined ms">receipt_long</span>Purchase Orders
+      </div>
+      <div class="tab" onclick="openTab('suppliers')" id="tab-suppliers">
+        <span class="material-symbols-outlined ms">business</span>Suppliers
+      </div>
+      <div class="tab" onclick="openTab('transactions')" id="tab-transactions">
+        <span class="material-symbols-outlined ms">swap_vert</span>Transactions
+      </div>
+      <div class="tab" onclick="openTab('stocktake')" id="tab-stocktake">
+        <span class="material-symbols-outlined ms">fact_check</span>Stocktake
+      </div>
+      <div class="tab" onclick="openTab('reports')" id="tab-reports">
+        <span class="material-symbols-outlined ms">bar_chart</span>Reports
+      </div>
+      <div class="tab" onclick="openTab('booking-usage')" id="tab-booking-usage">
+        <span class="material-symbols-outlined ms">link</span>Booking Usage
+      </div>
+    </div>
+
+    <!-- ───────── DASHBOARD ───────── -->
+    <div class="panel-view active" id="panel-dashboard">
+      <div class="stat-grid" id="dash-stats">
+        <div class="stat-card">
+          <div class="stat-label"><span class="material-symbols-outlined ms">inventory_2</span>Total Items</div>
+          <div class="stat-val orange" id="ds-total">—</div>
+          <div class="stat-meta">active SKUs</div>
+        </div>
+        <div class="stat-card alert-card">
+          <div class="stat-label"><span class="material-symbols-outlined ms">warning</span>Low Stock</div>
+          <div class="stat-val amber" id="ds-low">—</div>
+          <div class="stat-meta">need reorder</div>
+        </div>
+        <div class="stat-card alert-card">
+          <div class="stat-label"><span class="material-symbols-outlined ms">block</span>Out of Stock</div>
+          <div class="stat-val red" id="ds-oos">—</div>
+          <div class="stat-meta">zero quantity</div>
+        </div>
+        <div class="stat-card success-card">
+          <div class="stat-label"><span class="material-symbols-outlined ms">savings</span>Total Value</div>
+          <div class="stat-val green" id="ds-value">—</div>
+          <div class="stat-meta">inventory worth</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="material-symbols-outlined ms">receipt_long</span>Open POs</div>
+          <div class="stat-val blue" id="ds-pos">—</div>
+          <div class="stat-meta">pending orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><span class="material-symbols-outlined ms">business</span>Suppliers</div>
+          <div class="stat-val" id="ds-suppliers">—</div>
+          <div class="stat-meta">active vendors</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <!-- Low stock alerts -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <span class="material-symbols-outlined" style="color:var(--amber);font-size:18px">warning</span>
+            <span class="table-title">Low Stock Alerts</span>
+            <button class="btn btn-ghost btn-sm" onclick="openTab('purchase-orders');openCreatePOModal()">Create PO</button>
+          </div>
+          <table>
+            <thead><tr>
+              <th>Item</th>
+              <th>Stock</th>
+              <th>Reorder</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="low-stock-tbody">
+              <tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Recent transactions -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <span class="material-symbols-outlined" style="color:var(--blue);font-size:18px">swap_vert</span>
+            <span class="table-title">Recent Transactions</span>
+          </div>
+          <table>
+            <thead><tr>
+              <th>Type</th>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Time</th>
+            </tr></thead>
+            <tbody id="recent-txn-tbody">
+              <tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── ITEMS ───────── -->
+    <div class="panel-view" id="panel-items">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Inventory Items</span>
+          <div class="search-box">
+            <span class="material-symbols-outlined ms">search</span>
+            <input type="text" placeholder="Search SKU, name, barcode…" id="item-search" oninput="filterItems()">
+          </div>
+          <select class="filter-select" id="item-type-filter" onchange="filterItems()">
+            <option value="">All Types</option>
+            <option value="part">Parts</option>
+            <option value="tool">Tools</option>
+            <option value="equipment">Equipment</option>
+            <option value="consumable">Consumables</option>
+          </select>
+          <select class="filter-select" id="item-stock-filter" onchange="filterItems()">
+            <option value="">All Stock</option>
+            <option value="in_stock">In Stock</option>
+            <option value="low_stock">Low Stock</option>
+            <option value="out_of_stock">Out of Stock</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openAddItemModal()">
+            <span class="material-symbols-outlined" style="font-size:14px">add</span>Add Item
+          </button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>SKU</th>
+            <th>Item Name</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th>Unit Cost</th>
+            <th>Value</th>
+            <th>Location</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="items-tbody">
+            <tr><td colspan="10" style="text-align:center;padding:30px;color:var(--text3)">Loading items...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ───────── PURCHASE ORDERS ───────── -->
+    <div class="panel-view" id="panel-purchase-orders">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Purchase Orders</span>
+          <select class="filter-select" id="po-status-filter" onchange="loadPurchaseOrders()">
+            <option value="">All Statuses</option>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="approved">Approved</option>
+            <option value="sent">Sent to Supplier</option>
+            <option value="partial">Partially Received</option>
+            <option value="received">Received</option>
+            <option value="closed">Closed</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openCreatePOModal()">
+            <span class="material-symbols-outlined" style="font-size:14px">add</span>New PO
+          </button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>PO Number</th>
+            <th>Supplier</th>
+            <th>Status</th>
+            <th>Order Date</th>
+            <th>Expected</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="po-tbody">
+            <tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text3)">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ───────── SUPPLIERS ───────── -->
+    <div class="panel-view" id="panel-suppliers">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Suppliers</span>
+          <div class="search-box">
+            <span class="material-symbols-outlined ms">search</span>
+            <input type="text" placeholder="Search supplier…" id="supplier-search" oninput="filterSuppliers()">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddSupplierModal()">
+            <span class="material-symbols-outlined" style="font-size:14px">add</span>Add Supplier
+          </button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Supplier</th>
+            <th>Contact</th>
+            <th>Phone / Email</th>
+            <th>Payment Terms</th>
+            <th>Lead Time</th>
+            <th>Total POs</th>
+            <th>Rating</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="suppliers-tbody">
+            <tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text3)">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ───────── TRANSACTIONS ───────── -->
+    <div class="panel-view" id="panel-transactions">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Transaction History</span>
+          <select class="filter-select" id="txn-type-filter" onchange="loadTransactions()">
+            <option value="">All Types</option>
+            <option value="receive">Receive</option>
+            <option value="issue">Issue</option>
+            <option value="adjustment">Adjustment</option>
+            <option value="return">Return</option>
+            <option value="waste">Waste / Damage</option>
+            <option value="count">Stocktake</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="openAdjustModal()">
+            <span class="material-symbols-outlined" style="font-size:14px">tune</span>Adjust Stock
+          </button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>SKU / Item</th>
+            <th>Qty Change</th>
+            <th>Before</th>
+            <th>After</th>
+            <th>Unit Cost</th>
+            <th>Value</th>
+            <th>Reference</th>
+            <th>Notes</th>
+          </tr></thead>
+          <tbody id="txn-tbody">
+            <tr><td colspan="10" style="text-align:center;padding:30px;color:var(--text3)">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ───────── STOCKTAKE ───────── -->
+    <div class="panel-view" id="panel-stocktake">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Physical Stock Count Sessions</span>
+          <button class="btn btn-primary btn-sm" onclick="openNewStocktakeModal()">
+            <span class="material-symbols-outlined" style="font-size:14px">add</span>New Stocktake
+          </button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Session #</th>
+            <th>Name</th>
+            <th>Scope</th>
+            <th>Status</th>
+            <th>Items</th>
+            <th>Counted</th>
+            <th>Variances</th>
+            <th>Started</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="stocktake-tbody">
+            <tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text3)">No stocktake sessions yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ───────── REPORTS ───────── -->
+    <div class="panel-view" id="panel-reports">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <!-- Valuation Report -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <span class="material-symbols-outlined" style="color:var(--green);font-size:18px">savings</span>
+            <span class="table-title">Inventory Valuation</span>
+            <button class="btn btn-ghost btn-sm" onclick="loadValuationReport()">Refresh</button>
+          </div>
+          <div style="padding:16px">
+            <div id="valuation-summary" style="margin-bottom:16px"></div>
+            <table>
+              <thead><tr><th>Category</th><th>Items</th><th>Value (₱)</th></tr></thead>
+              <tbody id="valuation-tbody">
+                <tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text3)">Click Refresh</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Low Stock Report -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <span class="material-symbols-outlined" style="color:var(--amber);font-size:18px">warning</span>
+            <span class="table-title">Reorder Report</span>
+            <button class="btn btn-ghost btn-sm" onclick="loadLowStockReport()">Refresh</button>
+          </div>
+          <div style="padding:16px">
+            <table>
+              <thead><tr><th>SKU</th><th>Item</th><th>On Hand</th><th>Reorder At</th><th>Supplier</th></tr></thead>
+              <tbody id="reorder-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">Click Refresh</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ───────── BOOKING USAGE ───────── -->
+    <div class="panel-view" id="panel-booking-usage">
+
+      <!-- Summary stats -->
+      <div class="stat-grid" id="usage-stats" style="margin-bottom:20px"></div>
+
+      <!-- Top consumed items -->
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-bottom:20px">
+        <div class="table-wrap">
+          <div class="table-header">
+            <span class="material-symbols-outlined" style="color:var(--orange);font-size:18px">trending_down</span>
+            <span class="table-title">Top Consumed Items (30 days)</span>
+            <button class="btn btn-ghost btn-sm" onclick="loadUsageSummary()">Refresh</button>
+          </div>
+          <div style="padding:16px">
+            <table>
+              <thead><tr><th>SKU</th><th>Item</th><th>Qty Used</th><th>Cost (₱)</th><th>Bookings</th></tr></thead>
+              <tbody id="usage-top-items">
+                <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">Click Refresh</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header">
+            <span class="material-symbols-outlined" style="color:var(--green);font-size:18px">assignment</span>
+            <span class="table-title">Service Type Requirements</span>
+            <button class="btn btn-sm" style="background:var(--orange);color:#fff;border:none" onclick="openRequirementModal()">+ Add</button>
+          </div>
+          <div style="padding:16px">
+            <div style="margin-bottom:10px">
+              <select id="req-service-filter" class="input" style="font-size:12px"
+                      onchange="loadRequirements(this.value)">
+                <option value="">All service types</option>
+                <option value="plumbing">Plumbing</option>
+                <option value="electrical">Electrical</option>
+                <option value="cleaning">Cleaning</option>
+                <option value="aircon">Aircon</option>
+                <option value="painting">Painting</option>
+                <option value="carpentry">Carpentry</option>
+                <option value="pest-control">Pest Control</option>
+                <option value="appliance-repair">Appliance Repair</option>
+              </select>
+            </div>
+            <table>
+              <thead><tr><th>Service</th><th>Item</th><th>Qty</th><th>Opt?</th><th></th></tr></thead>
+              <tbody id="req-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">Select a service type</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking lookup -->
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="material-symbols-outlined" style="color:var(--blue);font-size:18px">search</span>
+          <span class="table-title">Lookup Booking Usage</span>
+        </div>
+        <div style="padding:16px">
+          <div style="display:flex;gap:10px;margin-bottom:16px">
+            <input id="booking-lookup-id" class="input" style="flex:1" placeholder="Enter Booking ID…">
+            <button class="btn btn-sm" style="background:var(--blue);color:#fff;border:none"
+                    onclick="lookupBookingUsage()">Look Up</button>
+          </div>
+          <div id="booking-usage-result">
+            <div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">
+              Enter a booking ID above to see its inventory consumption
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="modal-add-item">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--orange-dim)">inventory_2</div>
+      <div><div class="modal-title" id="add-item-title">Add Inventory Item</div><div class="modal-sub">Parts, tools, equipment, consumables</div></div>
+      <button class="modal-close" onclick="closeModal('modal-add-item')" aria-label="Close dialog"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section-title">Basic Information</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input class="form-control" id="fi-name" type="text" placeholder="e.g. Pipe Wrench 12-inch">
+        </div>
+        <div class="form-group">
+          <label>SKU</label>
+          <input class="form-control" id="fi-sku" type="text" placeholder="Auto-generated if blank">
+        </div>
+        <div class="form-group">
+          <label>Item Type *</label>
+          <select class="form-control" id="fi-type">
+            <option value="part">Part / Spare Part</option>
+            <option value="tool">Tool</option>
+            <option value="equipment">Equipment</option>
+            <option value="consumable">Consumable</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select class="form-control" id="fi-category">
+            <option value="">— Select category —</option>
+          </select>
+        </div>
+        <div class="form-group span-2">
+          <label>Description</label>
+          <textarea class="form-control" id="fi-desc" placeholder="Optional description…"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:16px">Stock Settings</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Unit of Measure</label>
+          <select class="form-control" id="fi-unit">
+            <option value="pcs">pcs (pieces)</option>
+            <option value="kg">kg</option>
+            <option value="liters">liters</option>
+            <option value="meters">meters</option>
+            <option value="boxes">boxes</option>
+            <option value="rolls">rolls</option>
+            <option value="sets">sets</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Opening Stock Qty</label>
+          <input class="form-control" id="fi-qty" type="number" min="0" value="0">
+        </div>
+        <div class="form-group">
+          <label>Reorder Point</label>
+          <input class="form-control" id="fi-reorder" type="number" min="0" value="5">
+        </div>
+        <div class="form-group">
+          <label>Reorder Quantity</label>
+          <input class="form-control" id="fi-reorder-qty" type="number" min="0" value="20">
+        </div>
+        <div class="form-group">
+          <label>Max Stock Level</label>
+          <input class="form-control" id="fi-max" type="number" min="0" value="100">
+        </div>
+        <div class="form-group">
+          <label>Warehouse Location</label>
+          <input class="form-control" id="fi-location" type="text" placeholder="e.g. Shelf A-3">
+        </div>
+      </div>
+
+      <div class="form-section-title" style="margin-top:16px">Pricing</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Unit Cost (₱)</label>
+          <input class="form-control" id="fi-cost" type="number" min="0" step="0.01" value="0">
+        </div>
+        <div class="form-group">
+          <label>Unit Price (₱)</label>
+          <input class="form-control" id="fi-price" type="number" min="0" step="0.01" value="0">
+        </div>
+        <div class="form-group">
+          <label>Preferred Supplier</label>
+          <select class="form-control" id="fi-supplier">
+            <option value="">— None —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Barcode</label>
+          <input class="form-control" id="fi-barcode" type="text" placeholder="Scan or enter barcode">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-item')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">
+        <span class="material-symbols-outlined" style="font-size:15px">save</span>Save Item
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ADJUST STOCK MODAL -->
+<div class="modal-overlay" id="modal-adjust">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--blue-dim)">sync</div>
+      <div><div class="modal-title">Stock Adjustment</div><div class="modal-sub">Manual receive, issue, or adjustment</div></div>
+      <button class="modal-close" onclick="closeModal('modal-adjust')" aria-label="Close dialog"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid cols-1">
+        <div class="form-group">
+          <label>Item *</label>
+          <select class="form-control" id="adj-item-id">
+            <option value="">— Select item —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transaction Type *</label>
+          <select class="form-control" id="adj-type">
+            <option value="receive">Receive (add stock)</option>
+            <option value="issue">Issue (use in job)</option>
+            <option value="return">Return</option>
+            <option value="waste">Waste / Damage</option>
+            <option value="adjustment">Manual Adjustment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantity *</label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input class="form-control" id="adj-qty" type="number" step="0.01" placeholder="Positive = add, negative = remove">
+            <span id="adj-unit-label" style="color:var(--text3);white-space:nowrap;font-size:12px">pcs</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Reference # (optional)</label>
+          <input class="form-control" id="adj-ref" type="text" placeholder="Job ID, WO#, etc.">
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea class="form-control" id="adj-notes" placeholder="Reason for adjustment…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-adjust')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAdjustment()">Apply Adjustment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SUPPLIER MODAL -->
+<div class="modal-overlay" id="modal-add-supplier">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--purple-dim)">apartment</div>
+      <div><div class="modal-title" id="add-supplier-title">Add Supplier</div></div>
+      <button class="modal-close" onclick="closeModal('modal-add-supplier')" aria-label="Close dialog"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group span-2">
+          <label>Company Name *</label>
+          <input class="form-control" id="fs-name" type="text" placeholder="Supplier company name">
+        </div>
+        <div class="form-group">
+          <label>Contact Person</label>
+          <input class="form-control" id="fs-contact" type="text" placeholder="Name of rep">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input class="form-control" id="fs-phone" type="text" placeholder="+63…">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control" id="fs-email" type="email" placeholder="supplier@email.com">
+        </div>
+        <div class="form-group">
+          <label>Website</label>
+          <input class="form-control" id="fs-website" type="text" placeholder="https://…">
+        </div>
+        <div class="form-group">
+          <label>Payment Terms</label>
+          <select class="form-control" id="fs-terms">
+            <option value="COD">COD</option>
+            <option value="Net 7">Net 7</option>
+            <option value="Net 15">Net 15</option>
+            <option value="Net 30" selected>Net 30</option>
+            <option value="Net 60">Net 60</option>
+            <option value="Prepaid">Prepaid</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lead Time (days)</label>
+          <input class="form-control" id="fs-lead" type="number" min="0" value="7">
+        </div>
+        <div class="form-group span-2">
+          <label>Address</label>
+          <textarea class="form-control" id="fs-address" placeholder="Supplier address…"></textarea>
+        </div>
+        <div class="form-group span-2">
+          <label>Notes</label>
+          <textarea class="form-control" id="fs-notes" placeholder="Internal notes…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-supplier')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSupplier()">Save Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE PURCHASE ORDER MODAL -->
+<div class="modal-overlay" id="modal-create-po">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--blue-dim)"><span class="material-symbols-outlined" style="color:var(--blue)">shopping_cart</span></div>
+      <div><div class="modal-title">Create Purchase Order</div><div class="modal-sub">Order parts & supplies from a supplier</div></div>
+      <button class="modal-close" onclick="closeModal('modal-create-po')" aria-label="Close dialog"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Supplier *</label>
+          <select class="form-control" id="po-supplier-id">
+            <option value="">— Select supplier —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Expected Delivery</label>
+          <input class="form-control" id="po-expected" type="date">
+        </div>
+        <div class="form-group">
+          <label>Payment Terms</label>
+          <select class="form-control" id="po-terms">
+            <option value="COD">COD</option>
+            <option value="Net 7">Net 7</option>
+            <option value="Net 15">Net 15</option>
+            <option value="Net 30">Net 30</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Shipping Cost (₱)</label>
+          <input class="form-control" id="po-shipping" type="number" value="0" min="0">
+        </div>
+        <div class="form-group span-2">
+          <label>Notes</label>
+          <input class="form-control" id="po-notes" type="text" placeholder="Special instructions…">
+        </div>
+      </div>
+
+      <div class="form-section-title">Line Items</div>
+      <table class="po-lines-table" id="po-lines-table">
+        <thead><tr>
+          <th style="width:35%">Item</th>
+          <th style="width:15%">Qty</th>
+          <th style="width:15%">Unit Cost (₱)</th>
+          <th style="width:15%">Total (₱)</th>
+          <th style="width:20%"></th>
+        </tr></thead>
+        <tbody id="po-lines-tbody">
+          <!-- lines added dynamically -->
+        </tbody>
+      </table>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="addPOLine()">
+        <span class="material-symbols-outlined" style="font-size:14px">add</span>Add Line
+      </button>
+      <div style="text-align:right;margin-top:12px;color:var(--text);font-family:var(--mono);font-size:13px" id="po-total-display">Total: ₱0.00</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-create-po')">Cancel</button>
+      <button class="btn btn-ghost" onclick="savePO('draft')">Save Draft</button>
+      <button class="btn btn-primary" onclick="savePO('submitted')">Submit PO</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW STOCKTAKE MODAL -->
+<div class="modal-overlay" id="modal-new-stocktake">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--green-dim)"><span class="material-symbols-outlined" style="color:var(--green)">inventory</span></div>
+      <div><div class="modal-title">New Stocktake Session</div></div>
+      <button class="modal-close" onclick="closeModal('modal-new-stocktake')" aria-label="Close dialog"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-info">
+        <span class="material-symbols-outlined ms">info</span>
+        A stocktake session freezes expected quantities and lets you enter physical counts. Variances are applied on finalization.
+      </div>
+      <div class="form-grid cols-1">
+        <div class="form-group">
+          <label>Session Name</label>
+          <input class="form-control" id="st-name" type="text" placeholder="e.g. Monthly Count June 2025">
+        </div>
+        <div class="form-group">
+          <label>Scope</label>
+          <select class="form-control" id="st-scope">
+            <option value="full">Full Inventory</option>
+            <option value="partial">Partial / Spot Check</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea class="form-control" id="st-notes" placeholder="Optional notes…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-new-stocktake')">Cancel</button>
+      <button class="btn btn-primary" onclick="createStocktake()">Start Stocktake</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const API = '/api/inventory';
+let allItems = [];
+let allSuppliers = [];
+let allCategories = [];
+let editItemId = null;
+let editSupplierId = null;
+let poLineCount = 0;
+
+// ── HELPERS ─────────────────────────────────────────────────────────────────
+function _getToken() {
+  return sessionStorage.getItem('sf_token') || localStorage.getItem('sf_token') || '';
+}
+
+async function apiFetch(path, opts = {}) {
+  try {
+    const token = _getToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const res = await fetch(API + path, {
+      headers,
+      ...opts
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    console.error('API error', path, e);
+    return null;
+  }
+}
+
+function fmt(n) { return Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtQty(n) { return Number(n || 0).toLocaleString('en-PH', { maximumFractionDigits: 2 }); }
+function timeAgo(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso), now = new Date(), diff = Math.floor((now - d) / 1000);
+  if (diff < 60) return diff + 's ago';
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+  return d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+}
+
+function stockBadge(status) {
+  const map = {
+    'in_stock': ['badge-green', 'In Stock'],
+    'low_stock': ['badge-amber', 'Low Stock'],
+    'out_of_stock': ['badge-red', 'Out of Stock'],
+    'overstock': ['badge-blue', 'Overstock']
+  };
+  const [cls, label] = map[status] || ['badge-gray', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function poStatusBadge(status) {
+  const map = {
+    draft: ['badge-gray', 'Draft'],
+    submitted: ['badge-blue', 'Submitted'],
+    approved: ['badge-purple', 'Approved'],
+    sent: ['badge-orange', 'Sent'],
+    partial: ['badge-amber', 'Partial'],
+    received: ['badge-green', 'Received'],
+    closed: ['badge-gray', 'Closed'],
+    cancelled: ['badge-red', 'Cancelled']
+  };
+  const [cls, label] = map[status] || ['badge-gray', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function txnBadge(type) {
+  const map = {
+    receive: ['badge-green', '↓ Receive'],
+    issue: ['badge-red', '↑ Issue'],
+    adjustment: ['badge-blue', '⟳ Adj'],
+    return: ['badge-amber', '↩ Return'],
+    waste: ['badge-red', 'close Waste'],
+    count: ['badge-purple', '# Count'],
+    transfer: ['badge-orange', '↔ Transfer']
+  };
+  const [cls, label] = map[type] || ['badge-gray', type];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function stockBar(qty, max) {
+  const pct = max > 0 ? Math.min(100, (qty / max) * 100) : 0;
+  const color = pct === 0 ? 'var(--red)' : pct < 20 ? 'var(--amber)' : 'var(--green)';
+  return `<div class="stock-bar-wrap">
+    <div style="font-size:11px;font-family:var(--mono);margin-bottom:3px">${fmtQty(qty)}</div>
+    <div class="stock-bar-bg"><div class="stock-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+
+// ── MODALS ───────────────────────────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+function openTab(name) {
+  document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name)?.classList.add('active');
+  document.getElementById('tab-' + name)?.classList.add('active');
+  const loaders = { dashboard: loadDashboard, items: loadItems, 'purchase-orders': loadPurchaseOrders, suppliers: loadSuppliers, transactions: loadTransactions, stocktake: loadStocktakes };
+  if (loaders[name]) loaders[name]();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const data = await apiFetch('/dashboard');
+  if (!data) return;
+  const s = data.summary;
+  document.getElementById('ds-total').textContent = s.total_items;
+  document.getElementById('ds-low').textContent = s.low_stock;
+  document.getElementById('ds-oos').textContent = s.out_of_stock;
+  document.getElementById('ds-value').textContent = '₱' + fmt(s.total_value);
+  document.getElementById('ds-pos').textContent = s.pending_purchase_orders;
+  document.getElementById('ds-suppliers').textContent = s.total_suppliers;
+
+  // Low stock table
+  const lstb = document.getElementById('low-stock-tbody');
+  if (!data.low_stock_items.length) {
+    lstb.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--green)"> All items adequately stocked</td></tr>`;
+  } else {
+    lstb.innerHTML = data.low_stock_items.map(i => `
+      <tr>
+        <td><div class="cell-primary">${i.name}</div><div class="cell-mono" style="font-size:10px;color:var(--text3)">${i.sku}</div></td>
+        <td>${stockBar(i.quantity_on_hand, i.max_stock_level)}</td>
+        <td class="cell-mono" style="color:var(--text3)">${fmtQty(i.reorder_point)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="quickReorder('${i.id}','${i.name.replace(/'/g,"\\'")}')">Reorder</button></td>
+      </tr>`).join('');
+  }
+
+  // Recent transactions
+  const rttb = document.getElementById('recent-txn-tbody');
+  if (!data.recent_transactions.length) {
+    rttb.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text3)">No transactions yet</td></tr>`;
+  } else {
+    rttb.innerHTML = data.recent_transactions.map(t => `
+      <tr>
+        <td>${txnBadge(t.transaction_type)}</td>
+        <td><div class="cell-primary" style="font-size:12px">${t.item_name || '—'}</div></td>
+        <td class="cell-mono" style="color:${t.quantity >= 0 ? 'var(--green)' : 'var(--red)'}">${t.quantity >= 0 ? '+' : ''}${fmtQty(t.quantity)}</td>
+        <td style="color:var(--text3)">${timeAgo(t.created_at)}</td>
+      </tr>`).join('');
+  }
+}
+
+// ── ITEMS ────────────────────────────────────────────────────────────────────
+async function loadItems() {
+  const res = await apiFetch('/items?per_page=200');
+  if (!res) return;
+  allItems = res.items || [];
+  renderItems(allItems);
+}
+
+function renderItems(items) {
+  const tb = document.getElementById('items-tbody');
+  if (!items.length) {
+    tb.innerHTML = `<tr><td colspan="10"><div class="empty-state"><span class="material-symbols-outlined">inventory_2</span><p>No items found. Add your first inventory item.</p><button class="btn btn-primary" onclick="openAddItemModal()">Add Item</button></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = items.map(i => `
+    <tr>
+      <td class="cell-mono" style="font-size:11px;color:var(--orange)">${i.sku}</td>
+      <td><div class="cell-primary">${i.name}</div>${i.barcode ? `<div style="font-size:10px;color:var(--text3);font-family:var(--mono)">check_box_outline_blank ${i.barcode}</div>` : ''}</td>
+      <td><span class="badge badge-gray">${i.item_type}</span></td>
+      <td style="color:var(--text3)">${i.category_name || '—'}</td>
+      <td>${stockBar(i.quantity_on_hand, i.max_stock_level)}<div style="font-size:10px;color:var(--text3);margin-top:2px">${i.unit}</div></td>
+      <td>${stockBadge(i.stock_status)}</td>
+      <td class="cell-mono">₱${fmt(i.unit_cost)}</td>
+      <td class="cell-mono" style="color:var(--green)">₱${fmt(i.total_value)}</td>
+      <td style="color:var(--text3)">${i.warehouse_location || '—'}</td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-ghost btn-sm" onclick="openAdjustModal('${i.id}')">Adjust</button>
+          <button class="btn btn-ghost btn-sm" onclick="editItem(${JSON.stringify(i).replace(/"/g,'&quot;')})">Edit</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterItems() {
+  const search = document.getElementById('item-search').value.toLowerCase();
+  const typeF = document.getElementById('item-type-filter').value;
+  const stockF = document.getElementById('item-stock-filter').value;
+  let filtered = allItems;
+  if (search) filtered = filtered.filter(i => i.name.toLowerCase().includes(search) || i.sku.toLowerCase().includes(search) || (i.barcode || '').includes(search));
+  if (typeF) filtered = filtered.filter(i => i.item_type === typeF);
+  if (stockF) filtered = filtered.filter(i => i.stock_status === stockF);
+  renderItems(filtered);
+}
+
+// ── ADD ITEM ──────────────────────────────────────────────────────────────────
+async function openAddItemModal() {
+  editItemId = null;
+  document.getElementById('add-item-title').textContent = 'Add Inventory Item';
+  ['fi-name','fi-sku','fi-desc','fi-qty','fi-cost','fi-price','fi-location','fi-barcode'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = id === 'fi-qty' ? '0' : id === 'fi-cost' || id === 'fi-price' ? '0' : '';
+  });
+  document.getElementById('fi-reorder').value = '5';
+  document.getElementById('fi-reorder-qty').value = '20';
+  document.getElementById('fi-max').value = '100';
+  await populateCategorySelect('fi-category');
+  await populateSupplierSelect('fi-supplier');
+  document.getElementById('modal-add-item').classList.add('open');
+}
+
+function editItem(item) {
+  editItemId = item.id;
+  document.getElementById('add-item-title').textContent = 'Edit Item';
+  document.getElementById('fi-name').value = item.name || '';
+  document.getElementById('fi-sku').value = item.sku || '';
+  document.getElementById('fi-desc').value = item.description || '';
+  document.getElementById('fi-qty').value = item.quantity_on_hand;
+  document.getElementById('fi-cost').value = item.unit_cost;
+  document.getElementById('fi-price').value = item.unit_price;
+  document.getElementById('fi-location').value = item.warehouse_location || '';
+  document.getElementById('fi-barcode').value = item.barcode || '';
+  document.getElementById('fi-reorder').value = item.reorder_point;
+  document.getElementById('fi-reorder-qty').value = item.reorder_quantity;
+  document.getElementById('fi-max').value = item.max_stock_level;
+  populateCategorySelect('fi-category', item.category_id);
+  populateSupplierSelect('fi-supplier', item.preferred_supplier_id);
+  const typeEl = document.getElementById('fi-type');
+  if (typeEl) typeEl.value = item.item_type;
+  document.getElementById('modal-add-item').classList.add('open');
+}
+
+async function saveItem() {
+  const name = document.getElementById('fi-name').value.trim();
+  if (!name) return alert('Item name is required');
+  const payload = {
+    name,
+    sku: document.getElementById('fi-sku').value.trim() || undefined,
+    description: document.getElementById('fi-desc').value.trim(),
+    item_type: document.getElementById('fi-type').value,
+    category_id: document.getElementById('fi-category').value || undefined,
+    preferred_supplier_id: document.getElementById('fi-supplier').value || undefined,
+    unit: document.getElementById('fi-unit').value,
+    quantity_on_hand: parseFloat(document.getElementById('fi-qty').value) || 0,
+    reorder_point: parseFloat(document.getElementById('fi-reorder').value) || 5,
+    reorder_quantity: parseFloat(document.getElementById('fi-reorder-qty').value) || 20,
+    max_stock_level: parseFloat(document.getElementById('fi-max').value) || 100,
+    unit_cost: parseFloat(document.getElementById('fi-cost').value) || 0,
+    unit_price: parseFloat(document.getElementById('fi-price').value) || 0,
+    warehouse_location: document.getElementById('fi-location').value.trim(),
+    barcode: document.getElementById('fi-barcode').value.trim()
+  };
+  const url = editItemId ? `/${editItemId}` : '';
+  const method = editItemId ? 'PUT' : 'POST';
+  const result = await apiFetch('/items' + url, { method, body: JSON.stringify(payload) });
+  if (result) { closeModal('modal-add-item'); loadItems(); loadDashboard(); }
+}
+
+// ── ADJUST STOCK ──────────────────────────────────────────────────────────────
+async function openAdjustModal(preSelectId = null) {
+  await populateItemSelect('adj-item-id', preSelectId);
+  document.getElementById('adj-qty').value = '';
+  document.getElementById('adj-ref').value = '';
+  document.getElementById('adj-notes').value = '';
+  document.getElementById('modal-adjust').classList.add('open');
+}
+
+async function saveAdjustment() {
+  const itemId = document.getElementById('adj-item-id').value;
+  if (!itemId) return alert('Select an item');
+  const qty = parseFloat(document.getElementById('adj-qty').value);
+  if (isNaN(qty) || qty === 0) return alert('Enter a non-zero quantity');
+  const payload = {
+    transaction_type: document.getElementById('adj-type').value,
+    quantity: qty,
+    reference_number: document.getElementById('adj-ref').value.trim(),
+    notes: document.getElementById('adj-notes').value.trim()
+  };
+  const result = await apiFetch(`/items/${itemId}/adjust`, { method: 'POST', body: JSON.stringify(payload) });
+  if (result) { closeModal('modal-adjust'); loadItems(); loadDashboard(); loadTransactions(); }
+}
+
+// ── SUPPLIERS ──────────────────────────────────────────────────────────────────
+async function loadSuppliers() {
+  allSuppliers = await apiFetch('/suppliers') || [];
+  renderSuppliers(allSuppliers);
+}
+
+function renderSuppliers(suppliers) {
+  const tb = document.getElementById('suppliers-tbody');
+  if (!suppliers.length) {
+    tb.innerHTML = `<tr><td colspan="8"><div class="empty-state"><span class="material-symbols-outlined">business</span><p>No suppliers yet.</p><button class="btn btn-primary" onclick="openAddSupplierModal()">Add Supplier</button></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = suppliers.map(s => `
+    <tr>
+      <td><div class="cell-primary">${s.name}</div></td>
+      <td style="color:var(--text2)">${s.contact_person || '—'}</td>
+      <td><div style="font-size:12px">${s.phone || '—'}</div><div style="font-size:11px;color:var(--text3)">${s.email || ''}</div></td>
+      <td><span class="badge badge-blue">${s.payment_terms || '—'}</span></td>
+      <td class="cell-mono">${s.lead_time_days || '—'} days</td>
+      <td class="cell-mono">${s.total_orders}</td>
+      <td>${s.rating ? ' ' + s.rating.toFixed(1) : '—'}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="editSupplier(${JSON.stringify(s).replace(/"/g,'&quot;')})">Edit</button></td>
+    </tr>`).join('');
+}
+
+function filterSuppliers() {
+  const search = document.getElementById('supplier-search').value.toLowerCase();
+  renderSuppliers(allSuppliers.filter(s => s.name.toLowerCase().includes(search)));
+}
+
+function openAddSupplierModal() {
+  editSupplierId = null;
+  document.getElementById('add-supplier-title').textContent = 'Add Supplier';
+  ['fs-name','fs-contact','fs-phone','fs-email','fs-website','fs-address','fs-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fs-lead').value = '7';
+  document.getElementById('modal-add-supplier').classList.add('open');
+}
+
+function editSupplier(s) {
+  editSupplierId = s.id;
+  document.getElementById('add-supplier-title').textContent = 'Edit Supplier';
+  document.getElementById('fs-name').value = s.name || '';
+  document.getElementById('fs-contact').value = s.contact_person || '';
+  document.getElementById('fs-phone').value = s.phone || '';
+  document.getElementById('fs-email').value = s.email || '';
+  document.getElementById('fs-website').value = s.website || '';
+  document.getElementById('fs-address').value = s.address || '';
+  document.getElementById('fs-notes').value = s.notes || '';
+  document.getElementById('fs-lead').value = s.lead_time_days || 7;
+  document.getElementById('fs-terms').value = s.payment_terms || 'Net 30';
+  document.getElementById('modal-add-supplier').classList.add('open');
+}
+
+async function saveSupplier() {
+  const name = document.getElementById('fs-name').value.trim();
+  if (!name) return alert('Supplier name required');
+  const payload = {
+    name,
+    contact_person: document.getElementById('fs-contact').value.trim(),
+    phone: document.getElementById('fs-phone').value.trim(),
+    email: document.getElementById('fs-email').value.trim(),
+    website: document.getElementById('fs-website').value.trim(),
+    address: document.getElementById('fs-address').value.trim(),
+    notes: document.getElementById('fs-notes').value.trim(),
+    payment_terms: document.getElementById('fs-terms').value,
+    lead_time_days: parseInt(document.getElementById('fs-lead').value) || 7
+  };
+  const url = editSupplierId ? `/${editSupplierId}` : '';
+  const method = editSupplierId ? 'PUT' : 'POST';
+  const result = await apiFetch('/suppliers' + url, { method, body: JSON.stringify(payload) });
+  if (result) { closeModal('modal-add-supplier'); loadSuppliers(); }
+}
+
+// ── PURCHASE ORDERS ───────────────────────────────────────────────────────────
+async function loadPurchaseOrders() {
+  const status = document.getElementById('po-status-filter')?.value || '';
+  const url = '/purchase-orders' + (status ? `?status=${status}` : '');
+  const orders = await apiFetch(url) || [];
+  const tb = document.getElementById('po-tbody');
+  if (!orders.length) {
+    tb.innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="material-symbols-outlined">receipt_long</span><p>No purchase orders yet.</p><button class="btn btn-primary" onclick="openCreatePOModal()">Create PO</button></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = orders.map(o => `
+    <tr>
+      <td class="cell-mono" style="color:var(--orange)">${o.po_number}</td>
+      <td class="cell-primary">${o.supplier_name || '—'}</td>
+      <td>${poStatusBadge(o.status)}</td>
+      <td style="color:var(--text3)">${new Date(o.order_date).toLocaleDateString('en-PH')}</td>
+      <td style="color:var(--text3)">${o.expected_date ? new Date(o.expected_date).toLocaleDateString('en-PH') : '—'}</td>
+      <td class="cell-mono">${o.lines?.length || 0}</td>
+      <td class="cell-mono" style="color:var(--green)">₱${fmt(o.total_amount)}</td>
+      <td><span class="badge ${o.payment_status === 'paid' ? 'badge-green' : o.payment_status === 'partial' ? 'badge-amber' : 'badge-red'}">${o.payment_status}</span></td>
+      <td>
+        <div style="display:flex;gap:4px">
+          ${o.status === 'draft' || o.status === 'submitted' ? `<button class="btn btn-success btn-sm" onclick="approvePO('${o.id}')">Approve</button>` : ''}
+          ${o.status === 'approved' || o.status === 'partial' ? `<button class="btn btn-primary btn-sm" onclick="openReceivePOModal('${o.id}')">Receive</button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function openCreatePOModal() {
+  poLineCount = 0;
+  document.getElementById('po-lines-tbody').innerHTML = '';
+  document.getElementById('po-notes').value = '';
+  document.getElementById('po-shipping').value = '0';
+  document.getElementById('po-total-display').textContent = 'Total: ₱0.00';
+  await populateSupplierSelect('po-supplier-id');
+  await addPOLine();
+  document.getElementById('modal-create-po').classList.add('open');
+}
+
+async function addPOLine() {
+  if (!allItems.length) await loadItems();
+  const idx = poLineCount++;
+  const row = document.createElement('tr');
+  row.id = `po-line-${idx}`;
+  row.innerHTML = `
+    <td>
+      <select class="form-control" id="pol-item-${idx}" onchange="updatePOLine(${idx})" style="font-size:12px;padding:5px 8px">
+        <option value="">— Select item —</option>
+        ${allItems.map(i => `<option value="${i.id}" data-cost="${i.unit_cost}">${i.name} (${i.sku})</option>`).join('')}
+      </select>
+    </td>
+    <td><input class="form-control" id="pol-qty-${idx}" type="number" min="1" value="1" oninput="calcPOTotal()" style="padding:5px 8px;font-size:12px"></td>
+    <td><input class="form-control" id="pol-cost-${idx}" type="number" min="0" step="0.01" value="0" oninput="calcPOTotal()" style="padding:5px 8px;font-size:12px"></td>
+    <td class="cell-mono" id="pol-total-${idx}" style="font-size:12px">₱0.00</td>
+    <td><button class="btn btn-danger btn-sm" onclick="removePOLine(${idx})">Remove</button></td>`;
+  document.getElementById('po-lines-tbody').appendChild(row);
+}
+
+function updatePOLine(idx) {
+  const sel = document.getElementById(`pol-item-${idx}`);
+  const opt = sel.selectedOptions[0];
+  if (opt && opt.dataset.cost) {
+    document.getElementById(`pol-cost-${idx}`).value = opt.dataset.cost;
+  }
+  calcPOTotal();
+}
+
+function calcPOTotal() {
+  let total = parseFloat(document.getElementById('po-shipping')?.value || 0);
+  for (let i = 0; i < poLineCount; i++) {
+    const qtyEl = document.getElementById(`pol-qty-${i}`);
+    const costEl = document.getElementById(`pol-cost-${i}`);
+    if (!qtyEl || !costEl) continue;
+    const lineTotal = (parseFloat(qtyEl.value) || 0) * (parseFloat(costEl.value) || 0);
+    const totEl = document.getElementById(`pol-total-${i}`);
+    if (totEl) totEl.textContent = '₱' + fmt(lineTotal);
+    total += lineTotal;
+  }
+  document.getElementById('po-total-display').textContent = `Total: ₱${fmt(total)}`;
+}
+
+function removePOLine(idx) {
+  document.getElementById(`po-line-${idx}`)?.remove();
+  calcPOTotal();
+}
+
+async function savePO(status) {
+  const supplierId = document.getElementById('po-supplier-id').value;
+  if (!supplierId) return alert('Select a supplier');
+  const lines = [];
+  for (let i = 0; i < poLineCount; i++) {
+    const itemEl = document.getElementById(`pol-item-${i}`);
+    const qtyEl = document.getElementById(`pol-qty-${i}`);
+    const costEl = document.getElementById(`pol-cost-${i}`);
+    if (!itemEl || !itemEl.value) continue;
+    lines.push({
+      item_id: itemEl.value,
+      quantity_ordered: parseFloat(qtyEl.value) || 1,
+      unit_cost: parseFloat(costEl.value) || 0
+    });
+  }
+  if (!lines.length) return alert('Add at least one line item');
+  const payload = {
+    supplier_id: supplierId,
+    expected_date: document.getElementById('po-expected').value || null,
+    payment_terms: document.getElementById('po-terms').value,
+    shipping_cost: parseFloat(document.getElementById('po-shipping').value) || 0,
+    notes: document.getElementById('po-notes').value.trim(),
+    lines,
+    status: status === 'submitted' ? 'submitted' : 'draft'
+  };
+  const result = await apiFetch('/purchase-orders', { method: 'POST', body: JSON.stringify(payload) });
+  if (result) { closeModal('modal-create-po'); loadPurchaseOrders(); }
+}
+
+async function approvePO(poId) {
+  if (!confirm('Approve this purchase order?')) return;
+  await apiFetch(`/purchase-orders/${poId}/status`, { method: 'PUT', body: JSON.stringify({ status: 'approved' }) });
+  loadPurchaseOrders();
+}
+
+// ── TRANSACTIONS ──────────────────────────────────────────────────────────────
+async function loadTransactions() {
+  const typeF = document.getElementById('txn-type-filter')?.value || '';
+  const url = '/transactions?per_page=100' + (typeF ? `&transaction_type=${typeF}` : '');
+  const res = await apiFetch(url);
+  const txns = res?.transactions || [];
+  const tb = document.getElementById('txn-tbody');
+  if (!txns.length) {
+    tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--text3)">No transactions recorded yet</td></tr>`;
+    return;
+  }
+  tb.innerHTML = txns.map(t => `
+    <tr>
+      <td style="color:var(--text3);font-size:11.5px;white-space:nowrap">${new Date(t.created_at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td>
+      <td>${txnBadge(t.transaction_type)}</td>
+      <td><div class="cell-primary" style="font-size:12px">${t.item_name || '—'}</div><div class="cell-mono" style="font-size:10px;color:var(--text3)">${t.item_sku || ''}</div></td>
+      <td class="cell-mono" style="color:${t.quantity >= 0 ? 'var(--green)' : 'var(--red)'}">${t.quantity >= 0 ? '+' : ''}${fmtQty(t.quantity)}</td>
+      <td class="cell-mono" style="color:var(--text3)">${fmtQty(t.quantity_before)}</td>
+      <td class="cell-mono">${fmtQty(t.quantity_after)}</td>
+      <td class="cell-mono">₱${fmt(t.unit_cost)}</td>
+      <td class="cell-mono" style="color:var(--amber)">₱${fmt(t.total_value)}</td>
+      <td style="font-size:11px;color:var(--text3)">${t.reference_number || '—'}</td>
+      <td style="font-size:11px;color:var(--text3);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.notes || '—'}</td>
+    </tr>`).join('');
+}
+
+// ── STOCKTAKE ─────────────────────────────────────────────────────────────────
+async function loadStocktakes() {
+  const sessions = await apiFetch('/stocktakes') || [];
+  const tb = document.getElementById('stocktake-tbody');
+  if (!sessions.length) {
+    tb.innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="material-symbols-outlined">fact_check</span><p>No stocktake sessions. Start your first count.</p><button class="btn btn-primary" onclick="openNewStocktakeModal()">New Stocktake</button></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML = sessions.map(s => `
+    <tr>
+      <td class="cell-mono" style="color:var(--orange)">${s.session_number}</td>
+      <td class="cell-primary">${s.name}</td>
+      <td><span class="badge badge-gray">${s.scope}</span></td>
+      <td>${s.status === 'completed' ? '<span class="badge badge-green">Completed</span>' : s.status === 'in_progress' ? '<span class="badge badge-amber">In Progress</span>' : '<span class="badge badge-blue">Open</span>'}</td>
+      <td class="cell-mono">${s.total_items}</td>
+      <td class="cell-mono">${s.counted_items}</td>
+      <td class="cell-mono" style="color:${s.variance_items > 0 ? 'var(--amber)' : 'var(--green)'}">${s.variance_items}</td>
+      <td style="color:var(--text3)">${new Date(s.started_at).toLocaleDateString('en-PH')}</td>
+      <td>
+        ${s.status !== 'completed' ? `<button class="btn btn-primary btn-sm" onclick="openCountSession('${s.id}')">Count</button>` : ''}
+      </td>
+    </tr>`).join('');
+}
+
+function openNewStocktakeModal() {
+  document.getElementById('st-name').value = '';
+  document.getElementById('st-notes').value = '';
+  document.getElementById('modal-new-stocktake').classList.add('open');
+}
+
+async function createStocktake() {
+  const payload = {
+    name: document.getElementById('st-name').value.trim() || `Stocktake ${new Date().toLocaleDateString('en-PH')}`,
+    scope: document.getElementById('st-scope').value,
+    notes: document.getElementById('st-notes').value.trim()
+  };
+  const result = await apiFetch('/stocktakes', { method: 'POST', body: JSON.stringify(payload) });
+  if (result) { closeModal('modal-new-stocktake'); loadStocktakes(); alert(`Stocktake session ${result.session_number} created with ${result.total_items} items.`); }
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────────────
+async function loadValuationReport() {
+  const data = await apiFetch('/reports/valuation');
+  if (!data) return;
+  document.getElementById('valuation-summary').innerHTML = `
+    <div style="display:flex;gap:16px;margin-bottom:12px">
+      <div><div style="font-size:11px;color:var(--text3)">Total Value</div><div style="font-size:20px;font-weight:700;color:var(--green);font-family:var(--mono)">₱${fmt(data.total_value)}</div></div>
+      <div><div style="font-size:11px;color:var(--text3)">SKUs</div><div style="font-size:20px;font-weight:700;color:var(--orange);font-family:var(--mono)">${data.item_count}</div></div>
+    </div>`;
+  const tb = document.getElementById('valuation-tbody');
+  const cats = Object.entries(data.by_category || {});
+  if (!cats.length) { tb.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text3)">No data</td></tr>'; return; }
+  tb.innerHTML = cats.sort((a,b) => b[1].value - a[1].value).map(([cat, d]) =>
+    `<tr><td class="cell-primary">${cat}</td><td class="cell-mono">${d.count}</td><td class="cell-mono" style="color:var(--green)">₱${fmt(d.value)}</td></tr>`
+  ).join('');
+}
+
+async function loadLowStockReport() {
+  const items = await apiFetch('/reports/low-stock') || [];
+  const tb = document.getElementById('reorder-tbody');
+  if (!items.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--green);padding:16px"> All items adequately stocked</td></tr>'; return; }
+  tb.innerHTML = items.map(i => `
+    <tr>
+      <td class="cell-mono" style="color:var(--orange)">${i.sku}</td>
+      <td class="cell-primary">${i.name}</td>
+      <td class="cell-mono" style="color:${i.quantity_on_hand === 0 ? 'var(--red)' : 'var(--amber)'}">${fmtQty(i.quantity_on_hand)}</td>
+      <td class="cell-mono" style="color:var(--text3)">${fmtQty(i.reorder_point)}</td>
+      <td style="font-size:11.5px">${i.supplier_name || '—'}</td>
+    </tr>`).join('');
+}
+
+// ── HELPERS ────────────────────────────────────────────────────────────────────
+async function populateCategorySelect(selectId, selectedId = '') {
+  if (!allCategories.length) allCategories = await apiFetch('/categories') || [];
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Select category —</option>';
+  allCategories.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.name;
+    if (c.id === selectedId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+async function populateSupplierSelect(selectId, selectedId = '') {
+  if (!allSuppliers.length) allSuppliers = await apiFetch('/suppliers') || [];
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const blank = selectId === 'po-supplier-id' ? '— Select supplier —' : '— None —';
+  sel.innerHTML = `<option value="">${blank}</option>`;
+  allSuppliers.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = s.name;
+    if (s.id === selectedId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+async function populateItemSelect(selectId, selectedId = '') {
+  if (!allItems.length) allItems = (await apiFetch('/items?per_page=200'))?.items || [];
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Select item —</option>';
+  allItems.forEach(i => {
+    const opt = document.createElement('option');
+    opt.value = i.id; opt.textContent = `${i.name} (${i.sku}) — ${fmtQty(i.quantity_on_hand)} ${i.unit}`;
+    if (i.id === selectedId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function quickReorder(itemId, itemName) {
+  openTab('purchase-orders');
+  openCreatePOModal();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadDashboard();
+
+// ── BOOKING USAGE ────────────────────────────────────────────────────────────
+
+// Update openTab loader map to include booking-usage
+(function(){
+  const _orig = openTab;
+  window.openTab = function(name) {
+    _orig(name);
+    if (name === 'booking-usage') {
+      loadUsageSummary();
+      loadRequirements('');
+    }
+  };
+})();
+
+async function loadUsageSummary() {
+  const data = await apiFetch('/bookings/usage/summary?days=30').catch(() => null);
+  const stats = document.getElementById('usage-stats');
+  if (!data) {
+    stats.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px">Could not load summary (run migrations to enable)</div>';
+    return;
+  }
+  stats.innerHTML = [
+    { label:'Total Usages',       value: data.total_usages,        color:'var(--orange)' },
+    { label:'Unique Bookings',     value: data.unique_bookings,     color:'var(--blue)' },
+    { label:'Material Cost (30d)', value:'₱' + Math.round(data.total_material_cost||0).toLocaleString(), color:'var(--red)' },
+  ].map(s => `<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-value" style="color:${s.color}">${s.value}</div></div>`).join('');
+
+  const tbody = document.getElementById('usage-top-items');
+  const items = data.top_items || [];
+  tbody.innerHTML = items.length
+    ? items.map(i => `<tr>
+        <td style="font-size:11px;color:var(--text3)">${esc(i.item_sku)}</td>
+        <td>${esc(i.item_name)}</td>
+        <td><strong>${parseFloat(i.total_qty).toFixed(1)}</strong> ${esc(i.item_unit||'')}</td>
+        <td>₱${Math.round(i.total_cost).toLocaleString()}</td>
+        <td>${i.booking_count}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">No consumption data yet</td></tr>';
+}
+
+async function loadRequirements(svc) {
+  const url = svc ? `/booking-requirements?service_type=${encodeURIComponent(svc)}` : '/booking-requirements';
+  const data = await apiFetch(url).catch(() => null);
+  const tbody = document.getElementById('req-tbody');
+  if (!data) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text3)">API not available</td></tr>';
+    return;
+  }
+  const reqs = data.requirements || [];
+  tbody.innerHTML = reqs.length
+    ? reqs.map(r => `<tr>
+        <td style="font-size:11px">${esc(r.service_type)}</td>
+        <td>${esc(r.item_name||r.item_id)}</td>
+        <td>${r.quantity_needed} ${esc(r.item_unit||'')}</td>
+        <td style="text-align:center">${r.is_optional ? '' : ''}</td>
+        <td><button class="btn btn-ghost btn-sm" style="color:var(--red)"
+              onclick="deleteRequirement('${r.id}')">close</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">No requirements configured</td></tr>';
+}
+
+async function deleteRequirement(id) {
+  if (!confirm('Remove this requirement?')) return;
+  const res = await fetch('/api/inventory/booking-requirements/' + id, { method: 'DELETE' });
+  if (res.ok) {
+    showToast('Requirement removed');
+    loadRequirements(document.getElementById('req-service-filter')?.value || '');
+  } else {
+    showToast('Delete failed', true);
+  }
+}
+
+async function lookupBookingUsage() {
+  const id = (document.getElementById('booking-lookup-id')?.value || '').trim();
+  if (!id) return;
+  const result = document.getElementById('booking-usage-result');
+  result.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3)">Loading…</div>';
+  const data = await apiFetch('/bookings/' + encodeURIComponent(id) + '/usage').catch(() => null);
+  if (!data) {
+    result.innerHTML = '<div style="text-align:center;padding:24px;color:var(--red)">Booking not found or no inventory usage recorded.</div>';
+    return;
+  }
+  const usages = data.usages || [];
+  if (!usages.length) {
+    result.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text3)">No inventory usage for this booking.</div>';
+    return;
+  }
+  result.innerHTML = `
+    <div style="margin-bottom:12px;display:flex;gap:16px;align-items:center">
+      <span style="font-size:13px;color:var(--text2)">Booking <strong style="color:var(--text)">${esc(id)}</strong></span>
+      <span style="font-size:13px;color:var(--text2)">Total material cost: <strong style="color:var(--orange)">₱${Math.round(data.total_material_cost).toLocaleString()}</strong></span>
+    </div>
+    <table>
+      <thead><tr><th>Item</th><th>Reserved</th><th>Consumed</th><th>Returned</th><th>Cost</th><th>Status</th></tr></thead>
+      <tbody>${usages.map(u => `<tr>
+        <td>${esc(u.item_name||u.item_id)} <span style="font-size:11px;color:var(--text3)">${esc(u.item_sku||'')}</span></td>
+        <td>${u.quantity_reserved} ${esc(u.item_unit||'')}</td>
+        <td>${u.quantity_consumed} ${esc(u.item_unit||'')}</td>
+        <td>${u.quantity_returned} ${esc(u.item_unit||'')}</td>
+        <td>₱${Math.round(u.total_cost).toLocaleString()}</td>
+        <td><span class="badge badge-${u.status==='consumed'?'active':u.status==='returned'?'inactive':'pending'}">${u.status}</span></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+// Add Requirement modal (reuses existing modal infrastructure)
+function openRequirementModal() {
+  // Build inline form since no dedicated modal exists yet
+  const svc = document.getElementById('req-service-filter')?.value || '';
+  const html = `
+    <div class="modal-overlay" id="modal-req" style="display:flex">
+      <div class="modal" style="max-width:420px">
+        <div class="modal-head">
+          <div class="modal-head-icon" style="background:var(--orange-dim)">link</div>
+          <div><div class="modal-title">Add Item Requirement</div><div class="modal-sub">Link an inventory item to a service type</div></div>
+          <button class="modal-close" onclick="document.getElementById('modal-req').remove()" aria-label="Close dialog"><span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Service Type</label>
+            <select id="req-svc" class="input">
+              <option value="plumbing">Plumbing</option>
+              <option value="electrical">Electrical</option>
+              <option value="cleaning">Cleaning</option>
+              <option value="aircon">Aircon</option>
+              <option value="painting">Painting</option>
+              <option value="carpentry">Carpentry</option>
+              <option value="pest-control">Pest Control</option>
+              <option value="appliance-repair">Appliance Repair</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Inventory Item</label>
+            <select id="req-item" class="input"></select>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Quantity Needed</label>
+              <input id="req-qty" type="number" class="input" value="1" min="0.01" step="0.01">
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;padding-top:20px">
+              <input id="req-optional" type="checkbox">
+              <label style="margin:0">Optional?</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input id="req-notes" class="input" placeholder="e.g. Standard residential fix">
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn" style="flex:1;background:var(--card2)" onclick="document.getElementById('modal-req').remove()">Cancel</button>
+            <button class="btn" style="flex:1;background:var(--orange);color:#fff;border:none" onclick="saveRequirement()">Save Requirement</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+  // Populate item dropdown from already-loaded items
+  apiFetch('/items?per_page=200').then(data => {
+    const sel = document.getElementById('req-item');
+    if (!sel || !data?.items) return;
+    sel.innerHTML = data.items.map(i => `<option value="${i.id}">${esc(i.name)} (${i.sku})</option>`).join('');
+  }).catch(() => {});
+  if (svc) document.getElementById('req-svc').value = svc;
+}
+
+async function saveRequirement() {
+  const body = {
+    service_type:    document.getElementById('req-svc')?.value,
+    item_id:         document.getElementById('req-item')?.value,
+    quantity_needed: parseFloat(document.getElementById('req-qty')?.value || 1),
+    is_optional:     document.getElementById('req-optional')?.checked || false,
+    notes:           document.getElementById('req-notes')?.value || '',
+  };
+  if (!body.service_type || !body.item_id) { alert('Service type and item required'); return; }
+  const res = await fetch('/api/inventory/booking-requirements', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (res.ok) {
+    document.getElementById('modal-req')?.remove();
+    showToast('Requirement saved');
+    loadRequirements(body.service_type);
+    document.getElementById('req-service-filter').value = body.service_type;
+  } else {
+    showToast('Save failed', true);
+  }
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+</script>
+</body>
+</html>

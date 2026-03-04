@@ -649,6 +649,7 @@ def get_worker_reviews(worker_id):
 # ============ STATISTICS ============
 
 @bp.route('/stats', methods=['GET'])
+@require_auth
 def get_staffing_stats():
     """Get platform statistics"""
     total_workers = StaffingWorker.query.filter_by(is_active=True).count()

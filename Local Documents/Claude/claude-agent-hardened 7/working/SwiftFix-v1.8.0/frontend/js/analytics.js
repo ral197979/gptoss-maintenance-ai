@@ -74,7 +74,7 @@ async function loadAll() {
     renderAll();
   } catch (err) {
     loadDemoData();
-    showDemoBanner(`API error (${err.message || 'connection failed'}) — showing sample data`);
+    showDemoBanner('API error — showing sample data');
   }
 }
 

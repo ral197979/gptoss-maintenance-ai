@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-owner">
+<head>
+<script src="/js/sf-locale.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563EB">
+<title>SwiftFix — Payout Management</title>
+<link rel="stylesheet" href="/sf-design-tokens.css">
+  <link rel="stylesheet" href="/sf-components.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F2EC;--surface:#fff;--surface2:#F0ECE4;--border:#DDD8CE;
+  --orange:var(--primary);--mono:'SF Mono', 'Fira Code',monospace;--sans:'Inter',sans-serif;--r:10px;
+}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{background:var(--ink);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{overflow-y:auto}
+
+/* Sidebar */
+.brand{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.brand-mark{display:flex;align-items:center;gap:10px}
+.brand-icon{width:36px;height:36px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-0.02em}
+.brand-sub{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing: 0.02em;margin-top:2px}
+.nav{padding:16px 0;flex:1}
+.nav-group{padding:16px 20px 6px;font-family:var(--mono);font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing: 0.02em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;border-left:3px solid transparent;transition:all 0.15s;color:rgba(255,255,255,0.55);font-size:13px;font-weight:500;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.85);border-left-color:rgba(255,255,255,0.2)}
+.nav-item.active{background:rgba(37,99,235,0.12);color:#fff;border-left-color:var(--orange)}
+.nav-icon{font-family:'Material Symbols Outlined';font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,0.08);font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.3)}
+.conn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:6px;transition:background 0.3s}
+.conn-dot.live{background:var(--green);box-shadow:0 0 6px var(--green)}
+
+/* Topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:18px;font-weight:700;letter-spacing:-0.02em}
+.topbar-meta{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:8px;font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.15s}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{opacity:0.88}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--border)}.btn-ghost:hover{border-color:var(--ink3);background:var(--surface2)}
+.btn-sm{height:34px;padding:0 12px;font-size:12px}
+.btn-pay{background:#1E3A8A;color:#fff;border:none}.btn-pay:hover{background:#1E40AF}
+.btn-pay:disabled{opacity:0.45;cursor:not-allowed}
+
+/* Revenue strip */
+.revenue-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:24px 32px 0}
+.rev-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.rev-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:var(--accent-bg,rgba(37,99,235,0.06))}
+.rev-label{font-family:var(--mono);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:6px}
+.rev-num{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-0.03em}
+.rev-sub{font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px}
+.rev-card.highlight{border-color:var(--orange)}
+.rev-card.highlight .rev-num{color:var(--orange)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;padding:20px 32px 0;border-bottom:1px solid var(--border);margin:20px 0 0;background:var(--surface)}
+.tab{padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;border-bottom:2.5px solid transparent;color:var(--ink3);transition:all 0.15s;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:10px;background:var(--orange);color:#fff;font-family:var(--mono);font-size:9px;font-weight:700;margin-left:6px}
+
+/* Content panels */
+.panel{display:none;padding:24px 32px 32px}
+.panel.active{display:block}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.search-wrap{position:relative;flex:1;max-width:300px}
+.search-wrap .material-symbols-outlined{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--ink3)}
+.search-input{width:100%;height:38px;border:1.5px solid var(--border);border-radius:8px;padding:0 12px 0 34px;font-family:var(--sans);font-size:13px;outline:none;background:var(--surface)}
+.search-input:focus{border-color:var(--orange)}
+select.filter-sel{height:38px;border:1.5px solid var(--border);border-radius:8px;padding:0 10px;font-family:var(--sans);font-size:13px;outline:none;background:var(--surface);cursor:pointer}
+.bulk-bar{display:none;align-items:center;gap:10px;padding:10px 16px;background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;margin-bottom:12px;font-size:13px;font-weight:600;color:#92400E}
+.bulk-bar.show{display:flex}
+
+/* Table */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:700}
+.card-meta{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--surface2)}
+th{padding:10px 14px;text-align:left;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.02em;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.prow:hover{background:var(--surface2)}
+
+/* Check */
+.check-cell{width:36px}
+input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--orange)}
+
+/* Status badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:4px;font-family:var(--mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.02em}
+.badge-pending{background:#FEF3C7;color:#92400E}
+.badge-collected{background:#DBEAFE;color:#1E40AF}
+.badge-paid_to_provider{background:#D1FAE5;color:#1E3A8A}
+.badge-disputed{background:#FEE2E2;color:#991B1B}
+
+/* Amounts */
+.amt{font-family:var(--mono);font-weight:700;font-size:13px}
+.amt-commission{color:var(--orange)}
+.amt-payout{color:#1E3A8A}
+.id-mono{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+
+/* Revenue breakdown card */
+.breakdown-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.bk-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.bk-label{font-family:var(--mono);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:8px}
+.bk-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.bk-row:last-child{border-bottom:none;font-weight:700;font-size:14px}
+.bk-val{font-family:var(--mono);font-weight:600}
+
+/* Period selector */
+.period-row{display:flex;gap:6px;margin-bottom:16px}
+.period-btn{padding:5px 14px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;transition:all 0.15s}
+.period-btn.active,.period-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+/* Payout modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:8px;width:460px;max-width:95vw;box-shadow:0 24px 48px rgba(0,0,0,0.18);transform:scale(0.96);transition:transform 0.2s}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:700}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.form-row{margin-bottom:14px}
+.form-label{display:block;font-family:var(--mono);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.02em;margin-bottom:6px}
+input.form-ctrl,select.form-ctrl,textarea.form-ctrl{width:100%;height:38px;border:1.5px solid var(--border);border-radius:8px;padding:0 12px;font-family:var(--sans);font-size:13px;outline:none}
+input.form-ctrl:focus,select.form-ctrl:focus{border-color:var(--orange)}
+textarea.form-ctrl{height:auto;min-height:70px;padding:10px 12px;resize:vertical}
+.summary-box{background:var(--surface2);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.summary-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.summary-row.total{font-weight:700;border-top:1px solid var(--border);margin-top:6px;padding-top:10px}
+
+/* Empty / toast */
+.empty-state{text-align:center;padding:48px 20px;color:var(--ink3)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-msg{font-size:14px;font-weight:500}
+.empty-sub{font-size:11px;margin-top:4px;font-family:var(--mono)}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.15);z-index:999;opacity:0;transform:translateY(8px);transition:all 0.25s}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-success{background:#1E3A8A;color:#fff}
+.toast-error{background:#991B1B;color:#fff}
+.toast-info{background:var(--ink);color:#fff}
+
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr}.sidebar{display:none}
+  .revenue-strip{grid-template-columns:repeat(2,1fr)}
+  .modal{width:95vw}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ════════ SIDEBAR ════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="brand-icon"><svg width="18" height="18" viewBox="0 0 32 32" fill="none"><path d="M22.5 11.5L20 9l-1.5 1.5-2-2L11 14l2 2-5.5 5.5a1.5 1.5 0 002.12 2.12L15 18l2 2 5.5-5.5-2-2L22.5 11.5z" fill="white" stroke="white" stroke-width="0.5"/></svg></div>
+        <div>
+          <div class="brand-name">SwiftFix</div>
+          <div class="brand-sub">Owner Console</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">Operations</div>
+      <a class="nav-item" href="owner-kpi.html"><span class="nav-icon material-symbols-outlined">monitoring</span> KPI Dashboard</a>
+      <a class="nav-item" href="job-queue.html"><span class="nav-icon material-symbols-outlined">queue</span> Job Queue</a>
+      <a class="nav-item" href="admin-ops.html"><span class="nav-icon material-symbols-outlined">admin_panel_settings</span> Admin Ops</a>
+      <a class="nav-item" href="analytics.html"><span class="nav-icon material-symbols-outlined">analytics</span> Analytics</a>
+      <div class="nav-group">Finance</div>
+      <a class="nav-item active" href="payout-management.html"><span class="nav-icon">attach_money</span> Payouts</a>
+      <a class="nav-item" href="promo-manager.html"><span class="nav-icon">confirmation_number</span> Promo Codes</a>
+      <div class="nav-group">People</div>
+      <a class="nav-item" href="provider-search.html"><span class="nav-icon">engineering</span> Providers</a>
+      <a class="nav-item" href="dispute-resolution.html"><span class="nav-icon">balance</span> Disputes</a>
+      <a class="nav-item" href="push-center.html"><span class="nav-icon">campaign</span> Notifications</a>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="conn-dot" id="conn-dot"></span>
+      <span id="conn-label">Connecting…</span>
+    </div>
+  </aside>
+
+  <!-- ════════ MAIN ════════ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Payout Management</div>
+        <div class="topbar-meta" id="last-refresh">Loading…</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="btn-export"><span class="material-symbols-outlined" style="font-size:15px">download</span> Export CSV</button>
+        <button class="btn btn-primary" id="btn-refresh"><span class="material-symbols-outlined" style="font-size:15px">refresh</span> Refresh</button>
+      </div>
+    </div>
+
+    <!-- Revenue strip -->
+    <div class="revenue-strip">
+      <div class="rev-card highlight" style="--accent-bg:rgba(37,99,235,0.06)">
+        <div class="rev-label">Total Revenue</div>
+        <div class="rev-num" id="rv-total">—</div>
+        <div class="rev-sub" id="rv-period">Last 30 days</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-label"> Commissions</div>
+        <div class="rev-num" id="rv-commissions">—</div>
+        <div class="rev-sub">Collected from jobs</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-label"><span class="material-symbols-outlined" style="font-size:inherit;vertical-align:middle">schedule</span> Pending Payouts</div>
+        <div class="rev-num" id="rv-pending">—</div>
+        <div class="rev-sub" id="rv-pending-count">— providers</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-label"> Paid Out</div>
+        <div class="rev-num" id="rv-paid">—</div>
+        <div class="rev-sub">To providers</div>
+      </div>
+      <div class="rev-card">
+        <div class="rev-label"> Subscriptions</div>
+        <div class="rev-num" id="rv-subscriptions">—</div>
+        <div class="rev-sub">+ leads + listings</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" style="background:var(--bg);margin:0;padding:0 32px">
+      <div class="tab active" data-tab="pending">Pending Payouts <span class="tab-badge" id="tab-badge-pending">0</span></div>
+      <div class="tab" data-tab="history">Payout History</div>
+      <div class="tab" data-tab="revenue">Revenue Breakdown</div>
+    </div>
+
+    <!-- ── Tab: Pending Payouts ── -->
+    <div class="panel active" id="panel-pending">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="material-symbols-outlined">search</span>
+          <input class="search-input" id="search-pending" type="text" placeholder="Search provider or job…">
+        </div>
+        <select class="filter-sel" id="filter-pending-sort">
+          <option value="amount_desc">Largest First</option>
+          <option value="amount_asc">Smallest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="newest">Newest First</option>
+        </select>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" id="btn-select-all">Select All</button>
+          <button class="btn btn-pay btn-sm" id="btn-bulk-pay" disabled>attach_money Pay Selected</button>
+        </div>
+      </div>
+
+      <div class="bulk-bar" id="bulk-bar">
+        <span id="bulk-count">0 selected</span>
+        <span style="margin:0 8px;color:#92400E">·</span>
+        <span id="bulk-total-amt">—</span> total
+        <button class="btn btn-pay btn-sm" style="margin-left:auto" id="bulk-pay-btn">attach_money Process Payout</button>
+        <button class="btn btn-ghost btn-sm" id="bulk-cancel-btn" style="border-color:#92400E;color:#92400E">Cancel</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Commissions Ready to Pay Out</div>
+          <div class="card-meta" id="pending-meta">Loading…</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="check-cell"><input type="checkbox" id="select-all-chk" onchange="toggleSelectAll(this)"></th>
+              <th>Commission #</th>
+              <th>Job #</th>
+              <th>Provider</th>
+              <th>Service Amount</th>
+              <th>Commission (Platform)</th>
+              <th>Provider Payout</th>
+              <th>Rate</th>
+              <th>Collected</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="pending-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Tab: Payout History ── -->
+    <div class="panel" id="panel-history">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="material-symbols-outlined">search</span>
+          <input class="search-input" id="search-history" type="text" placeholder="Search reference, provider…">
+        </div>
+        <select class="filter-sel" id="filter-history-status">
+          <option value="">All Statuses</option>
+          <option value="paid_to_provider">Paid</option>
+          <option value="disputed">Disputed</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Completed Payouts</div>
+          <div class="card-meta" id="history-meta">Loading…</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Commission #</th>
+              <th>Job #</th>
+              <th>Provider</th>
+              <th>Service Amount</th>
+              <th>Provider Payout</th>
+              <th>Status</th>
+              <th>Reference</th>
+              <th>Paid At</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Tab: Revenue Breakdown ── -->
+    <div class="panel" id="panel-revenue">
+      <div class="period-row" id="period-row">
+        <button class="period-btn active" data-days="7">7 days</button>
+        <button class="period-btn" data-days="30">30 days</button>
+        <button class="period-btn" data-days="90">90 days</button>
+        <button class="period-btn" data-days="365">12 months</button>
+      </div>
+      <div class="breakdown-grid">
+        <div class="bk-card">
+          <div class="bk-label">Revenue Streams</div>
+          <div id="stream-rows"><div style="color:var(--ink3);font-size:12px;padding:8px 0">Loading…</div></div>
+        </div>
+        <div class="bk-card">
+          <div class="bk-label">Commission Breakdown</div>
+          <div id="commission-rows"><div style="color:var(--ink3);font-size:12px;padding:8px 0">Loading…</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daily Revenue</div>
+          <div class="card-meta" id="revenue-meta">—</div>
+        </div>
+        <table>
+          <thead><tr><th>Date</th><th>Transactions</th><th>Revenue</th></tr></thead>
+          <tbody id="revenue-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /.main -->
+</div><!-- /.layout -->
+
+<!-- ════════ PAYOUT MODAL ════════ -->
+<div class="modal-overlay" id="pay-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">Process Payout</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">close</button>
+    </div>
+    <div class="modal-body">
+      <div class="summary-box" id="modal-summary"><!-- filled by JS --></div>
+      <div class="form-row">
+        <label class="form-label">Payment Method</label>
+        <select class="form-ctrl" id="pay-method">
+          <option value="gcash">GCash</option>
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="maya">Maya</option>
+          <option value="cash">Cash</option>
+          <option value="stripe">Stripe Transfer</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Payment Reference</label>
+        <input class="form-ctrl" id="pay-reference" type="text" placeholder="Transaction ID, receipt #, etc.">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Notes (optional)</label>
+        <textarea class="form-ctrl" id="pay-notes" placeholder="Any additional notes for this payout batch…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-pay" id="confirm-pay-btn" onclick="confirmPayout()">attach_money Confirm Payout</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let state = {
+  token: null,
+  allCommissions: [],
+  pending: [],
+  history: [],
+  selected: new Set(),
+  revDays: 7,
+  revData: null,
+  payingIds: [],
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  state.token = localStorage.getItem('admin_token') || localStorage.getItem('access_token');
+  if (!state.token) { window.location.href = 'admin-ops.html'; return; }
+  bindEvents();
+  loadAll();
+});
+
+function bindEvents() {
+  document.getElementById('btn-refresh').addEventListener('click', loadAll);
+  document.getElementById('btn-export').addEventListener('click', exportCSV);
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+      if (t.dataset.tab === 'revenue' && !state.revData) loadRevenue();
+    });
+  });
+
+  // Search pending
+  document.getElementById('search-pending').addEventListener('input', debounce(() => renderPending(), 280));
+  document.getElementById('filter-pending-sort').addEventListener('change', renderPending);
+
+  // Search history
+  document.getElementById('search-history').addEventListener('input', debounce(() => renderHistory(), 280));
+  document.getElementById('filter-history-status').addEventListener('change', renderHistory);
+
+  // Select all / bulk pay
+  document.getElementById('btn-select-all').addEventListener('click', () => {
+    const all = state.pending;
+    if (state.selected.size === all.length) {
+      state.selected.clear();
+    } else {
+      all.forEach(c => state.selected.add(c.id));
+    }
+    renderPending();
+    updateBulkBar();
+  });
+  document.getElementById('btn-bulk-pay').addEventListener('click', openBulkPayModal);
+  document.getElementById('bulk-pay-btn').addEventListener('click', openBulkPayModal);
+  document.getElementById('bulk-cancel-btn').addEventListener('click', () => {
+    state.selected.clear();
+    renderPending();
+    updateBulkBar();
+  });
+
+  // Period buttons
+  document.querySelectorAll('.period-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.period-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      state.revDays = parseInt(b.dataset.days);
+      loadRevenue();
+    });
+  });
+
+  // Modal close on overlay
+  document.getElementById('pay-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('pay-modal')) closeModal();
+  });
+}
+
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// ─── Load ─────────────────────────────────────────────────────────────────
+async function loadAll() {
+  document.getElementById('btn-refresh').disabled = true;
+  try {
+    await Promise.all([loadCommissions(), loadRevenueStrip()]);
+    setConnected(true);
+    document.getElementById('last-refresh').textContent = `Last updated ${new Date().toLocaleTimeString()}`;
+  } catch (e) {
+    setConnected(false);
+    showToast('Load failed. Please check your connection and try again.', 'error');
+  }
+  document.getElementById('btn-refresh').disabled = false;
+}
+
+async function loadCommissions() {
+  // Fetch commissions via provider commission endpoint (admin can see all)
+  // We use the monetization revenue endpoint + simulate commission list from admin dashboard
+  const [pendingRes, histRes] = await Promise.all([
+    fetch(`${API}/api/monetization/commissions/provider?status=collected`, {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    }),
+    fetch(`${API}/api/monetization/commissions/provider?status=paid_to_provider`, {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    })
+  ]);
+
+  // Graceful: if endpoint returns data, use it; otherwise show empty state with connect prompt
+  if (pendingRes.ok) {
+    const data = await pendingRes.json();
+    state.pending = data.commissions || [];
+  } else {
+    state.pending = [];
+  }
+  if (histRes.ok) {
+    const data = await histRes.json();
+    state.history = data.commissions || [];
+  } else {
+    state.history = [];
+  }
+
+  renderPending();
+  renderHistory();
+  document.getElementById('tab-badge-pending').textContent = state.pending.length;
+}
+
+async function loadRevenueStrip() {
+  try {
+    const res = await fetch(`${API}/api/monetization/revenue-summary?days=30`, {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (!res.ok) throw new Error('Revenue endpoint error');
+    const data = await res.json();
+    const streams = data.revenue_streams || {};
+    const total = data.total_revenue || 0;
+
+    document.getElementById('rv-total').textContent = sfFmt(total);
+    document.getElementById('rv-commissions').textContent = sfFmt(streams.commissions || 0);
+    document.getElementById('rv-subscriptions').textContent = sfFmt(
+      (streams.subscriptions || 0) + (streams.lead_fees || 0) + (streams.featured_listings || 0)
+    );
+
+    // Pending payout total from state.pending
+    const pendingTotal = state.pending.reduce((s, c) => s + (c.provider_payout || 0), 0);
+    const paidTotal = state.history.reduce((s, c) => s + (c.provider_payout || 0), 0);
+    document.getElementById('rv-pending').textContent = sfFmt(pendingTotal);
+    document.getElementById('rv-pending-count').textContent = `${state.pending.length} commissions`;
+    document.getElementById('rv-paid').textContent = sfFmt(paidTotal);
+  } catch {
+    document.getElementById('rv-total').textContent = '—';
+  }
+}
+
+async function loadRevenue() {
+  document.getElementById('revenue-meta').textContent = 'Loading…';
+  try {
+    const res = await fetch(`${API}/api/admin/analytics/revenue?days=${state.revDays}`, {
+      headers: { 'Authorization': `Bearer ${state.token}` }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    state.revData = data;
+    renderRevenue(data);
+  } catch (e) {
+    document.getElementById('revenue-meta').textContent = 'Failed to load';
+    showToast('Revenue data failed to load.', 'error');
+  }
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────
+function renderPending() {
+  const search = document.getElementById('search-pending').value.toLowerCase();
+  const sort = document.getElementById('filter-pending-sort').value;
+
+  let list = [...state.pending].filter(c =>
+    !search ||
+    String(c.id).includes(search) ||
+    String(c.service_request_id).includes(search) ||
+    String(c.provider_id).includes(search)
+  );
+
+  list.sort((a, b) => {
+    if (sort === 'amount_desc') return b.provider_payout - a.provider_payout;
+    if (sort === 'amount_asc') return a.provider_payout - b.provider_payout;
+    if (sort === 'oldest') return new Date(a.created_at) - new Date(b.created_at);
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+
+  document.getElementById('pending-meta').textContent = `${list.length} pending`;
+
+  if (!list.length) {
+    document.getElementById('pending-tbody').innerHTML = `<tr><td colspan="10">
+      <div class="empty-state"><div class="empty-icon"></div>
+      <div class="empty-msg">No pending payouts</div>
+      <div class="empty-sub">All provider commissions have been paid out</div></div>
+    </td></tr>`;
+    return;
+  }
+
+  document.getElementById('pending-tbody').innerHTML = list.map(c => `
+    <tr class="prow">
+      <td class="check-cell"><input type="checkbox" class="row-chk" data-id="${c.id}" data-amt="${c.provider_payout}" ${state.selected.has(c.id) ? 'checked' : ''} onchange="toggleRow(this)"></td>
+      <td><span class="id-mono">#${c.id}</span></td>
+      <td><a href="job-queue.html" class="id-mono" style="color:var(--orange)">#${c.service_request_id}</a></td>
+      <td style="font-size:12px;color:var(--ink3)">Provider #${c.provider_id}</td>
+      <td><span class="amt">${sfFmt(c.service_amount)}</span></td>
+      <td><span class="amt amt-commission">−${sfFmt(c.commission_amount)}</span> <span style="font-family:var(--mono);font-size:10px;color:var(--ink3)">(${c.commission_rate}%)</span></td>
+      <td><span class="amt amt-payout">${sfFmt(c.provider_payout)}</span></td>
+      <td><span style="font-family:var(--mono);font-size:11px">${c.commission_rate}%</span></td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${fmtDate(c.collected_at || c.created_at)}</td>
+      <td><button class="btn btn-pay btn-sm" onclick="openSinglePayModal(${c.id})">Pay →</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderHistory() {
+  const search = document.getElementById('search-history').value.toLowerCase();
+  const statusFilter = document.getElementById('filter-history-status').value;
+
+  let list = [...state.history].filter(c => {
+    if (statusFilter && c.status !== statusFilter) return false;
+    if (search && !String(c.id).includes(search) && !String(c.provider_id).includes(search) &&
+        !(c.payment_reference || '').toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => new Date(b.paid_to_provider_at || b.updated_at) - new Date(a.paid_to_provider_at || a.updated_at));
+  document.getElementById('history-meta').textContent = `${list.length} payouts`;
+
+  if (!list.length) {
+    document.getElementById('history-tbody').innerHTML = `<tr><td colspan="8">
+      <div class="empty-state"><div class="empty-icon">mail</div>
+      <div class="empty-msg">No payout history yet</div></div>
+    </td></tr>`;
+    return;
+  }
+
+  document.getElementById('history-tbody').innerHTML = list.map(c => `
+    <tr class="prow">
+      <td><span class="id-mono">#${c.id}</span></td>
+      <td><span class="id-mono">#${c.service_request_id}</span></td>
+      <td style="font-size:12px;color:var(--ink3)">Provider #${c.provider_id}</td>
+      <td><span class="amt">${sfFmt(c.service_amount)}</span></td>
+      <td><span class="amt amt-payout">${sfFmt(c.provider_payout)}</span></td>
+      <td>${statusBadge(c.status)}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${c.payment_reference || '—'}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${c.paid_to_provider_at ? fmtDate(c.paid_to_provider_at) : '—'}</td>
+    </tr>
+  `).join('');
+}
+
+function renderRevenue(data) {
+  const days = data.revenue_by_day || [];
+  const streams = data.revenue_by_service || [];
+
+  // Stream rows
+  const total = streams.reduce((s, r) => s + r.revenue, 0);
+  document.getElementById('stream-rows').innerHTML = [
+    ...streams.map(r => `<div class="bk-row"><span>${formatService(r.service_type)}</span><span class="bk-val">${sfFmt(r.revenue)} <span style="color:var(--ink3);font-size:10px">(${r.count})</span></span></div>`),
+    `<div class="bk-row total"><span>Total</span><span class="bk-val">${sfFmt(total)}</span></div>`
+  ].join('') || '<div style="color:var(--ink3);font-size:12px;padding:8px 0">No data for period</div>';
+
+  // Commission rows
+  const commTotal = days.reduce((s, d) => s + d.revenue, 0);
+  const txnTotal = days.reduce((s, d) => s + d.transactions, 0);
+  document.getElementById('commission-rows').innerHTML = `
+    <div class="bk-row"><span>Total Revenue</span><span class="bk-val">${sfFmt(commTotal)}</span></div>
+    <div class="bk-row"><span>Transactions</span><span class="bk-val">${txnTotal}</span></div>
+    <div class="bk-row"><span>Avg per Transaction</span><span class="bk-val">${txnTotal ? sfFmt(commTotal / txnTotal) : '—'}</span></div>
+    <div class="bk-row total"><span>Period</span><span class="bk-val">${state.revDays}d</span></div>
+  `;
+
+  // Daily table
+  document.getElementById('revenue-meta').textContent = `${days.length} days`;
+  document.getElementById('revenue-tbody').innerHTML = [...days].reverse().map(d => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:12px">${d.date}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--ink3)">${d.transactions}</td>
+      <td><span class="amt">${sfFmt(d.revenue)}</span></td>
+    </tr>
+  `).join('') || '<tr><td colspan="3" style="padding:24px;text-align:center;color:var(--ink3)">No revenue data</td></tr>';
+}
+
+// ─── Selection ────────────────────────────────────────────────────────────
+function toggleRow(chk) {
+  const id = parseInt(chk.dataset.id);
+  if (chk.checked) state.selected.add(id); else state.selected.delete(id);
+  updateBulkBar();
+}
+function toggleSelectAll(chk) {
+  state.pending.forEach(c => chk.checked ? state.selected.add(c.id) : state.selected.delete(c.id));
+  renderPending();
+  updateBulkBar();
+}
+function updateBulkBar() {
+  const bar = document.getElementById('bulk-bar');
+  const bulkBtn = document.getElementById('btn-bulk-pay');
+  const n = state.selected.size;
+  bar.classList.toggle('show', n > 0);
+  bulkBtn.disabled = n === 0;
+  document.getElementById('bulk-count').textContent = `${n} selected`;
+  const total = state.pending.filter(c => state.selected.has(c.id)).reduce((s, c) => s + c.provider_payout, 0);
+  document.getElementById('bulk-total-amt').textContent = sfFmt(total);
+}
+
+// ─── Payout Modal ─────────────────────────────────────────────────────────
+function openSinglePayModal(id) {
+  state.payingIds = [id];
+  const c = state.pending.find(x => x.id === id);
+  document.getElementById('modal-title').textContent = `Pay Out Commission #${id}`;
+  document.getElementById('modal-summary').innerHTML = `
+    <div class="summary-row"><span>Provider</span><span>#${c.provider_id}</span></div>
+    <div class="summary-row"><span>Job #${c.service_request_id}</span><span>${sfFmt(c.service_amount)}</span></div>
+    <div class="summary-row"><span>Platform Commission (${c.commission_rate}%)</span><span style="color:var(--orange)">−${sfFmt(c.commission_amount)}</span></div>
+    <div class="summary-row total"><span>Provider Receives</span><span style="color:#1E3A8A">${sfFmt(c.provider_payout)}</span></div>
+  `;
+  document.getElementById('pay-reference').value = '';
+  document.getElementById('pay-notes').value = '';
+  document.getElementById('pay-modal').classList.add('open');
+}
+
+function openBulkPayModal() {
+  const ids = [...state.selected];
+  state.payingIds = ids;
+  const commissions = state.pending.filter(c => ids.includes(c.id));
+  const total = commissions.reduce((s, c) => s + c.provider_payout, 0);
+  const totalCommission = commissions.reduce((s, c) => s + c.commission_amount, 0);
+
+  document.getElementById('modal-title').textContent = `Bulk Payout — ${ids.length} Commissions`;
+  document.getElementById('modal-summary').innerHTML = `
+    <div class="summary-row"><span>Commissions</span><span>${ids.length}</span></div>
+    <div class="summary-row"><span>Providers Involved</span><span>${new Set(commissions.map(c => c.provider_id)).size}</span></div>
+    <div class="summary-row"><span>Platform Keeps</span><span style="color:var(--orange)">${sfFmt(totalCommission)}</span></div>
+    <div class="summary-row total"><span>Total to Pay Out</span><span style="color:#1E3A8A">${sfFmt(total)}</span></div>
+  `;
+  document.getElementById('pay-reference').value = '';
+  document.getElementById('pay-notes').value = '';
+  document.getElementById('pay-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('pay-modal').classList.remove('open'); }
+
+async function confirmPayout() {
+  const method = document.getElementById('pay-method').value;
+  const reference = document.getElementById('pay-reference').value.trim();
+  const notes = document.getElementById('pay-notes').value.trim();
+
+  if (!reference) { showToast('Please enter a payment reference', 'error'); return; }
+
+  const btn = document.getElementById('confirm-pay-btn');
+  btn.disabled = true;
+  btn.textContent = 'Processing…';
+
+  let successCount = 0, failCount = 0;
+
+  for (const id of state.payingIds) {
+    try {
+      const res = await fetch(`${API}/api/monetization/commissions/${id}/mark-paid`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${state.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payment_method: method, payment_reference: reference, notes })
+      });
+
+      if (res.ok) {
+        successCount++;
+        // Move from pending to history locally
+        const idx = state.pending.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          const [moved] = state.pending.splice(idx, 1);
+          moved.status = 'paid_to_provider';
+          moved.payment_reference = reference;
+          moved.paid_to_provider_at = new Date().toISOString();
+          state.history.unshift(moved);
+        }
+      } else {
+        failCount++;
+      }
+    } catch {
+      failCount++;
+    }
+  }
+
+  state.selected.clear();
+  closeModal();
+  renderPending();
+  renderHistory();
+  updateBulkBar();
+  document.getElementById('tab-badge-pending').textContent = state.pending.length;
+
+  btn.disabled = false;
+  btn.textContent = 'attach_money Confirm Payout';
+
+  if (successCount > 0) showToast(` ${successCount} payout(s) processed${failCount ? `, ${failCount} failed` : ''}`, failCount ? 'info' : 'success');
+  else showToast('All payouts failed — check API connection', 'error');
+  loadRevenueStrip();
+}
+
+// ─── Export ───────────────────────────────────────────────────────────────
+function exportCSV() {
+  const headers = ['ID','Job #','Provider','Service Amount','Commission','Payout','Rate','Status','Created'];
+  const rows = [...state.pending, ...state.history].map(c => [
+    c.id, c.service_request_id, c.provider_id, c.service_amount,
+    c.commission_amount, c.provider_payout, c.commission_rate + '%', c.status, c.created_at
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `swiftfix-payouts-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('CSV exported', 'success');
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────
+function statusBadge(s) {
+  const map = { pending:'<span class="material-symbols-outlined" style="font-size:inherit;vertical-align:middle">schedule</span> Pending', collected:'circle Collected', paid_to_provider:' Paid', disputed:'cancel Disputed' };
+  return `<span class="badge badge-${s}">${map[s] || s}</span>`;
+}
+function formatService(s) { return (s||'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||'—'; }
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' });
+}
+function sfFmt(n) {
+  if (typeof window.SFLocale !== 'undefined') return window.SFLocale.format(n);
+  return '₱' + Number(n||0).toLocaleString('en-PH', { minimumFractionDigits: 2 });
+}
+function setConnected(ok) {
+  document.getElementById('conn-dot').className = 'conn-dot' + (ok ? ' live' : '');
+  document.getElementById('conn-label').textContent = ok ? 'Connected' : 'Offline';
+}
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.className = `toast toast-${type} show`;
+  t.textContent = msg;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

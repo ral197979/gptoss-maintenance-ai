@@ -150,8 +150,21 @@
 ## [DONE] 148. Fix customer-dashboard.js XSS — b.service_type injected raw into onclick URL attributes (2 instances), now uses encodeURIComponent()
 ## [DONE] 149. Fix index.js XSS — s.icon (3 instances), s.subcategory/s.category (4 instances) injected into innerHTML without h() escape
 ## [DONE] 150. Fix config.py DesktopConfig hardcoded fallback secret key — replaced with os.urandom(32).hex() for safe random generation
-## [DEFERRED] 151. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
-## [DEFERRED] 152. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 153. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 154. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 155. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 151. Fix e.message info leakage in oauth.js — 4 showSocialError(e.message) calls replaced with generic messages
+## [DONE] 152. Fix e.message info leakage in video-call.js — err.message in showToast replaced with generic message
+## [DONE] 153. Fix e.message info leakage in index.js — 2 showToast(e.message) calls in login/register replaced with generic messages
+## [DONE] 154. Fix e.message info leakage in booking.js — e.message in payment setup showToast replaced with generic message
+## [DONE] 155. Fix e.message info leakage in owner-kpi.js — 2 e.message leaks (connection toast, demo banner) replaced with generic messages
+## [DONE] 156. Fix e.message info leakage in analytics.js — err.message in demo banner replaced with generic message
+## [DONE] 157. Fix e.message info leakage in payout-management.html — 2 showToast(e.message) calls replaced with generic messages
+## [DONE] 158. Fix e.message info leakage in card-payment.html — e.message in showToast replaced with generic message
+## [DONE] 159. Add @require_auth to fleet.py dashboard + 3 report routes (compliance, fuel-analysis, utilization)
+## [DONE] 160. Add @require_auth to inventory.py dashboard + 2 report routes (low-stock, valuation)
+## [DONE] 161. Add @require_auth to staffing.py stats route
+## [DONE] 162. Add Authorization headers to inventory-management.html apiFetch — was sending unauthenticated requests to protected endpoints
+## [DONE] 163. Add Authorization headers to fleet-management.html apiFetch — was sending unauthenticated requests to protected endpoints
+## [DEFERRED] 164. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 165. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 166. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 167. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 168. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

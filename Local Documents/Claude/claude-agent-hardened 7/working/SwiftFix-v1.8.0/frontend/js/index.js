@@ -400,7 +400,7 @@ async function doLogin() {
     updateGreeting();
     showToast(`Welcome back, ${state.user.full_name?.split(' ')[0] || 'there'}! `);
   } catch(e) {
-    showToast('Login failed: ' + e.message);
+    showToast('Login failed. Please check your credentials and try again.');
   } finally {
     btn.disabled = false; btn.textContent = 'Sign In';
   }
@@ -432,7 +432,7 @@ async function doRegister() {
     updateGreeting();
     showToast(`Welcome to SwiftFix, ${name.split(' ')[0]}!`);
   } catch(e) {
-    showToast('Registration failed: ' + e.message);
+    showToast('Registration failed. Please try again.');
   } finally {
     btn.disabled = false; btn.textContent = 'Create Account';
   }

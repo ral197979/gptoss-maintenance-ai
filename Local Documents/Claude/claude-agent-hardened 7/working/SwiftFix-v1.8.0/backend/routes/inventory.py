@@ -33,6 +33,7 @@ def gen_st_number():
 # ─── DASHBOARD ──────────────────────────────────────────────────────────────
 
 @inventory_bp.route('/dashboard', methods=['GET'])
+@require_auth
 def get_dashboard():
     total_items = InventoryItem.query.filter_by(is_active=True).count()
     out_of_stock = InventoryItem.query.filter_by(is_active=True).filter(
@@ -674,6 +675,7 @@ def finalize_stocktake(session_id):
 # ─── REPORTS ─────────────────────────────────────────────────────────────────
 
 @inventory_bp.route('/reports/low-stock', methods=['GET'])
+@require_auth
 def report_low_stock():
     items = InventoryItem.query.filter_by(is_active=True).filter(
         InventoryItem.quantity_on_hand <= InventoryItem.reorder_point
@@ -682,6 +684,7 @@ def report_low_stock():
 
 
 @inventory_bp.route('/reports/valuation', methods=['GET'])
+@require_auth
 def report_valuation():
     items = InventoryItem.query.filter_by(is_active=True).all()
     total_value = sum(i.total_value for i in items)

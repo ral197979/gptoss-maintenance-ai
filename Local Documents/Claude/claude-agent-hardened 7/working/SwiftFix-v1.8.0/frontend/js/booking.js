@@ -734,7 +734,7 @@ async function initiatePayMongoRedirect(bookingId, method) {
       throw new Error(data.error || 'Could not create payment source');
     }
   } catch(e) {
-    showToast(`Payment setup failed: ${e.message}`);
+    showToast('Payment setup failed. Please try again.');
     showConfirmation(bookingId, method, /* demoMode */ true);
   }
 }
