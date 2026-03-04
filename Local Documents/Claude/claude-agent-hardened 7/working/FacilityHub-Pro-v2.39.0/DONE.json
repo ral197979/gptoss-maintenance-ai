@@ -1,19 +1,17 @@
 {
   "status": "done",
-  "version": "2.52.0",
+  "version": "2.53.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 4.16s, zero errors",
+    "Frontend build: 3.57s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "IoT PATCH: express-validator for status enum, thresholds numeric, location length",
-    "Warranties PATCH: express-validator for type/coverage length, cost >= 0, end_date ISO 8601",
-    "Leases PATCH: express-validator for tenant length, rent/sqft >= 0, dates, notes/escalation length",
-    "Capital PATCH: express-validator for name/description length, priority/risk_level enum, budget/spent >= 0, progress 0-100",
-    "IoT list view: table rows now keyboard-navigable with role=button, tabIndex, aria-label, onKeyDown"
+    "Users POST: express-validator for name/email/password/role",
+    "Users PATCH: express-validator for name/email/role/password/is_active",
+    "Table cell a11y: 6 pages now have keyboard-accessible identifier cells (role=button, tabIndex, onKeyDown)"
   ]
 }

@@ -1,3 +1,16 @@
+## [2.53.0] — 2026-03-04 — Users Validation & Table Cell Keyboard Access
+
+### Security
+
+- **Users POST validation** — Added express-validator to POST `/api/users`: `name` required (max 200 chars), `email` must be valid format, `password` must be 8-128 chars, `role` validated against enum (admin/facility_manager/operations_manager/technician/staff/viewer). Replaces manual `if (!name || !email || !password)` check.
+- **Users PATCH validation** — Added express-validator to PATCH `/api/users/:id`: all fields optional with same validators as POST, plus `is_active` must be boolean.
+
+### Accessibility
+
+- **Table cell keyboard access** — Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` (Enter/Space) to clickable identifier cells in table rows across 6 pages (Assets, WorkOrders, Leases, Warranties, ServiceRequests, Keys). Keyboard users can now Tab to and activate row identifier links.
+
+---
+
 ## [2.52.0] — 2026-03-04 — Extended Routes PATCH Validation & IoT List Accessibility
 
 ### Security

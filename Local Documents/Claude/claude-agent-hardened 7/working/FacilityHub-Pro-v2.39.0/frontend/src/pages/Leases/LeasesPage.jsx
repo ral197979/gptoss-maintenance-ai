@@ -334,7 +334,8 @@ export default function LeasesPage() {
                 const expired = d !== null && d < 0;
                 return (
                   <tr key={l.id} className={`hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors ${urgent?'bg-amber-50/20 dark:bg-amber-900/5':expired?'bg-red-50/20 dark:bg-red-900/5':''}`}>
-                    <td className="px-4 py-3 cursor-pointer" onClick={()=>setSelected(l)}>
+                    <td className="px-4 py-3 cursor-pointer" role="button" tabIndex={0} aria-label={`View lease ${l.ls_number}`}
+                      onClick={()=>setSelected(l)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(l);}}}>
                       <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{l.ls_number}</span>
                     </td>
                     <td className="px-4 py-3 cursor-pointer" onClick={()=>setSelected(l)}>

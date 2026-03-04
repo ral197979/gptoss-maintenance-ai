@@ -286,7 +286,8 @@ export default function WarrantiesPage() {
                 const badge=statusBadge(d);
                 return (
                   <tr key={w.id} className={`hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors ${d!==null&&d<0?'opacity-60':d!==null&&d<=90?'bg-amber-50/20 dark:bg-amber-900/5':''}`}>
-                    <td className="px-4 py-3 font-mono text-xs font-bold text-blue-600 dark:text-blue-400 cursor-pointer" onClick={()=>setSelected(w)}>{w.warranty_number||'—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs font-bold text-blue-600 dark:text-blue-400 cursor-pointer" role="button" tabIndex={0} aria-label={`View warranty ${w.warranty_number||''}`}
+                      onClick={()=>setSelected(w)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(w);}}}>{w.warranty_number||'—'}</td>
                     <td className="px-4 py-3 cursor-pointer" onClick={()=>setSelected(w)}>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">{w.asset_name}</p>
                     </td>

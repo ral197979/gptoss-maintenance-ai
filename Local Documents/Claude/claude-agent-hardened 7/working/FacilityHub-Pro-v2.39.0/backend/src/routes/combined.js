@@ -469,11 +469,16 @@ usersRouter.get('/', requireRole('admin','facility_manager'), async (req, res, n
   } catch(err) { next(err); }
 });
 
-usersRouter.post('/', requireRole('admin'), async (req, res, next) => {
+usersRouter.post('/', requireRole('admin'), [
+  body('name').notEmpty().trim().isLength({ max: 200 }).withMessage('Name required (max 200 chars)'),
+  body('email').notEmpty().isEmail().normalizeEmail().withMessage('Valid email required'),
+  body('password').notEmpty().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters'),
+  body('role').optional().isIn(['admin','facility_manager','operations_manager','technician','staff','viewer']).withMessage('Invalid role'),
+], async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { name, email, role, password } = req.body;
-    if (!name || !email || !password) return res.status(400).json({ error: 'name, email, and password required' });
-    if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
     // Seat limit is enforced by requireSeatAvailable middleware — callers should add it
     const hash = await bcrypt.hash(password, 12);
     const { rows } = await query(
@@ -488,8 +493,16 @@ usersRouter.post('/', requireRole('admin'), async (req, res, next) => {
   }
 });
 
-usersRouter.patch('/:id', requireRole('admin'), async (req, res, next) => {
+usersRouter.patch('/:id', requireRole('admin'), [
+  body('name').optional().trim().isLength({ min: 1, max: 200 }).withMessage('Name must be 1-200 chars'),
+  body('email').optional().isEmail().normalizeEmail().withMessage('Invalid email'),
+  body('role').optional().isIn(['admin','facility_manager','operations_manager','technician','staff','viewer']).withMessage('Invalid role'),
+  body('password').optional().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters'),
+  body('is_active').optional().isBoolean().withMessage('is_active must be boolean'),
+], async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     // Prevent admin from modifying users outside their org
     const { rows: check } = await query('SELECT id FROM users WHERE id=$1 AND organization_id=$2', [req.params.id, req.orgId]);
     if (!check.length) return res.status(404).json({ error: 'User not found' });

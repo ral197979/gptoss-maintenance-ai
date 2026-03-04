@@ -551,7 +551,8 @@ export default function AssetsPage() {
                       <input type="checkbox" checked={bulkSelected.has(a.id)}
                         onChange={() => toggleBulk(a.id)} className="rounded border-gray-300" />
                     </td>
-                    <td className="px-4 py-3 cursor-pointer" onClick={() => setSelected(a)}>
+                    <td className="px-4 py-3 cursor-pointer" role="button" tabIndex={0} aria-label={`View asset ${a.asset_tag}`}
+                      onClick={() => setSelected(a)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(a);}}}>
                       <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{a.asset_tag}</span>
                     </td>
                     <td className="px-4 py-3 cursor-pointer" onClick={() => setSelected(a)}>

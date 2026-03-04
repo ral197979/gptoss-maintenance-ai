@@ -1,56 +1,42 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.52.0
+# BUILD_REPORT.md — FacilityHub Pro v2.53.0
 
 ## Summary
 
-Fourteenth iteration: Express-validator on all 4 PATCH routes in extended.js (IoT, warranties, leases, capital projects) and IoT list view table row keyboard accessibility.
+Fifteenth iteration: Users POST/PATCH express-validator and clickable table cell keyboard accessibility across 6 pages.
 
 ---
 
 ## What Changed
 
-### Backend Validation — IoT PATCH
+### Backend Validation — Users POST
 
 | Field | Validation | File |
 |-------|-----------|------|
-| `status` | `isIn(['online','offline','warning'])` | `extended.js` |
-| `threshold_high`, `threshold_low` | `isFloat()` | `extended.js` |
-| `location` | `trim().isLength({ max: 200 })` | `extended.js` |
+| `name` | `notEmpty().trim().isLength({ max: 200 })` | `combined.js` |
+| `email` | `notEmpty().isEmail().normalizeEmail()` | `combined.js` |
+| `password` | `notEmpty().isLength({ min: 8, max: 128 })` | `combined.js` |
+| `role` | `isIn([6 roles])` | `combined.js` |
 
-### Backend Validation — Warranties PATCH
-
-| Field | Validation | File |
-|-------|-----------|------|
-| `type` | `trim().isLength({ max: 100 })` | `extended.js` |
-| `coverage` | `trim().isLength({ max: 200 })` | `extended.js` |
-| `cost` | `isFloat({ min: 0 })` | `extended.js` |
-| `end_date` | `isISO8601()` | `extended.js` |
-
-### Backend Validation — Leases PATCH
+### Backend Validation — Users PATCH
 
 | Field | Validation | File |
 |-------|-----------|------|
-| `tenant` | `trim().isLength({ max: 200 })` | `extended.js` |
-| `monthly_rent`, `sqft` | `isFloat({ min: 0 })` | `extended.js` |
-| `end_date` | `isISO8601()` | `extended.js` |
-| `notes` | `trim().isLength({ max: 2000 })` | `extended.js` |
-| `escalation` | `trim().isLength({ max: 500 })` | `extended.js` |
+| `name` | `optional().trim().isLength({ min: 1, max: 200 })` | `combined.js` |
+| `email` | `optional().isEmail().normalizeEmail()` | `combined.js` |
+| `role` | `optional().isIn([6 roles])` | `combined.js` |
+| `password` | `optional().isLength({ min: 8, max: 128 })` | `combined.js` |
+| `is_active` | `optional().isBoolean()` | `combined.js` |
 
-### Backend Validation — Capital Projects PATCH
+### Accessibility — Clickable Table Cells (6 pages)
 
-| Field | Validation | File |
-|-------|-----------|------|
-| `name` | `trim().isLength({ max: 200 })` | `extended.js` |
-| `description` | `trim().isLength({ max: 2000 })` | `extended.js` |
-| `priority` | `isIn(['low','medium','high','critical'])` | `extended.js` |
-| `budget`, `spent` | `isFloat({ min: 0 })` | `extended.js` |
-| `progress` | `isInt({ min: 0, max: 100 })` | `extended.js` |
-| `risk_level` | `isIn(['low','medium','high'])` | `extended.js` |
-
-### Accessibility — IoT List View
-
-| Change | File |
-|--------|------|
-| Added `role="button"`, `tabIndex={0}`, `aria-label`, `onKeyDown` to table rows | `IoTPage.jsx` |
+| Page | Cell | aria-label |
+|------|------|------------|
+| AssetsPage | Asset tag | `View asset {tag}` |
+| WorkOrdersPage | WO number | `View work order {number}` |
+| LeasesPage | Lease number | `View lease {number}` |
+| WarrantiesPage | Warranty number | `View warranty {number}` |
+| ServiceRequestsPage | SR number | `View request {number}` |
+| KeysPage | Key ID | `View key {id}` |
 
 ---
 
@@ -58,7 +44,7 @@ Fourteenth iteration: Express-validator on all 4 PATCH routes in extended.js (Io
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (4.16s, zero errors) |
+| Frontend build | Pass (3.57s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

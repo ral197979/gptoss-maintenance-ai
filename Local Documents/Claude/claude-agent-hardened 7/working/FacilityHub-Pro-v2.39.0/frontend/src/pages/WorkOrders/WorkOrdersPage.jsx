@@ -623,7 +623,8 @@ export default function WorkOrdersPage() {
                       <input type="checkbox" checked={bulkSelected.has(wo.id)}
                         onChange={() => toggleBulk(wo.id)} className="rounded border-gray-300"/>
                     </td>
-                    <td className="px-4 py-3 cursor-pointer" onClick={() => setSelected(wo)}>
+                    <td className="px-4 py-3 cursor-pointer" role="button" tabIndex={0} aria-label={`View work order ${wo.wo_number}`}
+                      onClick={() => setSelected(wo)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(wo);}}}>
                       <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{wo.wo_number}</span>
                     </td>
                     <td className="px-4 py-3 cursor-pointer max-w-[180px]" onClick={() => setSelected(wo)}>

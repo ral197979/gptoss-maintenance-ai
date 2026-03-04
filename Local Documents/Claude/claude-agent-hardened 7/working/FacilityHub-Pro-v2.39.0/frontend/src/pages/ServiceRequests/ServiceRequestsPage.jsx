@@ -347,7 +347,8 @@ export default function ServiceRequestsPage() {
               ) : srs.map(sr=>(
                 <tr key={sr.id}
                   className={`hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors ${sr.priority==='emergency'?'bg-red-50/30 dark:bg-red-900/10':''}`}>
-                  <td className="px-4 py-3 cursor-pointer" onClick={()=>setSelected(sr)}>
+                  <td className="px-4 py-3 cursor-pointer" role="button" tabIndex={0} aria-label={`View request ${sr.sr_number}`}
+                    onClick={()=>setSelected(sr)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(sr);}}}>
                     <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{sr.sr_number}</span>
                     {sr.priority==='emergency' && <span className="ml-1.5 text-[10px] font-bold text-red-600 bg-red-100 dark:bg-red-900/40 px-1.5 py-0.5 rounded">EMERGENCY</span>}
                   </td>

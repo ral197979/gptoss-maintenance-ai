@@ -391,7 +391,8 @@ export default function KeysPage() {
                 </td></tr>
               ) : keys.map(k => (
                 <tr key={k.id} className={`hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors ${k.status==='lost'?'bg-red-50/20 dark:bg-red-900/5':''}`}>
-                  <td className="px-4 py-3 cursor-pointer" onClick={()=>setSelected(k)}>
+                  <td className="px-4 py-3 cursor-pointer" role="button" tabIndex={0} aria-label={`View key ${k.key_id}`}
+                    onClick={()=>setSelected(k)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(k);}}}>
                     <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{k.key_id}</span>
                   </td>
                   <td className="px-4 py-3 cursor-pointer" onClick={()=>setSelected(k)}>
