@@ -47,8 +47,12 @@
 ## [DONE] 45. Remove dead MongoDB ObjectId shim from tracking_routes.py — never used, PostgreSQL only
 ## [DONE] 46. Fix navigation.py self._calculate_eta crash — was calling self.method on a standalone function
 ## [DONE] 47. Fix navigation.py contact_provider stub — now persists messages to Message model instead of returning fake success
-## [DEFERRED] 48. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 49. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 50. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 51. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 52. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 48. Fix features.py broken current_user param pattern — 13 route functions accepted current_user param that @require_auth never passes (same bug as notifications_enhanced.py)
+## [DONE] 49. Add @require_auth to booking_inventory.py write endpoints — 5 POST/DELETE routes (upsert, delete, reserve, consume, return) had no authentication
+## [DONE] 50. Fix admin-ops.js XSS — innerHTML interpolated state.apiUrl, state.adminUser, label, val without escaping; now wrapped in h()
+## [DONE] 51. Fix regional_pricing.py input validation — lat/lon/years_experience accepted arbitrary types; now validated with float() conversion
+## [DEFERRED] 52. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 53. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 54. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 55. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 56. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

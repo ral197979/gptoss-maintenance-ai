@@ -1,19 +1,16 @@
 {
   "status": "done",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "S-09: Added @require_auth to 4 video.py write endpoints (rooms, signal, end, heartbeat)",
-    "S-10: Added @require_auth to ads.py POST /click/<id>/convert",
-    "S-11: Added rate limiting (12/min) to tracking_routes.py location updates",
-    "Fixed notifications_enhanced.py TypeError — 4 routes had wrong function signature",
-    "Fixed navigation.py self._calculate_eta NameError crash",
-    "Fixed navigation.py contact_provider stub — now persists via Message model",
-    "Removed dead MongoDB ObjectId shim from tracking_routes.py",
-    "47 improvements done, 5 deferred"
+    "S-12: Fixed features.py — 13 routes had broken current_user param causing TypeError on every call",
+    "S-13: Added @require_auth to 5 booking_inventory.py write endpoints (requirements, reserve, consume, return)",
+    "S-14: Fixed admin-ops.js XSS — innerHTML with unescaped user data now wrapped in h()",
+    "Fixed regional_pricing.py — lat/lon/years_experience type validation with float() conversion",
+    "51 improvements done, 5 deferred"
   ]
 }

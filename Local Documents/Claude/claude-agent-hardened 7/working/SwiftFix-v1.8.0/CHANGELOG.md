@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.12.0] — 2026-03-04
+
+### Security
+- **S-12:** Fixed `features.py` broken auth pattern — all 13 route functions accepted a `current_user` positional parameter that `@require_auth` never passes, causing every call to crash with TypeError. Replaced with `_current_user_for_route()` helper.
+- **S-13:** Added `@require_auth` to 5 write endpoints in `booking_inventory.py` — `POST /requirements`, `DELETE /requirements/<id>`, `POST /reserve`, `POST /consume`, `POST /return` were fully unauthenticated.
+- **S-14:** Fixed XSS in `admin-ops.js` — `state.apiUrl`, `state.adminUser`, health check `label`, and `val` were interpolated into `innerHTML` without escaping. Now wrapped in `h()` HTML escape function.
+
+### Fixed
+- **regional_pricing.py input validation:** `latitude`, `longitude`, and `years_experience` fields on `/detect-region` and `/calculate-task-price` endpoints now validated with `float()` conversion. Previously accepted arbitrary types silently.
+
 ## [1.11.0] — 2026-03-04
 
 ### Security
