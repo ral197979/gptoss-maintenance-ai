@@ -1,82 +1,63 @@
-# SwiftFix v1.10.0 — Build Report
+# SwiftFix v1.11.0 — Build Report
 
 ## Summary
 
-Input validation, SQL injection fixes, search DoS prevention, and UX transparency improvements across 14 files.
+Security hardening of video, ads, and tracking routes; runtime crash fixes in notifications and navigation modules; dead code removal.
 
 ## Changes
 
-### S-05 — Fix SQL Injection in retention.py
+### S-09 — Add Auth to Video Signaling Routes (CRITICAL)
 
-**Problem:** `archived_at = '{now}'` used raw Python string interpolation inside a `text()` SQL statement, allowing potential SQL injection if the `now` value were ever tainted.
+**Problem:** All 4 write endpoints in `video.py` (`POST /rooms`, `POST /signal`, `PUT /end`, `POST /heartbeat`) had no `@require_auth` decorator. Any anonymous user could create video rooms, send signaling messages, end active calls, or keep rooms alive indefinitely.
 
-**Fix:** Replaced with `:now` bind parameter and added `"now": now` to the params dict.
+**Fix:** Added `from backend.middleware.auth import require_auth` and `@require_auth` to all 4 endpoints. GET endpoints (room info, signal polling) left accessible for peer joining flow.
 
-### S-06 — Fix QuickBooks SOQL Injection in invoicing.py
+### S-10 — Add Auth to Ad Conversion Marking
 
-**Problem:** `PrimaryEmailAddr = '{customer_info['email']}'` in the QuickBooks API query string had no escaping. A customer email containing single quotes could break or manipulate the SOQL query.
+**Problem:** `POST /ads/click/<id>/convert` had no authentication. Anyone could mark ad clicks as converted, poisoning conversion metrics and ad performance analytics.
 
-**Fix:** Escape single quotes in the email value before interpolation.
+**Fix:** Added `@require_auth` decorator.
 
-### S-07 — Add @require_auth to POST /reviews/<id>/respond
+### S-11 — Rate Limit GPS Location Updates
 
-**Problem:** The `respond_to_review` endpoint relied on an internal `_get_current_provider()` function imported from `providers_enhanced.py` instead of the canonical `@require_auth` JWT middleware. This bypassed standard auth logging/rate limiting.
+**Problem:** `POST /tracking/provider/<id>/update` is called every 5 seconds per provider. No rate limiting meant a malicious provider (or bot) could flood the endpoint with location updates, causing database strain.
 
-**Fix:** Added `@require_auth` decorator and replaced the internal import with a direct `Provider.query.filter_by(user_id=g.user_id)` lookup.
+**Fix:** Added `@limiter.limit("12 per minute")` — allows normal 5-second intervals while preventing abuse.
 
-### S-08 — Cap LIKE Search Inputs at 200 Characters
+### Fix notifications_enhanced.py TypeError
 
-**Problem:** 16 `.ilike(f'%{user_input}%')` calls across `search.py`, `admin.py`, `inventory.py`, `staffing.py` accepted unbounded input. While ORM parameterization prevents SQL injection, extremely long strings degrade query performance (LIKE DoS).
+**Problem:** All 4 route functions accepted `current_user` as a positional parameter, but `@require_auth` only populates `g.user_id` and never passes a User object. Every call to these endpoints would crash with a TypeError.
 
-**Fix:** Truncated all text search parameters to 200 characters at extraction point. Also added missing `per_page` cap (100) on admin provider listing.
+**Fix:** Removed the `current_user` parameter from all 4 functions. Each now calls `_current_user_for_route()` (already defined in the file) to look up the User from `g.user_id`.
 
-### Input Validation — PUT /auth/me
+### Fix navigation.py Runtime Crash
 
-**Problem:** `request.get_json()` returning `None` caused TypeError on line 210. No type or length validation on `full_name`, `phone`, `default_location`.
+**Problem:** Line 63 called `self._calculate_eta()` but `_calculate_eta` is a standalone function, not a class method. This caused a `NameError` crash whenever a customer viewed provider navigation.
 
-**Fix:** Added null-safety guard, string type check, and 200-char length cap on all three fields.
+**Fix:** Changed to `_calculate_eta()`.
 
-### Input Validation — POST /reviews/submit
+### Fix navigation.py Contact Provider Stub
 
-**Problem:** Same null-safety issue. No range validation on `rating` field. No validation on sub-ratings or text fields.
+**Problem:** `POST /request/<id>/contact-provider` accepted a message and returned "Message sent to provider" without actually sending or persisting anything. Users believed their message was delivered.
 
-**Fix:** Added null-safety guard, integer 1-5 range validation on `rating` and all four sub-ratings, string type + 2000-char cap on `title` and `comment`.
+**Fix:** Now attempts to persist via the `Message` model. Returns `delivered: true` on success or `delivered: false` with "Message queued (delivery pending)" if the model isn't available.
 
-### Input Validation — POST /reviews/<id>/respond
+### Remove Dead ObjectId Shim
 
-**Fix:** Added null-safety guard, string type check, and 2000-char cap on response text.
+**Problem:** `tracking_routes.py` contained a 7-line MongoDB `ObjectId` shim (with bson import fallback) that was never called anywhere in the file. The app uses PostgreSQL/SQLAlchemy only.
 
-### sendMessage() Error Handling
-
-**Problem:** `customer-dashboard.js` `sendMessage()` wrapped the API call in a `try/catch(_){}` that silently discarded all failures. Users had no way to know their message wasn't delivered.
-
-**Fix:** Check `res.ok` and show a toast on failure. Catch block now shows "Unable to send message" toast.
-
-### Demo Mode Transparency
-
-**Problem:** 6 JS files silently fell back to hardcoded demo data when APIs were unreachable, with no visible indicator. Users couldn't distinguish real data from demo data.
-
-**Fix:** Added `_showDemoBanner()` to all demo fallback paths in `provider-profile.js`, `provider-search.js`, `booking.js`, `customer-dashboard.js`, `my-assets.js`, `asset-passport.js`. Banner is a sticky blue bar at the top: "DEMO MODE — Showing sample data (API unavailable)".
+**Fix:** Removed the entire shim block.
 
 ## Files Modified
 
-- `backend/routes/auth.py` — input validation on PUT /me
-- `backend/routes/reviews.py` — input validation on /submit and /respond + @require_auth
-- `backend/services/retention.py` — SQL bind parameter fix
-- `backend/invoicing.py` — QuickBooks query escaping
-- `backend/routes/search.py` — search length caps
-- `backend/routes/admin.py` — search length caps + per_page cap
-- `backend/routes/inventory.py` — search length cap + per_page cap
-- `backend/routes/staffing.py` — city search length cap
-- `frontend/js/customer-dashboard.js` — sendMessage error handling + demo banner
-- `frontend/js/provider-profile.js` — demo banner
-- `frontend/js/provider-search.js` — demo banner
-- `frontend/js/booking.js` — demo banner
-- `frontend/js/my-assets.js` — demo banner
-- `frontend/js/asset-passport.js` — demo banner
+- `backend/routes/video.py` — `@require_auth` on 4 write endpoints
+- `backend/routes/ads.py` — `@require_auth` on conversion endpoint
+- `backend/routes/notifications_enhanced.py` — fixed 4 broken function signatures
+- `backend/routes/tracking_routes.py` — rate limiting + dead code removal
+- `backend/routes/navigation.py` — crash fix + stub replacement + null-safety
 
 ## Verification
 
 - All modified Python files pass `py_compile`
-- All modified JS files pass `node --check`
 - No new dependencies introduced
+- No JS files modified in this iteration

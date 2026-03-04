@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.11.0] — 2026-03-04
+
+### Security
+- **S-09:** Added `@require_auth` to all 4 video signaling endpoints in `video.py` — `POST /rooms`, `POST /rooms/<id>/signal`, `PUT /rooms/<id>/end`, `POST /rooms/<id>/heartbeat` were fully unauthenticated. Any anonymous user could create rooms, hijack calls, or end active sessions.
+- **S-10:** Added `@require_auth` to `POST /ads/click/<id>/convert` in `ads.py` — unauthenticated users could mark ad conversions, poisoning analytics metrics.
+- **S-11:** Added rate limiting (`12/min`) to `POST /tracking/provider/<id>/update` — location updates had no throttle, enabling GPS flood DoS.
+
+### Fixed
+- **notifications_enhanced.py TypeError:** All 4 route functions (`send_notification`, `test_email`, `send_booking_confirmation`, `send_payment_receipt`) accepted a `current_user` parameter that `@require_auth` never passes. Every call would crash with `TypeError: takes 1 positional argument but 0 were given`. Fixed by removing the parameter and using `_current_user_for_route()` helper.
+- **navigation.py `self._calculate_eta` crash:** Called `self._calculate_eta()` on a standalone function (not a class method), causing `NameError` at runtime. Fixed to `_calculate_eta()`.
+- **navigation.py contact_provider stub:** Previously returned fake "Message sent" success without persisting anything. Now attempts to save via the `Message` model and reports `delivered: true/false` honestly.
+- **navigation.py null-safety:** Added `or {}` guard on `request.get_json()` and type check on message field.
+
+### Removed
+- Dead MongoDB `ObjectId` shim from `tracking_routes.py` — bson import with fallback UUID class was defined but never called. App uses PostgreSQL only.
+
 ## [1.10.0] — 2026-03-04
 
 ### Security

@@ -40,8 +40,15 @@
 ## [DONE] 38. Cap search query length (200 chars) on all LIKE endpoints — search.py, admin.py, inventory.py, staffing.py to prevent DoS
 ## [DONE] 39. Add DEMO MODE banner to 6 JS files with silent demo fallbacks — provider-profile, provider-search, booking, customer-dashboard, my-assets, asset-passport now show visible indicator
 ## [DONE] 40. Fix sendMessage() silent failure in customer-dashboard.js — now shows toast on API error instead of silently discarding
-## [DEFERRED] 41. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 42. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 43. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 44. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 45. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 41. Add @require_auth to video.py write endpoints — create_room, send_signal, end_room, heartbeat were fully unauthenticated
+## [DONE] 42. Add @require_auth to ads.py POST /click/<id>/convert — unauthenticated conversion marking
+## [DONE] 43. Fix notifications_enhanced.py TypeError — 4 routes accepted current_user param but @require_auth doesn't pass it
+## [DONE] 44. Add rate limiting (12/min) to tracking_routes.py location updates — prevent GPS flood DoS
+## [DONE] 45. Remove dead MongoDB ObjectId shim from tracking_routes.py — never used, PostgreSQL only
+## [DONE] 46. Fix navigation.py self._calculate_eta crash — was calling self.method on a standalone function
+## [DONE] 47. Fix navigation.py contact_provider stub — now persists messages to Message model instead of returning fake success
+## [DEFERRED] 48. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 49. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 50. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 51. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 52. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

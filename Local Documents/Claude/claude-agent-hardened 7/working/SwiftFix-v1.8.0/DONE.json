@@ -1,20 +1,19 @@
 {
   "status": "done",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "S-05: Fixed SQL injection in retention.py — archived_at string interpolation replaced with :now bind parameter",
-    "S-06: Fixed QuickBooks SOQL injection in invoicing.py — unescaped email now has single-quote escaping",
-    "S-07: Added @require_auth to POST /reviews/<id>/respond — was using internal helper instead of JWT middleware",
-    "S-08: Capped all LIKE search inputs at 200 chars across search.py, admin.py, inventory.py, staffing.py",
-    "Input validation on PUT /auth/me — null-safety, type check, 200-char length cap",
-    "Input validation on POST /reviews/submit — null-safety, rating 1-5 range, sub-rating validation, text length cap",
-    "Fixed sendMessage() silent failure — now shows toast on error",
-    "Added DEMO MODE banner to 6 JS files with silent demo fallbacks",
-    "40 improvements done, 5 deferred"
+    "S-09: Added @require_auth to 4 video.py write endpoints (rooms, signal, end, heartbeat)",
+    "S-10: Added @require_auth to ads.py POST /click/<id>/convert",
+    "S-11: Added rate limiting (12/min) to tracking_routes.py location updates",
+    "Fixed notifications_enhanced.py TypeError — 4 routes had wrong function signature",
+    "Fixed navigation.py self._calculate_eta NameError crash",
+    "Fixed navigation.py contact_provider stub — now persists via Message model",
+    "Removed dead MongoDB ObjectId shim from tracking_routes.py",
+    "47 improvements done, 5 deferred"
   ]
 }
