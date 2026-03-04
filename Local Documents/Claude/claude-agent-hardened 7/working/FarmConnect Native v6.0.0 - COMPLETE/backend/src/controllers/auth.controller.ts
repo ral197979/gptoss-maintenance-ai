@@ -32,152 +32,176 @@ const generateTokens = (userId: string, email: string, role: string) => {
 
 // @desc    Register new user
 export const register = async (req: Request, res: Response) => {
-  const { email, password, firstName, lastName, role, phone } = req.body;
+  try {
+    const { email, password, firstName, lastName, role, phone } = req.body;
 
-  // Check if user exists
-  const existingUser = await prisma.user.findUnique({ where: { email } });
-  if (existingUser) {
-    return res.status(400).json({
+    // Check if user exists
+    const existingUser = await prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'User already exists with this email',
+      });
+    }
+
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    // Create user
+    const user = await prisma.user.create({
+      data: {
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        role: role || 'CUSTOMER',
+        phone,
+      },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+
+    // Generate tokens
+    const { accessToken, refreshToken } = generateTokens(user.id, user.email, user.role);
+
+    // Store refresh token
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    await prisma.refreshToken.create({
+      data: {
+        token: refreshToken,
+        userId: user.id,
+        expiresAt,
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'User registered successfully',
+      data: {
+        user,
+        accessToken,
+        refreshToken,
+      },
+    });
+  } catch (error) {
+    logger.error('Register error:', error);
+    res.status(500).json({
       success: false,
-      message: 'User already exists with this email',
+      message: 'Registration failed',
     });
   }
-
-  // Hash password
-  const hashedPassword = await bcrypt.hash(password, 12);
-
-  // Create user
-  const user = await prisma.user.create({
-    data: {
-      email,
-      password: hashedPassword,
-      firstName,
-      lastName,
-      role: role || 'CUSTOMER',
-      phone,
-    },
-    select: {
-      id: true,
-      email: true,
-      firstName: true,
-      lastName: true,
-      role: true,
-      createdAt: true,
-    },
-  });
-
-  // Generate tokens
-  const { accessToken, refreshToken } = generateTokens(user.id, user.email, user.role);
-
-  // Store refresh token
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 7);
-  
-  await prisma.refreshToken.create({
-    data: {
-      token: refreshToken,
-      userId: user.id,
-      expiresAt,
-    },
-  });
-
-  res.status(201).json({
-    success: true,
-    message: 'User registered successfully',
-    data: {
-      user,
-      accessToken,
-      refreshToken,
-    },
-  });
 };
 
 // @desc    Login user
 export const login = async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  try {
+    const { email, password } = req.body;
 
-  // Find user
-  const user = await prisma.user.findUnique({ 
-    where: { email },
-    select: {
-      id: true,
-      email: true,
-      password: true,
-      firstName: true,
-      lastName: true,
-      role: true,
-      isActive: true,
-    },
-  });
+    // Find user
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        email: true,
+        password: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        isActive: true,
+      },
+    });
 
-  if (!user) {
-    return res.status(401).json({
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password',
+      });
+    }
+
+    // Check if user is active
+    if (!user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account is deactivated. Please contact support.',
+      });
+    }
+
+    // Verify password
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password',
+      });
+    }
+
+    // Generate tokens
+    const { accessToken, refreshToken } = generateTokens(user.id, user.email, user.role);
+
+    // Store refresh token
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    await prisma.refreshToken.create({
+      data: {
+        token: refreshToken,
+        userId: user.id,
+        expiresAt,
+      },
+    });
+
+    // Remove password from response
+    const { password: _, ...userWithoutPassword } = user;
+
+    res.json({
+      success: true,
+      message: 'Login successful',
+      data: {
+        user: userWithoutPassword,
+        accessToken,
+        refreshToken,
+      },
+    });
+  } catch (error) {
+    logger.error('Login error:', error);
+    res.status(500).json({
       success: false,
-      message: 'Invalid email or password',
+      message: 'Login failed',
     });
   }
-
-  // Check if user is active
-  if (!user.isActive) {
-    return res.status(403).json({
-      success: false,
-      message: 'Account is deactivated. Please contact support.',
-    });
-  }
-
-  // Verify password
-  const isPasswordValid = await bcrypt.compare(password, user.password);
-  if (!isPasswordValid) {
-    return res.status(401).json({
-      success: false,
-      message: 'Invalid email or password',
-    });
-  }
-
-  // Generate tokens
-  const { accessToken, refreshToken } = generateTokens(user.id, user.email, user.role);
-
-  // Store refresh token
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 7);
-  
-  await prisma.refreshToken.create({
-    data: {
-      token: refreshToken,
-      userId: user.id,
-      expiresAt,
-    },
-  });
-
-  // Remove password from response
-  const { password: _, ...userWithoutPassword } = user;
-
-  res.json({
-    success: true,
-    message: 'Login successful',
-    data: {
-      user: userWithoutPassword,
-      accessToken,
-      refreshToken,
-    },
-  });
 };
 
 // @desc    Logout user
 export const logout = async (req: AuthRequest, res: Response) => {
-  const { refreshToken } = req.body;
+  try {
+    const { refreshToken } = req.body;
 
-  if (refreshToken) {
-    // Delete refresh token from database
-    await prisma.refreshToken.deleteMany({
-      where: { token: refreshToken },
+    if (refreshToken) {
+      // Delete refresh token from database
+      await prisma.refreshToken.deleteMany({
+        where: { token: refreshToken },
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Logout successful',
+    });
+  } catch (error) {
+    logger.error('Logout error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Logout failed',
     });
   }
-
-  res.json({
-    success: true,
-    message: 'Logout successful',
-  });
 };
 
 // @desc    Refresh access token
@@ -251,54 +275,70 @@ export const refreshToken = async (req: Request, res: Response) => {
 
 // @desc    Get current user profile
 export const getProfile = async (req: AuthRequest, res: Response) => {
-  const user = await prisma.user.findUnique({
-    where: { id: req.user!.userId },
-    select: {
-      id: true,
-      email: true,
-      firstName: true,
-      lastName: true,
-      role: true,
-      phone: true,
-      avatar: true,
-      isVerified: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user!.userId },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        phone: true,
+        avatar: true,
+        isVerified: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
 
-  res.json({
-    success: true,
-    data: { user },
-  });
+    res.json({
+      success: true,
+      data: { user },
+    });
+  } catch (error) {
+    logger.error('Get profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch profile',
+    });
+  }
 };
 
 // @desc    Update user profile
 export const updateProfile = async (req: AuthRequest, res: Response) => {
-  const { firstName, lastName, phone } = req.body;
+  try {
+    const { firstName, lastName, phone } = req.body;
 
-  const user = await prisma.user.update({
-    where: { id: req.user!.userId },
-    data: {
-      ...(firstName && { firstName }),
-      ...(lastName && { lastName }),
-      ...(phone && { phone }),
-    },
-    select: {
-      id: true,
-      email: true,
-      firstName: true,
-      lastName: true,
-      role: true,
-      phone: true,
-      avatar: true,
-      updatedAt: true,
-    },
-  });
+    const user = await prisma.user.update({
+      where: { id: req.user!.userId },
+      data: {
+        ...(firstName && { firstName }),
+        ...(lastName && { lastName }),
+        ...(phone && { phone }),
+      },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        phone: true,
+        avatar: true,
+        updatedAt: true,
+      },
+    });
 
-  res.json({
-    success: true,
-    message: 'Profile updated successfully',
-    data: { user },
-  });
+    res.json({
+      success: true,
+      message: 'Profile updated successfully',
+      data: { user },
+    });
+  } catch (error) {
+    logger.error('Update profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to update profile',
+    });
+  }
 };

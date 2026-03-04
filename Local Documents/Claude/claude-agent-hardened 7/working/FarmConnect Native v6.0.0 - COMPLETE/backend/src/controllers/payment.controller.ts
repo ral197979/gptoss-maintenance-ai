@@ -265,6 +265,17 @@ export const refundPayment = async (req: AuthRequest, res: Response) => {
     const { paymentId } = req.params;
     const { amount } = req.body;
 
+    // Validate refund amount if provided
+    if (amount !== undefined) {
+      const parsedAmount = parseFloat(amount);
+      if (isNaN(parsedAmount) || parsedAmount <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid refund amount',
+        });
+      }
+    }
+
     // Get payment from database
     const payment = await prisma.payment.findFirst({
       where: { stripePaymentId: paymentId },
@@ -281,7 +292,7 @@ export const refundPayment = async (req: AuthRequest, res: Response) => {
     const refund = await unifiedPaymentService.refundPayment(
       payment.paymentMethod as PaymentMethod,
       paymentId,
-      amount
+      amount ? parseFloat(amount) : undefined
     );
 
     // Update payment status

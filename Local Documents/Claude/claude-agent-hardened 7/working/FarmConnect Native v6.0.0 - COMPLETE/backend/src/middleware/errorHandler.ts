@@ -51,7 +51,7 @@ export const errorHandler = (
   // Handle validation errors
   if (err.name === 'ValidationError') {
     statusCode = 400;
-    message = err.message;
+    message = 'Validation failed';
   }
 
   // Log error

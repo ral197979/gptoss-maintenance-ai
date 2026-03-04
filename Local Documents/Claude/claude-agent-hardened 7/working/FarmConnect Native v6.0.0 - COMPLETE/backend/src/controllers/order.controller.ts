@@ -46,6 +46,21 @@ export class OrderController {
       const orderItems = [];
 
       for (const item of items) {
+        if (!item.productId || typeof item.productId !== 'string') {
+          return res.status(400).json({
+            success: false,
+            error: 'Each item must have a valid productId'
+          });
+        }
+
+        const parsedQuantity = parseInt(item.quantity, 10);
+        if (isNaN(parsedQuantity) || parsedQuantity < 1) {
+          return res.status(400).json({
+            success: false,
+            error: 'Each item must have a valid quantity (at least 1)'
+          });
+        }
+
         const product = await prisma.product.findUnique({
           where: { id: item.productId }
         });
@@ -64,19 +79,19 @@ export class OrderController {
           });
         }
 
-        if (product.stock < item.quantity) {
+        if (product.stock < parsedQuantity) {
           return res.status(400).json({
             success: false,
             error: `Insufficient stock for ${product.name}`
           });
         }
 
-        const itemSubtotal = Number(product.price) * item.quantity;
+        const itemSubtotal = Number(product.price) * parsedQuantity;
         subtotal += itemSubtotal;
 
         orderItems.push({
           productId: product.id,
-          quantity: item.quantity,
+          quantity: parsedQuantity,
           price: product.price,
           subtotal: itemSubtotal
         });
@@ -179,7 +194,9 @@ export class OrderController {
       const userId = req.user?.userId;
       const { status, page = 1, limit = 10 } = req.query;
 
-      const skip = (Number(page) - 1) * Number(limit);
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+      const skip = (pageNum - 1) * limitNum;
 
       // Build where clause
       const where: Record<string, unknown> = {};
@@ -241,7 +258,7 @@ export class OrderController {
             }
           },
           skip,
-          take: Number(limit),
+          take: limitNum,
           orderBy: {
             createdAt: 'desc'
           }
@@ -254,10 +271,10 @@ export class OrderController {
         data: {
           orders,
           pagination: {
-            page: Number(page),
-            limit: Number(limit),
+            page: pageNum,
+            limit: limitNum,
             total,
-            pages: Math.ceil(total / Number(limit))
+            pages: Math.ceil(total / limitNum)
           }
         }
       });

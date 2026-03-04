@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.22.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Safe pagination with isNaN guards** - Added `parseInt` + `isNaN` fallback guards on page/limit in order.controller.ts and product.controller.ts. Clamped limit to 1-100 range. Prevents NaN from reaching Prisma `skip`/`take`.
+- **Order item validation** - Added `productId` type check and `quantity` parseInt + isNaN guard in createOrder. Prevents negative/zero/NaN quantities from corrupting stock arithmetic.
+- **Refund amount validation** - Added parseFloat + isNaN + positive-number guard on `amount` in refundPayment endpoint. Prevents invalid refund amounts reaching payment provider.
+- **Date range validation** - Added `isNaN(getTime())` guard on startDate/endDate in analytics sales endpoint. Returns 400 instead of passing `Invalid Date` to Prisma.
+- **Auth controller try/catch** - Wrapped all 5 auth handlers (register, login, logout, getProfile, updateProfile) in try/catch with `logger.error` for controller-level error context.
+- **ValidationError message sanitized** - errorHandler no longer exposes raw `err.message` from ValidationError to client; returns generic "Validation failed" instead.
+- **GCash webhook logger context** - Added signature prefix to logger.error for invalid webhook signature diagnostics.
+- **Forced shutdown logger context** - Added signal name and timeout duration to forced shutdown logger.error.
+- **Performance metrics type safety** - Changed errorRate/slowRequestRate from string to number via `parseFloat(toFixed())`. Removed unsound `as string` casts in health checks.
+
+---
+
 ## [6.21.0] - 2026-03-04
 
 ### Security / Code Quality

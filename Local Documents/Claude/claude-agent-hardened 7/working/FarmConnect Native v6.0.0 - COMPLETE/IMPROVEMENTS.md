@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.21.0
+# IMPROVEMENTS.md - FarmConnect Native v6.22.0
 
 Ranked by impact, descending.
 

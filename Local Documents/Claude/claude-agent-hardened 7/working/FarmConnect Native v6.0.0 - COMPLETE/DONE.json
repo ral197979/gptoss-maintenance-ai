@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.21.0",
+  "version": "6.22.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,10 +8,10 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Added error object to 30 logger.error calls across 8 files for stack trace capture",
-    "Fixed 4 silent catch blocks with logger.warn/error (websocket x2, social-auth, auth refresh)",
-    "Added isNaN currency amount validation on convert and multi-convert endpoints",
-    "Added logger import to auth.controller.ts and social-auth.service.ts",
-    "130 total improvements completed across 21 releases"
+    "Safe pagination with isNaN guards + limit clamping on order and product controllers",
+    "Order item validation: productId type check, quantity parseInt + isNaN guard",
+    "Refund amount validation, date range validation, auth controller try/catch (5 handlers)",
+    "ValidationError message sanitized, GCash/shutdown logger context, performance type safety",
+    "139 total improvements completed across 22 releases"
   ]
 }

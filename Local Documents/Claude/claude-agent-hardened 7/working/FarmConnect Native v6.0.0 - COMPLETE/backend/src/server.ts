@@ -236,7 +236,7 @@ const gracefulShutdown = async (signal: string) => {
 
   // Force shutdown after 30 seconds
   setTimeout(() => {
-    logger.error('Forced shutdown after timeout');
+    logger.error('Forced shutdown after timeout', { signal, timeoutMs: 30000 });
     process.exit(1);
   }, 30000);
 };

@@ -150,10 +150,10 @@ class PerformanceMonitor {
       ...this.metrics,
       averageResponseTime: Math.round(avgResponseTime),
       errorRate: this.metrics.requestCount > 0
-        ? ((this.metrics.errorCount / this.metrics.requestCount) * 100).toFixed(2)
+        ? parseFloat(((this.metrics.errorCount / this.metrics.requestCount) * 100).toFixed(2))
         : 0,
       slowRequestRate: this.metrics.requestCount > 0
-        ? ((this.metrics.slowRequests / this.metrics.requestCount) * 100).toFixed(2)
+        ? parseFloat(((this.metrics.slowRequests / this.metrics.requestCount) * 100).toFixed(2))
         : 0,
     };
   }
@@ -204,7 +204,7 @@ class PerformanceMonitor {
     const system = this.getSystemMetrics();
 
     // Determine health status
-    const isHealthy = 
+    const isHealthy =
       metrics.errorRate < 5 && // Less than 5% error rate
       metrics.activeRequests < 100 && // Not too many concurrent requests
       parseFloat(system.memory.usagePercent) < 90; // Memory usage below 90%
@@ -215,7 +215,7 @@ class PerformanceMonitor {
       checks: {
         errorRate: {
           value: `${metrics.errorRate}%`,
-          healthy: parseFloat(metrics.errorRate as string) < 5,
+          healthy: metrics.errorRate < 5,
         },
         activeRequests: {
           value: metrics.activeRequests,

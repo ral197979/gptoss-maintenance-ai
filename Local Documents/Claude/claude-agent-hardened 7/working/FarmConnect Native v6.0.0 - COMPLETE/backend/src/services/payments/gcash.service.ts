@@ -117,7 +117,7 @@ export class GCashService {
       .digest('hex');
 
     if (signature !== expectedSignature) {
-      logger.error('Invalid GCash webhook signature');
+      logger.error('Invalid GCash webhook signature', { received: signature?.substring(0, 8) });
       return false;
     }
 

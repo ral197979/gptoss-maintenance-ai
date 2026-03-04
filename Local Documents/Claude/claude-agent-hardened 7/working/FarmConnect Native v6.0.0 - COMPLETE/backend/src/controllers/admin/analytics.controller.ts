@@ -280,9 +280,14 @@ export class AnalyticsController {
       };
       
       if (startDate && endDate) {
+        const start = new Date(startDate as string);
+        const end = new Date(endDate as string);
+        if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+          return res.status(400).json({ error: 'Invalid date range' });
+        }
         whereClause.createdAt = {
-          gte: new Date(startDate as string),
-          lte: new Date(endDate as string)
+          gte: start,
+          lte: end
         };
       }
 

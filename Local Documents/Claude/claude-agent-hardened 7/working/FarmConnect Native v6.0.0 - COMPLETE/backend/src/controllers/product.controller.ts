@@ -119,7 +119,9 @@ export class ProductController {
         sortOrder = 'desc'
       } = req.query;
 
-      const skip = (Number(page) - 1) * Number(limit);
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
+      const skip = (pageNum - 1) * limitNum;
 
       // Validate sortBy against allowlist
       const allowedSortFields = ['createdAt', 'price', 'name', 'stock', 'updatedAt'];
@@ -182,7 +184,7 @@ export class ProductController {
             }
           },
           skip,
-          take: Number(limit),
+          take: limitNum,
           orderBy: {
             [safeSortBy]: safeSortOrder
           }
@@ -210,10 +212,10 @@ export class ProductController {
         data: {
           products: productsWithRatings,
           pagination: {
-            page: Number(page),
-            limit: Number(limit),
+            page: pageNum,
+            limit: limitNum,
             total,
-            pages: Math.ceil(total / Number(limit))
+            pages: Math.ceil(total / limitNum)
           }
         }
       });
