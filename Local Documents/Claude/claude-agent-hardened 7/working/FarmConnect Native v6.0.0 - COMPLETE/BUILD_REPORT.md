@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.3.0
+# BUILD_REPORT.md - FarmConnect Native v6.4.0
 
 ## Build Status: PASS
 
@@ -8,25 +8,27 @@
 - **Framework:** Next.js 14.2.5 (static export)
 - **Result:** Compiled successfully, 13 routes generated
 - **Errors:** 0
-- **Warnings:** 8 (non-blocking)
+- **Warnings:** 9 (non-blocking)
   - 5x `@next/next/no-img-element` - img tags used instead of next/image (required for Capacitor static export)
   - 3x `react-hooks/exhaustive-deps` - useEffect dependency arrays (intentional fetch-on-mount pattern)
+  - 1x `react-hooks/exhaustive-deps` - router dep in fintech useEffect (intentional)
 
 ### Routes
 
 | Route | Type | Size | First Load JS |
 |-------|------|------|---------------|
-| / | Static | 2.37 kB | 96.8 kB |
+| / | Static | 3.3 kB | 99.9 kB |
+| /_not-found | Static | 137 B | 87.3 kB |
 | /checkout | Static | 4.39 kB | 116 kB |
-| /dashboard | Static | 3.22 kB | 122 kB |
-| /fintech | Static | 3.82 kB | 115 kB |
-| /harvest | Static | 3.9 kB | 91 kB |
-| /login | Static | 2.88 kB | 121 kB |
-| /orders | Static | 3.96 kB | 115 kB |
-| /products | Static | 4.01 kB | 123 kB |
-| /products/[id] | Dynamic | 4.36 kB | 116 kB |
-| /profile | Static | 2.75 kB | 114 kB |
-| /register | Static | 2.64 kB | 119 kB |
+| /dashboard | Static | 3.63 kB | 122 kB |
+| /fintech | Static | 3.84 kB | 115 kB |
+| /harvest | Static | 4.8 kB | 113 kB |
+| /login | Static | 3.31 kB | 121 kB |
+| /orders | Static | 3.9 kB | 115 kB |
+| /products | Static | 4.62 kB | 123 kB |
+| /products/[id] | Dynamic | 4.31 kB | 116 kB |
+| /profile | Static | 2.69 kB | 114 kB |
+| /register | Static | 3.33 kB | 119 kB |
 
 Shared JS: 87.1 kB
 
@@ -39,6 +41,34 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.4.0
+
+### Security
+
+1. **Fintech admin auth** - Added `authorize('ADMIN')` to monitor-triggers, check-overdue, statistics endpoints.
+2. **Harvest route input validation** - Clamped days to 1-365, truncated strings to 100 chars, added take:1000 limit, fixed missing prisma import.
+3. **Backend logger migration** - Replaced 44 console statements across 7 controllers + security middleware with Winston logger.
+
+### Bugs Fixed
+
+1. **Harvest page raw fetch** - Replaced `fetch('/api/harvests')` with `api.harvests.create()` for proper auth and error handling.
+2. **Register password strength** - Added uppercase/lowercase/number validation matching backend. Inline strength indicators.
+3. **Harvest routes `any` type** - Replaced with `Record<string, string>`.
+4. **Harvest routes unused error vars** - Removed from catch blocks.
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/routes/fintech.routes.ts | Added authorize('ADMIN') on 3 admin endpoints |
+| backend/src/routes/harvest.routes.ts | Input validation, prisma import, type fix, query limits |
+| backend/src/controllers/*.ts (7 files) | console -> logger (44 total replacements) |
+| backend/src/middleware/security.middleware.ts | console -> logger |
+| frontend/src/app/harvest/page.tsx | raw fetch -> api client |
+| frontend/src/app/register/page.tsx | password strength validation + inline indicators |
 
 ---
 

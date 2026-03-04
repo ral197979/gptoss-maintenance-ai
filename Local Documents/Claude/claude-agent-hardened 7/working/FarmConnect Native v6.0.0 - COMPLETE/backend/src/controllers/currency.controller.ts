@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import currencyService from '../services/currency/exchange-rate.service';
+import logger from '../utils/logger';
 
 // @desc    Get exchange rates for a base currency
 export const getExchangeRates = async (req: Request, res: Response) => {
@@ -20,7 +21,7 @@ export const getExchangeRates = async (req: Request, res: Response) => {
       data: rates,
     });
   } catch (error: any) {
-    console.error('Get exchange rates error:', error);
+    logger.error('Get exchange rates error');
     res.status(500).json({
       success: false,
       message: 'Failed to fetch exchange rates',
@@ -59,7 +60,7 @@ export const convertCurrency = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    console.error('Currency conversion error:', error);
+    logger.error('Currency conversion error');
     res.status(500).json({
       success: false,
       message: 'Failed to convert currency',
@@ -104,7 +105,7 @@ export const getMultipleConversions = async (req: Request, res: Response) => {
       data: results,
     });
   } catch (error: any) {
-    console.error('Multiple currency conversion error:', error);
+    logger.error('Multiple currency conversion error');
     res.status(500).json({
       success: false,
       message: 'Failed to convert currencies',
@@ -123,7 +124,7 @@ export const getSupportedCurrencies = async (req: Request, res: Response) => {
       data: currencies,
     });
   } catch (error: any) {
-    console.error('Get supported currencies error:', error);
+    logger.error('Get supported currencies error');
     res.status(500).json({
       success: false,
       message: 'Failed to fetch supported currencies',

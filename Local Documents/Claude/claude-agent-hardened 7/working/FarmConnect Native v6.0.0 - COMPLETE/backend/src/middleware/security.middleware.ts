@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
+import logger from '../utils/logger';
 
 /**
  * Enhanced security headers configuration
@@ -204,7 +205,7 @@ export const securityAuditLog = (req: Request, res: Response, next: NextFunction
     };
 
     // In production, this would be sent to a security monitoring service
-    console.log('SECURITY_AUDIT:', JSON.stringify(auditData));
+    logger.info('Security audit event');
   }
 
   next();

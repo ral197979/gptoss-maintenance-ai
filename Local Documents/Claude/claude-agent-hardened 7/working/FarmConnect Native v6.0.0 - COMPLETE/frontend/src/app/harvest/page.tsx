@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Calendar, TrendingUp, Users, DollarSign, CheckCircle, Clock } from 'lucide-react'
+import { api } from '@/lib/api'
 
 interface Forecast {
   predictedPrice: number;
@@ -37,13 +38,8 @@ export default function HarvestForecastPage() {
     setError('')
 
     try {
-      const response = await fetch('/api/harvests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      })
-
-      const data = await response.json()
+      const response = await api.harvests.create(formData)
+      const data = response.data.data || response.data
       setForecast(data.forecast)
       setShowForm(false)
     } catch {

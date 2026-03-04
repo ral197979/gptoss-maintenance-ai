@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { twoFactorAuthService } from '../../services/auth/two-factor.service';
+import logger from '../../utils/logger';
 
 export class TwoFactorController {
   /**
@@ -23,7 +24,7 @@ export class TwoFactorController {
         manualEntryKey: result.manualEntryKey
       });
     } catch (error) {
-      console.error('2FA setup error:', error);
+      logger.error('2FA setup error');
       res.status(500).json({ error: 'Failed to setup 2FA' });
     }
   }
@@ -55,7 +56,7 @@ export class TwoFactorController {
         res.status(400).json({ error: 'Invalid token' });
       }
     } catch (error) {
-      console.error('2FA verification error:', error);
+      logger.error('2FA verification error');
       res.status(500).json({ error: 'Failed to verify 2FA' });
     }
   }
@@ -87,7 +88,7 @@ export class TwoFactorController {
         res.status(400).json({ error: 'Invalid token or backup code' });
       }
     } catch (error) {
-      console.error('2FA validation error:', error);
+      logger.error('2FA validation error');
       res.status(500).json({ error: 'Failed to validate 2FA token' });
     }
   }
@@ -115,7 +116,7 @@ export class TwoFactorController {
         enabled: false
       });
     } catch (error) {
-      console.error('2FA disable error:', error);
+      logger.error('2FA disable error');
       res.status(500).json({ error: 'Failed to disable 2FA' });
     }
   }
@@ -138,7 +139,7 @@ export class TwoFactorController {
         backupCodes
       });
     } catch (error) {
-      console.error('Backup codes regeneration error:', error);
+      logger.error('Backup codes regeneration error');
       res.status(500).json({ error: 'Failed to regenerate backup codes' });
     }
   }
@@ -164,7 +165,7 @@ export class TwoFactorController {
         backupCodes: backupCodesStatus
       });
     } catch (error) {
-      console.error('2FA status error:', error);
+      logger.error('2FA status error');
       res.status(500).json({ error: 'Failed to get 2FA status' });
     }
   }

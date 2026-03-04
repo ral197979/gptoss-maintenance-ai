@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.3.0
+# IMPROVEMENTS.md - FarmConnect Native v6.4.0
 
 Ranked by impact, descending.
 
@@ -29,6 +29,11 @@ Ranked by impact, descending.
 - [x] **Accessibility: aria-labels** - Added aria-labels to icon buttons (cart, bell, account menu, quantity +/-), search inputs.
 - [x] **Global 404 page** - Created not-found.tsx with professional design and back-to-home link.
 - [x] **Error feedback on silent catch blocks** - Harvest and fintech pages now show inline error banners on API failures.
+- [x] **Backend: fintech admin auth** - Added authorize('ADMIN') middleware to all 3 fintech admin endpoints that were unprotected.
+- [x] **Backend: harvest route input validation** - Clamped days param (1-365), truncated string inputs (100 chars), added query limits (take:1000), fixed missing prisma import, removed `any` type.
+- [x] **Backend: console.log -> logger** - Replaced 44 console.log/error statements across 8 backend files (7 controllers + security middleware) with Winston logger.
+- [x] **Harvest page API client** - Replaced raw fetch() with api.harvests.create() to use auth interceptors and error handling.
+- [x] **Register form password strength** - Added client-side validation matching backend rules (uppercase, lowercase, number, 8+ chars) with inline strength indicators.
 
 ## Pending
 

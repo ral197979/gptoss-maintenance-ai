@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { sendOrderConfirmation } from '../services/email.service';
+import logger from '../utils/logger';
 
 interface AuthRequest extends Request {
   user?: {
@@ -151,7 +152,7 @@ export class OrderController {
           Number(order.total)
         );
       } catch (emailError) {
-        console.error('Failed to send order confirmation email:', emailError);
+        logger.error('Failed to send order confirmation email');
       }
 
       res.status(201).json({
@@ -161,7 +162,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      console.error('Create order error:', error);
+      logger.error('Create order error');
       res.status(500).json({
         success: false,
         error: 'Failed to create order'
@@ -262,7 +263,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      console.error('Get orders error:', error);
+      logger.error('Get orders error');
       res.status(500).json({
         success: false,
         error: 'Failed to fetch orders'
@@ -346,7 +347,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      console.error('Get order error:', error);
+      logger.error('Get order error');
       res.status(500).json({
         success: false,
         error: 'Failed to fetch order'
@@ -455,7 +456,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      console.error('Update order status error:', error);
+      logger.error('Update order status error');
       res.status(500).json({
         success: false,
         error: 'Failed to update order status'
@@ -532,7 +533,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      console.error('Cancel order error:', error);
+      logger.error('Cancel order error');
       res.status(500).json({
         success: false,
         error: 'Failed to cancel order'

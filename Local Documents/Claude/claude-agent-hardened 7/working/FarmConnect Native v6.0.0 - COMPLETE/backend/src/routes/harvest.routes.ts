@@ -1,6 +1,7 @@
 import express from 'express';
 import { harvestController } from '../controllers/harvest/harvest.controller';
 import { authenticate } from '../middleware/auth.middleware';
+import prisma from '../lib/prisma';
 
 const router = express.Router();
 
@@ -44,20 +45,22 @@ router.get('/aggregation-opportunities', harvestController.getAggregationOpportu
 router.get('/prices/:cropType/history', async (req, res) => {
   try {
     const { cropType } = req.params;
-    const { days = 90 } = req.query;
+    const rawDays = Number(req.query.days) || 90;
+    const days = Math.min(Math.max(1, rawDays), 365);
 
     const history = await prisma.marketData.findMany({
       where: {
-        cropType,
+        cropType: String(cropType).slice(0, 100),
         date: {
-          gte: new Date(Date.now() - Number(days) * 24 * 60 * 60 * 1000)
+          gte: new Date(Date.now() - days * 24 * 60 * 60 * 1000)
         }
       },
-      orderBy: { date: 'asc' }
+      orderBy: { date: 'asc' },
+      take: 1000
     });
 
     res.json({ history });
-  } catch (error) {
+  } catch {
     res.status(500).json({ error: 'Failed to fetch price history' });
   }
 });
@@ -67,9 +70,9 @@ router.get('/market/trends', async (req, res) => {
   try {
     const { cropType, region } = req.query;
 
-    const where: any = {};
-    if (cropType) where.cropType = cropType;
-    if (region) where.region = region;
+    const where: Record<string, string> = {};
+    if (cropType) where.cropType = String(cropType).slice(0, 100);
+    if (region) where.region = String(region).slice(0, 100);
 
     const trends = await prisma.marketData.findMany({
       where,
@@ -78,7 +81,7 @@ router.get('/market/trends', async (req, res) => {
     });
 
     res.json({ trends });
-  } catch (error) {
+  } catch {
     res.status(500).json({ error: 'Failed to fetch market trends' });
   }
 });
@@ -121,7 +124,7 @@ router.get('/:id/buyers', async (req, res) => {
     });
 
     res.json({ buyers });
-  } catch (error) {
+  } catch {
     res.status(500).json({ error: 'Failed to fetch buyers' });
   }
 });

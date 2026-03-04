@@ -1,18 +1,18 @@
 {
   "status": "done",
-  "version": "6.3.0",
+  "version": "6.4.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "13 routes, 0 errors, 7 warnings (non-blocking img/useEffect)",
-    "Products page now reads ?search= query param from URL",
-    "Dynamic welcome message on home page (user name or generic)",
-    "Global 404 page added",
-    "Accessibility: htmlFor/id on checkout, aria-labels on icon buttons and search inputs",
-    "Error feedback on harvest and fintech silent catch blocks",
-    "25 total improvements completed across 3 releases"
+    "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
+    "Backend: authorize('ADMIN') added to all 3 fintech admin endpoints",
+    "Backend: harvest route input validation (days clamped, string truncation, query limits)",
+    "Backend: 44 console statements replaced with Winston logger across 8 files",
+    "Frontend: harvest page uses API client instead of raw fetch",
+    "Frontend: register form validates password strength (uppercase, lowercase, number) with inline indicators",
+    "30 total improvements completed across 4 releases"
   ]
 }

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
+import logger from '../../utils/logger';
 
 const prisma = new PrismaClient();
 
@@ -127,7 +128,7 @@ export class AnalyticsController {
         }
       });
     } catch (error) {
-      console.error('Analytics error:', error);
+      logger.error('Analytics error');
       res.status(500).json({ error: 'Failed to fetch analytics' });
     }
   }
@@ -191,7 +192,7 @@ export class AnalyticsController {
         }
       });
     } catch (error) {
-      console.error('User analytics error:', error);
+      logger.error('User analytics error');
       res.status(500).json({ error: 'Failed to fetch user analytics' });
     }
   }
@@ -264,7 +265,7 @@ export class AnalyticsController {
         }
       });
     } catch (error) {
-      console.error('Fintech analytics error:', error);
+      logger.error('Fintech analytics error');
       res.status(500).json({ error: 'Failed to fetch fintech analytics' });
     }
   }
@@ -338,7 +339,7 @@ export class AnalyticsController {
         conversionRate
       });
     } catch (error) {
-      console.error('Sales analytics error:', error);
+      logger.error('Sales analytics error');
       res.status(500).json({ error: 'Failed to fetch sales analytics' });
     }
   }
@@ -395,7 +396,7 @@ export class AnalyticsController {
         res.json(data);
       }
     } catch (error) {
-      console.error('Export error:', error);
+      logger.error('Export error');
       res.status(500).json({ error: 'Failed to export data' });
     }
   }

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { fintechController } from '../controllers/fintech.controller';
-import { authenticate } from '../middleware/auth.middleware';
+import { authenticate, authorize } from '../middleware/auth.middleware';
 
 const router = Router();
 
@@ -60,12 +60,12 @@ router.get('/insurance/claims', fintechController.getClaims);
 // ==========================================
 
 // Monitor triggers (cron job endpoint)
-router.post('/admin/monitor-triggers', fintechController.monitorTriggers);
+router.post('/admin/monitor-triggers', authorize('ADMIN'), fintechController.monitorTriggers);
 
 // Check overdue loans (cron job endpoint)
-router.post('/admin/check-overdue', fintechController.checkOverdueLoans);
+router.post('/admin/check-overdue', authorize('ADMIN'), fintechController.checkOverdueLoans);
 
 // Get statistics
-router.get('/admin/statistics', fintechController.getStatistics);
+router.get('/admin/statistics', authorize('ADMIN'), fintechController.getStatistics);
 
 export default router;

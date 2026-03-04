@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../lib/prisma';
+import logger from '../utils/logger';
 
 interface AuthRequest extends Request {
   user?: {
@@ -81,7 +82,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      console.error('Create product error:', error);
+      logger.error('Create product error');
       res.status(500).json({
         success: false,
         error: 'Failed to create product'
@@ -196,7 +197,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      console.error('Get products error:', error);
+      logger.error('Get products error');
       res.status(500).json({
         success: false,
         error: 'Failed to fetch products'
@@ -264,7 +265,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      console.error('Get product error:', error);
+      logger.error('Get product error');
       res.status(500).json({
         success: false,
         error: 'Failed to fetch product'
@@ -338,7 +339,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      console.error('Update product error:', error);
+      logger.error('Update product error');
       res.status(500).json({
         success: false,
         error: 'Failed to update product'
@@ -391,7 +392,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      console.error('Delete product error:', error);
+      logger.error('Delete product error');
       res.status(500).json({
         success: false,
         error: 'Failed to delete product'
@@ -459,7 +460,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      console.error('Add review error:', error);
+      logger.error('Add review error');
       res.status(500).json({
         success: false,
         error: 'Failed to add review'

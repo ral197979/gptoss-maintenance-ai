@@ -34,6 +34,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
+      setError('Password must contain uppercase, lowercase, and a number');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -132,6 +137,22 @@ export default function RegisterPage() {
                 className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
                 placeholder="••••••••"
               />
+              {formData.password.length > 0 && (
+                <div className="mt-1.5 space-y-0.5">
+                  <p className={`text-xs ${formData.password.length >= 8 ? 'text-green-600' : 'text-gray-400'}`}>
+                    {formData.password.length >= 8 ? '\u2713' : '\u2022'} At least 8 characters
+                  </p>
+                  <p className={`text-xs ${/[A-Z]/.test(formData.password) ? 'text-green-600' : 'text-gray-400'}`}>
+                    {/[A-Z]/.test(formData.password) ? '\u2713' : '\u2022'} One uppercase letter
+                  </p>
+                  <p className={`text-xs ${/[a-z]/.test(formData.password) ? 'text-green-600' : 'text-gray-400'}`}>
+                    {/[a-z]/.test(formData.password) ? '\u2713' : '\u2022'} One lowercase letter
+                  </p>
+                  <p className={`text-xs ${/\d/.test(formData.password) ? 'text-green-600' : 'text-gray-400'}`}>
+                    {/\d/.test(formData.password) ? '\u2713' : '\u2022'} One number
+                  </p>
+                </div>
+              )}
             </div>
 
             <div>

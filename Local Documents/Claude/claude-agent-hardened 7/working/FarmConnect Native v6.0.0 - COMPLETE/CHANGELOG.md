@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.4.0] - 2026-03-04
+
+### Security
+
+- **Fintech admin auth** - Added `authorize('ADMIN')` middleware to all 3 fintech admin endpoints (`monitor-triggers`, `check-overdue`, `statistics`) that were previously accessible to any authenticated user.
+- **Harvest route input validation** - Clamped `days` query param to 1-365, truncated string inputs to 100 chars, added `take: 1000` query limit, fixed missing prisma import.
+- **Backend logger migration** - Replaced 44 `console.log`/`console.error` statements across 7 controllers and security middleware with Winston logger to prevent info leakage.
+
+### Fixed
+
+- **Harvest page raw fetch** - Replaced `fetch('/api/harvests')` with `api.harvests.create()` so auth token interceptors and centralized error handling are used.
+- **Register password strength** - Frontend now validates uppercase, lowercase, and number requirements matching backend rules. Added inline strength indicators that update as user types.
+- **Harvest routes `any` type** - Replaced `any` type in market trends handler with `Record<string, string>`.
+- **Harvest routes unused error vars** - Removed unused `error` variables from catch blocks.
+
+---
+
 ## [6.3.0] - 2026-03-04
 
 ### Added
@@ -438,5 +455,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.3.0
+**Current Version:** 6.4.0
 **Status:** Production Ready
