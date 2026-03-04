@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { authenticate } from '../middleware/auth.middleware';
+import { authenticate, authorize } from '../middleware/auth.middleware';
 import { validate } from '../middleware/validate.middleware';
 import {
   createPayment,
@@ -35,8 +35,8 @@ router.get('/verify/:paymentId', authenticate, verifyPayment);
 
 // @route   POST /api/payments/refund/:paymentId
 // @desc    Refund a payment
-// @access  Private (Admin only - add authorization middleware)
-router.post('/refund/:paymentId', authenticate, refundPayment);
+// @access  Private (Admin only)
+router.post('/refund/:paymentId', authenticate, authorize('ADMIN'), refundPayment);
 
 // @route   POST /api/payments/webhook/stripe
 // @desc    Stripe webhook handler

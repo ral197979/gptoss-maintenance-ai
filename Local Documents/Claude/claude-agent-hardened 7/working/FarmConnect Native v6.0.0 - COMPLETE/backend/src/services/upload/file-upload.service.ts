@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import sharp from 'sharp';
 import { v4 as uuidv4 } from 'uuid';
+import logger from '../../utils/logger';
 
 // Cloud storage imports (optional - enable when needed)
 // import AWS from 'aws-sdk';
@@ -41,7 +42,7 @@ export class FileUploadService {
       'application/vnd.ms-excel',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     ];
-    this.storageType = (process.env.STORAGE_TYPE as any) || 'local';
+    this.storageType = (process.env.STORAGE_TYPE as 'local' | 's3' | 'gcs') || 'local';
     
     this.initializeStorage();
   }
@@ -281,7 +282,7 @@ export class FileUploadService {
       try {
         await fs.unlink(filePath);
       } catch (error) {
-        console.error('File deletion error:', error);
+        logger.error('File deletion error');
       }
     } else if (this.storageType === 's3') {
       // Delete from S3
@@ -371,7 +372,7 @@ export class FileUploadService {
         }
       }
     } catch (error) {
-      console.error('Cleanup error:', error);
+      logger.error('Temp file cleanup error');
     }
   }
 }

@@ -88,7 +88,7 @@ export default function CheckoutPage() {
         <h1 className="text-2xl font-bold text-gray-900 mb-6">Checkout</h1>
 
         {error && (
-          <div className="mb-6 p-3 bg-red-50 border border-red-200 text-red-600 rounded-md text-sm">
+          <div role="alert" className="mb-6 p-3 bg-red-50 border border-red-200 text-red-600 rounded-md text-sm">
             {error}
           </div>
         )}

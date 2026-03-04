@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { X, Plus, Minus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useCartStore, useUIStore } from '@/lib/store';
 import { useRouter } from 'next/navigation';
@@ -19,6 +20,15 @@ export default function CartDrawer() {
     router.push('/checkout');
   };
 
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCart();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isCartOpen, closeCart]);
+
   if (!isCartOpen) return null;
 
   return (
@@ -33,6 +43,7 @@ export default function CartDrawer() {
           <h2 className="text-lg font-semibold text-gray-900">Shopping Cart</h2>
           <button
             onClick={closeCart}
+            aria-label="Close cart"
             className="p-2 hover:bg-gray-100 rounded-md transition-colors"
           >
             <X className="w-5 h-5" />
@@ -81,7 +92,8 @@ export default function CartDrawer() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                        className="p-1 hover:bg-white rounded transition-colors"
+                        aria-label="Decrease quantity"
+                        className="p-1 hover:bg-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         disabled={item.quantity <= 1}
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -89,13 +101,15 @@ export default function CartDrawer() {
                       <span className="font-medium text-sm w-6 text-center">{item.quantity}</span>
                       <button
                         onClick={() => updateQuantity(item.productId, item.quantity + 1)}
-                        className="p-1 hover:bg-white rounded transition-colors"
+                        aria-label="Increase quantity"
+                        className="p-1 hover:bg-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         disabled={item.quantity >= item.stock}
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => removeItem(item.productId)}
+                        aria-label="Remove item"
                         className="p-1 hover:bg-red-50 text-red-500 rounded ml-auto transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

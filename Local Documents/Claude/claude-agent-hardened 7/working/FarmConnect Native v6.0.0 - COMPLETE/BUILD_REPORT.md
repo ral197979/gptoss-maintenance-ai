@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.4.0
+# BUILD_REPORT.md - FarmConnect Native v6.5.0
 
 ## Build Status: PASS
 
@@ -41,6 +41,39 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.5.0
+
+### Security
+
+1. **Payment refund admin auth** - Added `authorize('ADMIN')` to refund endpoint.
+2. **Fintech controller type safety** - Replaced 14 `(req as any).user.id` with `req.user!.userId`. Sanitized all error responses.
+3. **File-upload service logging** - Replaced console.error with logger. Fixed `as any` cast.
+
+### Accessibility
+
+1. **Login form** - Added htmlFor/id, autoComplete (email, current-password), role="alert" on error.
+2. **Register form** - Added htmlFor/id on all 6 fields, autoComplete (given-name, family-name, email, new-password), role="alert" on error.
+3. **CartDrawer** - Escape key close, aria-labels on 4 buttons, disabled button styling.
+4. **Error banners** - role="alert" added to all 7 pages (login, register, checkout, dashboard, fintech, profile, harvest).
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/routes/payment.routes.ts | Added authorize('ADMIN') on refund endpoint |
+| backend/src/controllers/fintech.controller.ts | AuthRequest typing, error sanitization |
+| backend/src/services/upload/file-upload.service.ts | console -> logger, as any fix |
+| frontend/src/app/login/page.tsx | htmlFor/id, autoComplete, role="alert" |
+| frontend/src/app/register/page.tsx | htmlFor/id on 6 fields, autoComplete, role="alert" |
+| frontend/src/app/checkout/page.tsx | role="alert" on error banner |
+| frontend/src/app/dashboard/page.tsx | role="alert" on error banner |
+| frontend/src/app/fintech/page.tsx | role="alert" on error banner |
+| frontend/src/app/profile/page.tsx | role="alert" on error banner |
+| frontend/src/app/harvest/page.tsx | role="alert" on error banner |
+| frontend/src/components/cart/CartDrawer.tsx | Escape key, aria-labels, disabled styling |
 
 ---
 

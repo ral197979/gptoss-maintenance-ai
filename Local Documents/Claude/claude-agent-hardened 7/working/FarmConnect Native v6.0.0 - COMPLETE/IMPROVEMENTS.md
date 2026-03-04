@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.4.0
+# IMPROVEMENTS.md - FarmConnect Native v6.5.0
 
 Ranked by impact, descending.
 
@@ -34,6 +34,14 @@ Ranked by impact, descending.
 - [x] **Backend: console.log -> logger** - Replaced 44 console.log/error statements across 8 backend files (7 controllers + security middleware) with Winston logger.
 - [x] **Harvest page API client** - Replaced raw fetch() with api.harvests.create() to use auth interceptors and error handling.
 - [x] **Register form password strength** - Added client-side validation matching backend rules (uppercase, lowercase, number, 8+ chars) with inline strength indicators.
+- [x] **Backend: payment refund admin auth** - Added authorize('ADMIN') to refund endpoint that was accessible to any authenticated user.
+- [x] **Backend: file-upload service logger** - Replaced 2 console.error with Winston logger, fixed `as any` cast on storage type.
+- [x] **Backend: fintech controller type safety** - Replaced 14 `(req as any).user.id` with typed `req.user!.userId`, fixed `as any` on riskCategory, sanitized error responses.
+- [x] **Form accessibility: htmlFor/id** - Added htmlFor/id pairings on all login and register form inputs.
+- [x] **Form accessibility: autoComplete** - Added autoComplete attributes (email, current-password, new-password, given-name, family-name) on login and register forms.
+- [x] **Accessibility: role=alert on errors** - Added role="alert" to all 7 error banners across login, register, checkout, dashboard, fintech, profile, harvest pages.
+- [x] **CartDrawer: Escape key** - Added keyboard listener to close cart drawer on Escape key press.
+- [x] **CartDrawer: aria-labels** - Added aria-labels to close, decrease, increase, and remove buttons. Added disabled styling.
 
 ## Pending
 

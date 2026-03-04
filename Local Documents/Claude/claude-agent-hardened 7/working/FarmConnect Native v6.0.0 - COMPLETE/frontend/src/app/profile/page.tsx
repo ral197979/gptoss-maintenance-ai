@@ -108,7 +108,7 @@ export default function ProfilePage() {
         <p className="text-sm text-gray-500 mb-6">Manage your account information.</p>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
             {error}
           </div>
         )}

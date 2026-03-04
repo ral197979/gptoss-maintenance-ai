@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.5.0] - 2026-03-04
+
+### Security
+
+- **Payment refund admin auth** - Added `authorize('ADMIN')` to `/refund/:paymentId` endpoint that was accessible to any authenticated user.
+- **Fintech controller type safety** - Replaced 14 `(req as any).user.id` with typed `req.user!.userId` via `AuthRequest` interface. Removed `as any` on riskCategory enums. Sanitized all error responses to return generic messages instead of `error.message`.
+- **File-upload service logging** - Replaced 2 `console.error` with Winston logger. Fixed `as any` cast on storage type.
+
+### Added
+
+- **Form accessibility: htmlFor/id** - All login and register form inputs now have proper label-input associations.
+- **Form accessibility: autoComplete** - Login and register forms use `autoComplete` attributes for password managers (email, current-password, new-password, given-name, family-name).
+- **Accessibility: role="alert"** - All 7 error banners across pages now use `role="alert"` for screen reader announcements.
+- **CartDrawer Escape key** - Cart drawer closes on Escape key press.
+- **CartDrawer aria-labels** - Close, decrease quantity, increase quantity, and remove item buttons have aria-labels. Disabled buttons show proper visual feedback.
+
+---
+
 ## [6.4.0] - 2026-03-04
 
 ### Security
@@ -455,5 +473,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.4.0
+**Current Version:** 6.5.0
 **Status:** Production Ready

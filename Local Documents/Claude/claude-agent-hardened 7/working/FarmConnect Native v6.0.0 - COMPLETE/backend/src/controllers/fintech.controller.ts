@@ -1,4 +1,5 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
+import { AuthRequest } from '../middleware/auth.middleware';
 import loanService from '../services/fintech/loan-management.service';
 import insuranceService from '../services/fintech/parametric-insurance.service';
 import creditScoringService from '../services/ai/credit-scoring.service';
@@ -12,9 +13,9 @@ export const fintechController = {
   /**
    * Get farmer's credit profile
    */
-  getCreditProfile: async (req: Request, res: Response) => {
+  getCreditProfile: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       let profile = await prisma.farmCreditProfile.findUnique({
         where: { farmerId },
@@ -53,17 +54,17 @@ export const fintechController = {
       }
 
       res.json({ success: true, profile });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Request credit score update
    */
-  updateCreditScore: async (req: Request, res: Response) => {
+  updateCreditScore: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       // Get farmer data
       const farmer = await prisma.user.findUnique({
@@ -90,7 +91,7 @@ export const fintechController = {
         where: { farmerId },
         update: {
           creditScore: result.creditScore,
-          riskCategory: result.riskCategory as any,
+          riskCategory: result.riskCategory as string,
           riskScore: result.riskScore,
           defaultProbability: result.defaultProbability,
           maxLoanAmount: result.maxLoanAmount,
@@ -102,7 +103,7 @@ export const fintechController = {
         create: {
           farmerId,
           creditScore: result.creditScore,
-          riskCategory: result.riskCategory as any,
+          riskCategory: result.riskCategory as string,
           riskScore: result.riskScore,
           defaultProbability: result.defaultProbability,
           maxLoanAmount: result.maxLoanAmount,
@@ -111,8 +112,8 @@ export const fintechController = {
       });
 
       res.json({ success: true, profile, analysis: result });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
@@ -123,9 +124,9 @@ export const fintechController = {
   /**
    * Apply for a loan
    */
-  applyForLoan: async (req: Request, res: Response) => {
+  applyForLoan: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
       const { purpose, purposeDetails, amount, termMonths } = req.body;
 
       if (!purpose || !amount || !termMonths) {
@@ -141,33 +142,33 @@ export const fintechController = {
       });
 
       res.json({ success: true, ...result });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Get all farmer's loans
    */
-  getLoans: async (req: Request, res: Response) => {
+  getLoans: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       const summary = await loanService.getFarmerLoanSummary(farmerId);
 
       res.json({ success: true, ...summary });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Get loan details
    */
-  getLoanDetails: async (req: Request, res: Response) => {
+  getLoanDetails: async (req: AuthRequest, res: Response) => {
     try {
       const { loanId } = req.params;
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       const details = await loanService.getLoanDetails(loanId);
 
@@ -177,19 +178,19 @@ export const fintechController = {
       }
 
       res.json({ success: true, ...details });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Make loan payment
    */
-  makeLoanPayment: async (req: Request, res: Response) => {
+  makeLoanPayment: async (req: AuthRequest, res: Response) => {
     try {
       const { loanId } = req.params;
       const { amount, paymentMethod } = req.body;
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       // Verify ownership
       const loan = await prisma.loan.findUnique({ where: { id: loanId } });
@@ -204,8 +205,8 @@ export const fintechController = {
       );
 
       res.json({ success: true, payment });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
@@ -216,9 +217,9 @@ export const fintechController = {
   /**
    * Get insurance quote
    */
-  getInsuranceQuote: async (req: Request, res: Response) => {
+  getInsuranceQuote: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
       const { cropType, farmSize, coverageAmount, location } = req.body;
 
       if (!cropType || !farmSize || !coverageAmount) {
@@ -234,17 +235,17 @@ export const fintechController = {
       });
 
       res.json({ success: true, quote });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Purchase insurance policy
    */
-  purchaseInsurance: async (req: Request, res: Response) => {
+  purchaseInsurance: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
       const {
         cropType,
         farmLocation,
@@ -290,17 +291,17 @@ export const fintechController = {
       });
 
       res.json({ success: true, policy });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Get all insurance policies
    */
-  getInsurancePolicies: async (req: Request, res: Response) => {
+  getInsurancePolicies: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       const policies = await prisma.insurancePolicy.findMany({
         where: { farmerId },
@@ -331,18 +332,18 @@ export const fintechController = {
           totalPremiums,
         },
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Get policy details
    */
-  getPolicyDetails: async (req: Request, res: Response) => {
+  getPolicyDetails: async (req: AuthRequest, res: Response) => {
     try {
       const { policyId } = req.params;
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       const policy = await prisma.insurancePolicy.findUnique({
         where: { id: policyId },
@@ -359,18 +360,18 @@ export const fintechController = {
       }
 
       res.json({ success: true, policy });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * File insurance claim (manual)
    */
-  fileInsuranceClaim: async (req: Request, res: Response) => {
+  fileInsuranceClaim: async (req: AuthRequest, res: Response) => {
     try {
       const { policyId } = req.params;
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
       const { claimReason, evidenceDescription, photos } = req.body;
 
       // Verify ownership
@@ -398,17 +399,17 @@ export const fintechController = {
       });
 
       res.json({ success: true, claim });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Get claims
    */
-  getClaims: async (req: Request, res: Response) => {
+  getClaims: async (req: AuthRequest, res: Response) => {
     try {
-      const farmerId = (req as any).user.id;
+      const farmerId = req.user!.userId;
 
       const claims = await prisma.insuranceClaim.findMany({
         where: {
@@ -436,8 +437,8 @@ export const fintechController = {
           totalPaid,
         },
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
@@ -448,34 +449,34 @@ export const fintechController = {
   /**
    * Trigger monitoring (admin or cron job)
    */
-  monitorTriggers: async (req: Request, res: Response) => {
+  monitorTriggers: async (req: AuthRequest, res: Response) => {
     try {
       // In production, this would be protected and only callable by admin or cron
       await insuranceService.monitorAllTriggers();
 
       res.json({ success: true, message: 'Trigger monitoring completed' });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Check overdue loans (admin or cron job)
    */
-  checkOverdueLoans: async (req: Request, res: Response) => {
+  checkOverdueLoans: async (req: AuthRequest, res: Response) => {
     try {
       await loanService.checkOverdueLoans();
 
       res.json({ success: true, message: 'Overdue loans checked' });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 
   /**
    * Get fintech statistics (admin)
    */
-  getStatistics: async (req: Request, res: Response) => {
+  getStatistics: async (req: AuthRequest, res: Response) => {
     try {
       // Loan statistics
       const totalLoans = await prisma.loan.count();
@@ -539,8 +540,8 @@ export const fintechController = {
           },
         },
       });
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
+    } catch {
+      res.status(500).json({ error: 'Internal server error' });
     }
   },
 };
