@@ -204,6 +204,11 @@ export const fintechController = {
       const { amount, paymentMethod } = req.body;
       const farmerId = req.user!.userId;
 
+      const parsedAmount = parseFloat(amount);
+      if (isNaN(parsedAmount) || parsedAmount <= 0) {
+        return res.status(400).json({ error: 'Invalid payment amount' });
+      }
+
       // Verify ownership
       const loan = await prisma.loan.findUnique({ where: { id: loanId } });
       if (!loan || loan.farmerId !== farmerId) {
@@ -212,7 +217,7 @@ export const fintechController = {
 
       const payment = await loanService.processPayment(
         loanId,
-        parseFloat(amount),
+        parsedAmount,
         paymentMethod
       );
 
@@ -277,6 +282,14 @@ export const fintechController = {
         triggers,
       } = req.body;
 
+      // Validate numeric fields
+      const parsedFarmSize = parseFloat(farmSize);
+      const parsedCoverage = parseFloat(coverageAmount);
+      const parsedPremium = parseFloat(premium);
+      if (isNaN(parsedFarmSize) || parsedFarmSize <= 0 || isNaN(parsedCoverage) || parsedCoverage <= 0 || isNaN(parsedPremium) || parsedPremium <= 0) {
+        return res.status(400).json({ error: 'Invalid farm size, coverage amount, or premium' });
+      }
+
       // Get credit profile
       const profile = await prisma.farmCreditProfile.findUnique({
         where: { farmerId },
@@ -291,9 +304,9 @@ export const fintechController = {
         creditProfileId: profile.id,
         cropType,
         farmLocation,
-        farmSize: parseFloat(farmSize),
-        coverageAmount: parseFloat(coverageAmount),
-        premium: parseFloat(premium),
+        farmSize: parsedFarmSize,
+        coverageAmount: parsedCoverage,
+        premium: parsedPremium,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
         triggers: triggers || [],

@@ -1,8 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../lib/prisma';
 import axios from 'axios';
 // import { OAuth2Client } from 'google-auth-library';
-
-const prisma = new PrismaClient();
 
 export interface SocialAuthProfile {
   provider: 'GOOGLE' | 'FACEBOOK' | 'APPLE' | 'TWITTER';

@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.19.0",
+  "version": "6.20.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,11 +8,11 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Enforced PrismaClient singleton in auth.controller.ts and payment.controller.ts",
-    "Fixed 26 bare catch blocks with error logging across 3 backend files",
-    "Implemented stubbed /me user route with full Prisma query",
-    "Added isNaN input validation guards on fintech loan and insurance endpoints",
-    "Updated payment controller logger.error calls with error context",
-    "119 total improvements completed across 19 releases"
+    "Eliminated all duplicate PrismaClient instances (5 more files: kyc, notification, social-auth, two-factor, analytics)",
+    "Fixed 9 bare catch blocks with error logging (upload 5, currency 4)",
+    "Added JWT failure logging to auth middleware",
+    "Added isNaN input validation on product price/stock, harvest quantity, fintech loan payment and insurance purchase",
+    "Added error object to 10 logger.error calls (product 6, currency 4)",
+    "127 total improvements completed across 20 releases"
   ]
 }

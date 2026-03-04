@@ -1,8 +1,7 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import prisma from '../../lib/prisma';
 import { fileUploadService } from '../upload/file-upload.service';
 import logger from '../../utils/logger';
-
-const prisma = new PrismaClient();
 
 export interface KYCDocument {
   type: 'ID_CARD' | 'PASSPORT' | 'DRIVERS_LICENSE' | 'BUSINESS_REGISTRATION' | 'TAX_ID' | 'PROOF_OF_ADDRESS';

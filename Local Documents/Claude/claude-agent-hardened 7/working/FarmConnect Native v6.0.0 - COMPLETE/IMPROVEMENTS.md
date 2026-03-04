@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.19.0
+# IMPROVEMENTS.md - FarmConnect Native v6.20.0
 
 Ranked by impact, descending.
 
@@ -116,6 +116,13 @@ Ranked by impact, descending.
 - [x] **Backend: user /me route implementation** - Replaced stubbed `/me` endpoint (returning empty `{}`) with full implementation using `prisma.user.findUnique` with select fields, 404 handling, and error logging.
 - [x] **Backend: fintech input validation** - Added `isNaN()` guards with positive-value checks on `parseFloat(amount)`, `parseInt(termMonths)` in loan application and `parseFloat(farmSize)`, `parseFloat(coverageAmount)` in insurance quote. Returns 400 on invalid input.
 - [x] **Backend: payment controller error context** - Updated 6 `logger.error()` calls in payment.controller.ts to include the error object for proper stack trace logging.
+- [x] **Backend: PrismaClient singleton enforcement (5 more files)** - Replaced duplicate `new PrismaClient()` in kyc-verification.service.ts, notification.service.ts, social-auth.service.ts, two-factor.service.ts, and analytics.controller.ts with shared singleton. Zero duplicate PrismaClient instances remaining.
+- [x] **Backend: upload controller error logging** - Added logger import and converted 5 bare `catch {}` blocks to `catch (error) { logger.error(...) }` across all upload endpoints (image, images, document, delete, signed URL).
+- [x] **Backend: currency controller error context** - Converted 4 bare `catch {}` to `catch (error)` and added error object to all 4 `logger.error()` calls for stack trace visibility.
+- [x] **Backend: auth middleware JWT failure logging** - Added `logger.warn('JWT verification failed:', error)` to silent catch block in authenticate middleware. JWT failures now visible in production logs.
+- [x] **Backend: product controller input validation** - Added `isNaN()` + positive-value guards on `price`/`stock` in create and update product endpoints. Added safe `isNaN` filter on `minPrice`/`maxPrice` query params. Added error object to all 6 `logger.error()` calls.
+- [x] **Backend: harvest controller quantity validation** - Added `isNaN()` + positive-value guard on `parseFloat(quantity)` in create harvest endpoint.
+- [x] **Backend: fintech loan payment + insurance purchase validation** - Added `isNaN()` guards on `amount` in makeLoanPayment and `farmSize`/`coverageAmount`/`premium` in purchaseInsurance.
 
 ## Pending
 

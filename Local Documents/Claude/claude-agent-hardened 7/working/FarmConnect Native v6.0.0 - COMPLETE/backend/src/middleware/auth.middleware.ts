@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import logger from '../utils/logger';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -35,6 +36,7 @@ export const authenticate = (
     req.user = decoded;
     next();
   } catch (error) {
+    logger.warn('JWT verification failed:', error);
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired token. Authorization denied.',

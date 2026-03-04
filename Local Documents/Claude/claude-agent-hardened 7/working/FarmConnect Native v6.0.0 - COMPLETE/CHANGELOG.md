@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.20.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **PrismaClient singleton enforcement (5 more files)** - Replaced duplicate `new PrismaClient()` in kyc-verification.service.ts, notification.service.ts, social-auth.service.ts, two-factor.service.ts, analytics.controller.ts. Zero duplicate instances remaining.
+- **Upload controller error logging** - Added logger import, converted 5 bare `catch {}` blocks to `catch (error) { logger.error(...) }` across all upload endpoints.
+- **Currency controller error context** - Converted 4 bare `catch {}` to `catch (error)` and added error object to all 4 `logger.error()` calls.
+- **Auth middleware JWT failure logging** - Added `logger.warn` to silent JWT verification catch block. Authentication failures now visible in production logs.
+- **Product controller input validation** - Added `isNaN()` guards on price/stock in create and update endpoints. Safe `isNaN` filter on minPrice/maxPrice query params. Added error object to all 6 `logger.error()` calls.
+- **Harvest controller quantity validation** - Added `isNaN()` + positive-value guard on `parseFloat(quantity)` in create harvest.
+- **Fintech remaining input validation** - Added `isNaN()` guards on loan payment `amount` and insurance purchase `farmSize`/`coverageAmount`/`premium`.
+
+---
+
 ## [6.19.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -648,5 +662,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.19.0
+**Current Version:** 6.20.0
 **Status:** Production Ready

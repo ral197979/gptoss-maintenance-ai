@@ -20,8 +20,8 @@ export const getExchangeRates = async (req: Request, res: Response) => {
       success: true,
       data: rates,
     });
-  } catch {
-    logger.error('Get exchange rates error');
+  } catch (error) {
+    logger.error('Get exchange rates error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch exchange rates',
@@ -58,8 +58,8 @@ export const convertCurrency = async (req: Request, res: Response) => {
       success: true,
       data: result,
     });
-  } catch {
-    logger.error('Currency conversion error');
+  } catch (error) {
+    logger.error('Currency conversion error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to convert currency',
@@ -102,8 +102,8 @@ export const getMultipleConversions = async (req: Request, res: Response) => {
       success: true,
       data: results,
     });
-  } catch {
-    logger.error('Multiple currency conversion error');
+  } catch (error) {
+    logger.error('Multiple currency conversion error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to convert currencies',
@@ -120,8 +120,8 @@ export const getSupportedCurrencies = async (req: Request, res: Response) => {
       success: true,
       data: currencies,
     });
-  } catch {
-    logger.error('Get supported currencies error');
+  } catch (error) {
+    logger.error('Get supported currencies error:', error);
     res.status(500).json({
       success: false,
       message: 'Failed to fetch supported currencies',

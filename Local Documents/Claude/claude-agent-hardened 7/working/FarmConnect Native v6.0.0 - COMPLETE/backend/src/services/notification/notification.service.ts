@@ -1,8 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../lib/prisma';
 // import { Server as SocketServer } from 'socket.io';
 // import { createClient } from 'redis';
-
-const prisma = new PrismaClient();
 
 export type NotificationType =
   | 'ORDER_PLACED'

@@ -37,6 +37,16 @@ export class ProductController {
         });
       }
 
+      // Validate numeric fields
+      const parsedPrice = parseFloat(price);
+      const parsedStock = parseInt(stock, 10);
+      if (isNaN(parsedPrice) || parsedPrice <= 0) {
+        return res.status(400).json({ success: false, error: 'Invalid price' });
+      }
+      if (isNaN(parsedStock) || parsedStock < 0) {
+        return res.status(400).json({ success: false, error: 'Invalid stock' });
+      }
+
       // Check user is a farmer
       const user = await prisma.user.findUnique({
         where: { id: farmerId }
@@ -55,10 +65,10 @@ export class ProductController {
           name,
           description,
           category,
-          price: parseFloat(price),
+          price: parsedPrice,
           currency: currency || 'USD',
           unit,
-          stock: parseInt(stock),
+          stock: parsedStock,
           images: images || [],
           farmerId: farmerId!,
           isActive: true
@@ -82,7 +92,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      logger.error('Create product error');
+      logger.error('Create product error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to create product'
@@ -141,9 +151,16 @@ export class ProductController {
       }
 
       if (minPrice || maxPrice) {
-        where.price = {};
-        if (minPrice) where.price.gte = parseFloat(minPrice as string);
-        if (maxPrice) where.price.lte = parseFloat(maxPrice as string);
+        const priceFilter: Record<string, number> = {};
+        if (minPrice) {
+          const parsed = parseFloat(minPrice as string);
+          if (!isNaN(parsed)) priceFilter.gte = parsed;
+        }
+        if (maxPrice) {
+          const parsed = parseFloat(maxPrice as string);
+          if (!isNaN(parsed)) priceFilter.lte = parsed;
+        }
+        if (Object.keys(priceFilter).length > 0) where.price = priceFilter;
       }
 
       // Get products
@@ -202,7 +219,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      logger.error('Get products error');
+      logger.error('Get products error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch products'
@@ -270,7 +287,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      logger.error('Get product error');
+      logger.error('Get product error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch product'
@@ -312,6 +329,20 @@ export class ProductController {
         });
       }
 
+      // Validate numeric fields if provided
+      if (updateData.price !== undefined) {
+        const p = parseFloat(updateData.price);
+        if (isNaN(p) || p <= 0) {
+          return res.status(400).json({ success: false, error: 'Invalid price' });
+        }
+      }
+      if (updateData.stock !== undefined) {
+        const s = parseInt(updateData.stock, 10);
+        if (isNaN(s) || s < 0) {
+          return res.status(400).json({ success: false, error: 'Invalid stock' });
+        }
+      }
+
       // Update product
       const product = await prisma.product.update({
         where: { id },
@@ -322,7 +353,7 @@ export class ProductController {
           ...(updateData.price !== undefined && { price: parseFloat(updateData.price) }),
           ...(updateData.currency && { currency: updateData.currency }),
           ...(updateData.unit && { unit: updateData.unit }),
-          ...(updateData.stock !== undefined && { stock: parseInt(updateData.stock) }),
+          ...(updateData.stock !== undefined && { stock: parseInt(updateData.stock, 10) }),
           ...(updateData.images && { images: updateData.images }),
           ...(updateData.isActive !== undefined && { isActive: updateData.isActive })
         },
@@ -344,7 +375,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      logger.error('Update product error');
+      logger.error('Update product error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to update product'
@@ -397,7 +428,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      logger.error('Delete product error');
+      logger.error('Delete product error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to delete product'
@@ -465,7 +496,7 @@ export class ProductController {
       });
 
     } catch (error) {
-      logger.error('Add review error');
+      logger.error('Add review error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to add review'

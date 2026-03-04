@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import uploadService from '../services/upload.service';
+import logger from '../utils/logger';
 
 export const uploadController = {
   /**
@@ -20,7 +21,8 @@ export const uploadController = {
         success: true,
         data: result,
       });
-    } catch {
+    } catch (error) {
+      logger.error('Upload image failed:', error);
       res.status(500).json({ error: 'File operation failed' });
     }
   },
@@ -43,7 +45,8 @@ export const uploadController = {
         success: true,
         data: results,
       });
-    } catch {
+    } catch (error) {
+      logger.error('Upload images failed:', error);
       res.status(500).json({ error: 'File operation failed' });
     }
   },
@@ -67,7 +70,8 @@ export const uploadController = {
         success: true,
         data: result,
       });
-    } catch {
+    } catch (error) {
+      logger.error('Upload document failed:', error);
       res.status(500).json({ error: 'File operation failed' });
     }
   },
@@ -89,7 +93,8 @@ export const uploadController = {
         success: true,
         message: 'File deleted successfully',
       });
-    } catch {
+    } catch (error) {
+      logger.error('Delete file failed:', error);
       res.status(500).json({ error: 'File operation failed' });
     }
   },
@@ -111,7 +116,8 @@ export const uploadController = {
         success: true,
         url,
       });
-    } catch {
+    } catch (error) {
+      logger.error('Get signed URL failed:', error);
       res.status(500).json({ error: 'File operation failed' });
     }
   },

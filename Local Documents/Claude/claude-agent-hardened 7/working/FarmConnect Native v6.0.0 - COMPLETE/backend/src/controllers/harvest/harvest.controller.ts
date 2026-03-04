@@ -23,13 +23,19 @@ export class HarvestController {
         });
       }
 
+      // Validate quantity
+      const parsedQuantity = parseFloat(harvestData.quantity);
+      if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
+        return res.status(400).json({ error: 'Invalid quantity' });
+      }
+
       // Create harvest record (using Prisma)
       const harvest = await prisma.harvest.create({
         data: {
           farmerId,
           cropType: harvestData.cropType,
           cropVariety: harvestData.cropVariety,
-          quantity: parseFloat(harvestData.quantity),
+          quantity: parsedQuantity,
           unit: harvestData.unit || 'kg',
           expectedDate: new Date(harvestData.expectedDate),
           farmLocation: harvestData.farmLocation,
