@@ -77,8 +77,18 @@ inventoryRouter.post('/', useInv, validateInventory, auditMiddleware('create','i
   }
 });
 
-inventoryRouter.patch('/:id', useInv, auditMiddleware('edit','inventory'), async (req, res, next) => {
+inventoryRouter.patch('/:id', useInv, [
+  body('quantity').optional().isInt({ min: 0 }).withMessage('Quantity must be >= 0'),
+  body('min_quantity').optional().isInt({ min: 0 }).withMessage('Min quantity must be >= 0'),
+  body('max_quantity').optional().isInt({ min: 0 }).withMessage('Max quantity must be >= 0'),
+  body('unit_cost').optional().isFloat({ min: 0 }).withMessage('Unit cost must be >= 0'),
+  body('reorder_point').optional().isInt({ min: 0 }).withMessage('Reorder point must be >= 0'),
+  body('lead_time_days').optional().isInt({ min: 0 }).withMessage('Lead time must be >= 0'),
+  body('name').optional().trim().isLength({ max: 200 }).withMessage('Name too long'),
+], auditMiddleware('edit','inventory'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['name','description','category','quantity','min_quantity','max_quantity',
                      'unit_cost','location','building_id','uom','reorder_point','lead_time_days','supplier'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));

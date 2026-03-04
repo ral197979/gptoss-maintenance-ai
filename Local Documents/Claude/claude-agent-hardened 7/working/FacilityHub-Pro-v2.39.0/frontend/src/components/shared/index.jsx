@@ -133,14 +133,14 @@ export const Pagination = ({ total, page, perPage, onPageChange }) => {
   return (
     <div className="px-4 py-3 bg-gray-50 dark:bg-slate-700 border-t border-gray-200 dark:border-slate-700 flex items-center justify-between">
       <span className="text-sm text-gray-500 dark:text-slate-400">Showing {start}–{end} of {total}</span>
-      <div className="flex items-center gap-1">
-        <button disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="px-2.5 py-1 text-sm border border-gray-200 dark:border-slate-600 rounded-lg disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-slate-600">Prev</button>
+      <nav aria-label="Pagination" className="flex items-center gap-1">
+        <button disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Previous page" className="px-2.5 py-1 text-sm border border-gray-200 dark:border-slate-600 rounded-lg disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-slate-600">Prev</button>
         {Array.from({ length: Math.min(pages, 5) }, (_, i) => {
           const p = pages <= 5 ? i + 1 : page <= 3 ? i + 1 : page >= pages - 2 ? pages - 4 + i : page - 2 + i;
-          return <button key={p} onClick={() => onPageChange(p)} className={`px-2.5 py-1 text-sm rounded-lg ${p === page ? 'bg-blue-600 text-white' : 'border border-gray-200 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-600'}`}>{p}</button>;
+          return <button key={p} onClick={() => onPageChange(p)} aria-label={`Page ${p}`} aria-current={p === page ? 'page' : undefined} className={`px-2.5 py-1 text-sm rounded-lg ${p === page ? 'bg-blue-600 text-white' : 'border border-gray-200 dark:border-slate-600 hover:bg-gray-100 dark:hover:bg-slate-600'}`}>{p}</button>;
         })}
-        <button disabled={page >= pages} onClick={() => onPageChange(page + 1)} className="px-2.5 py-1 text-sm border border-gray-200 dark:border-slate-600 rounded-lg disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-slate-600">Next</button>
-      </div>
+        <button disabled={page >= pages} onClick={() => onPageChange(page + 1)} aria-label="Next page" className="px-2.5 py-1 text-sm border border-gray-200 dark:border-slate-600 rounded-lg disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-slate-600">Next</button>
+      </nav>
     </div>
   );
 };

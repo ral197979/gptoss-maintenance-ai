@@ -1,3 +1,16 @@
+## [2.50.0] — 2026-03-04 — Pagination, Vendors Card & Inventory Validation
+
+### Accessibility
+
+- **Pagination component** — Wrapped in `<nav aria-label="Pagination">`, added `aria-label="Previous page"` / `aria-label="Next page"` on nav buttons, `aria-label="Page N"` and `aria-current="page"` on page number buttons. This shared component is used on every listing page.
+- **Vendors grid card keyboard access** — Added `role="button"`, `tabIndex={0}`, `aria-label="View vendor: {name}"`, and `onKeyDown` handler (Enter/Space) to vendor grid cards. Cards are now fully keyboard-navigable and screen reader accessible.
+
+### Security
+
+- **Inventory PATCH validation** — Added express-validator to PATCH `/api/inventory/:id`: `quantity`, `min_quantity`, `max_quantity`, `reorder_point`, `lead_time_days` must be >= 0 (integer), `unit_cost` must be >= 0 (float), `name` max 200 chars. Prevents negative stock quantities and costs.
+
+---
+
 ## [2.49.0] — 2026-03-04 — Calendar/Compliance Accessibility & Backend Validation
 
 ### Accessibility

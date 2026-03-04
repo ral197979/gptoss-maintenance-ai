@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.49.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.50.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -62,10 +62,16 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **27. Service requests and compliance validation** — Added express-validator to combined.js: service requests PATCH (status/priority enum, description length), compliance POST (regulation/name required, items >= 0), compliance PATCH (status enum, score 0-100, findings/completed_items >= 0). *(v2.49.0)*
 
+- [x] **28. Pagination accessibility** — Wrapped pagination buttons in `<nav aria-label="Pagination">`, added `aria-label="Previous page"` / `aria-label="Next page"` / `aria-label="Page N"` and `aria-current="page"` on active page. Affects all listing pages. *(v2.50.0)*
+
+- [x] **29. Vendors card keyboard accessibility** — Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` (Enter/Space) to vendor grid cards. Cards are now keyboard-navigable and screen reader accessible. *(v2.50.0)*
+
+- [x] **30. Inventory PATCH validation** — Added express-validator to inventory PATCH: quantity/min_quantity/max_quantity/reorder_point/lead_time_days must be >= 0 (integer), unit_cost must be >= 0 (float), name max 200 chars. Prevents negative stock values. *(v2.50.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **28. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **31. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **29. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **32. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **30. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **33. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]

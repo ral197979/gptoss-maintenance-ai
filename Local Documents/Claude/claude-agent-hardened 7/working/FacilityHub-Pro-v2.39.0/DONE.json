@@ -1,16 +1,17 @@
 {
   "status": "done",
-  "version": "2.49.0",
+  "version": "2.50.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.81s, zero errors",
+    "Frontend build: 4.35s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Accessibility: Calendar nav buttons and Compliance card edit button now have aria-label",
-    "Security: express-validator added to service requests PATCH, compliance POST/PATCH"
+    "Pagination: nav wrapper, aria-label on all buttons, aria-current on active page",
+    "Vendors: grid cards now keyboard-navigable with role=button, tabIndex, onKeyDown",
+    "Inventory PATCH: express-validator for quantity/cost/reorder fields >= 0"
   ]
 }

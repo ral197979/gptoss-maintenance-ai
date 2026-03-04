@@ -384,7 +384,8 @@ export default function VendorsPage() {
                 const daysToExp = v.insurance_expiry ? Math.ceil((new Date(v.insurance_expiry)-new Date())/86400000) : null;
                 const insUrgent = daysToExp !== null && daysToExp < 90;
                 return (
-                  <div key={v.id} onClick={() => setSelected(v)}
+                  <div key={v.id} role="button" tabIndex={0} aria-label={`View vendor: ${v.name}`}
+                    onClick={() => setSelected(v)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(v);}}}
                     className={`bg-white dark:bg-slate-800 rounded-xl border-2 p-5 hover:shadow-lg cursor-pointer transition-all ${insUrgent?'border-amber-200 dark:border-amber-800':'border-gray-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600'}`}>
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-2.5">

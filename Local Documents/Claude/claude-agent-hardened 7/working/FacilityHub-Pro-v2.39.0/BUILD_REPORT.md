@@ -1,28 +1,36 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.49.0
+# BUILD_REPORT.md — FacilityHub Pro v2.50.0
 
 ## Summary
 
-Eleventh iteration: added aria-labels to CalendarPage navigation and CompliancePage card edit button, plus express-validator to service requests PATCH and compliance POST/PATCH routes.
+Twelfth iteration: Pagination component accessibility (affects all listing pages), Vendors grid card keyboard access, and Inventory PATCH express-validator.
 
 ---
 
 ## What Changed
 
-### Accessibility
+### Accessibility — Pagination Component (shared)
 
 | Change | File |
 |--------|------|
-| `aria-label="Previous month"` on ChevronLeft button | `CalendarPage.jsx` |
-| `aria-label="Next month"` on ChevronRight button | `CalendarPage.jsx` |
-| `aria-label="Edit checklist"` on card edit button | `CompliancePage.jsx` |
+| Wrapped in `<nav aria-label="Pagination">` | `shared/index.jsx` |
+| `aria-label="Previous page"` on Prev button | `shared/index.jsx` |
+| `aria-label="Next page"` on Next button | `shared/index.jsx` |
+| `aria-label="Page N"` + `aria-current="page"` on page buttons | `shared/index.jsx` |
 
-### Backend Validation
+### Accessibility — Vendors Grid Card
 
-| Route | Validation Added | File |
-|-------|-----------------|------|
-| PATCH `/api/requests/:id` | status enum, priority enum, description length | `combined.js` |
-| POST `/api/compliance` | regulation/name required (max 200), items >= 0 | `combined.js` |
-| PATCH `/api/compliance/:id` | status enum, score 0-100, findings >= 0, completed_items >= 0 | `combined.js` |
+| Change | File |
+|--------|------|
+| Added `role="button"`, `tabIndex={0}`, `aria-label`, `onKeyDown` | `VendorsPage.jsx` |
+
+### Backend Validation — Inventory PATCH
+
+| Field | Validation | File |
+|-------|-----------|------|
+| `quantity`, `min_quantity`, `max_quantity` | `isInt({ min: 0 })` | `combined.js` |
+| `unit_cost` | `isFloat({ min: 0 })` | `combined.js` |
+| `reorder_point`, `lead_time_days` | `isInt({ min: 0 })` | `combined.js` |
+| `name` | `trim().isLength({ max: 200 })` | `combined.js` |
 
 ---
 
@@ -30,7 +38,7 @@ Eleventh iteration: added aria-labels to CalendarPage navigation and ComplianceP
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.81s, zero errors) |
+| Frontend build | Pass (4.35s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |
