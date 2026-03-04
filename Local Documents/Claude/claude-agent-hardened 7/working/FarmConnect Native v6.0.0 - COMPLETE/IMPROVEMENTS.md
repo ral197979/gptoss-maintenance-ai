@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.13.0
+# IMPROVEMENTS.md - FarmConnect Native v6.14.0
 
 Ranked by impact, descending.
 
@@ -85,6 +85,15 @@ Ranked by impact, descending.
 - [x] **Backend: PayMaya payment service type safety** - Replaced 6 `catch (error: any)` with `axios.isAxiosError()` type guard, typed 4 method params/returns (`createPayment`, `getCheckoutStatus`, `refundPayment`, `voidPayment`, `handleWebhook`). Removed 10 `any` annotations total.
 - [x] **Backend: GCash payment service type safety** - Replaced 3 `catch (error: any)` with `axios.isAxiosError()` type guard, typed `handleWebhook` payload and `refundPayment` return. Replaced unsafe `payload.data.attributes` access with typed casts.
 - [x] **Backend: analytics.service where clause typing** - Replaced 11 `where: any` parameters with `Record<string, unknown>` across all private methods (getTotalRevenue, getTotalOrders, getTotalProducts, getRecentOrders, getTopProducts, getRevenueByMonth, calculateGrowthRate, getActiveCustomers, getNewCustomers, getRepeatCustomers, getCustomerLifetimeValue, calculateDefaultRate). Typed `item: any` callback to `{ productId: string; quantity: number }`.
+
+- [x] **Backend: subscription.service type safety** - Created `SubscriptionWithPlan` and `SubscriptionAnalytics` interfaces. Typed `processRecurringOrder(recurringOrder: RecurringOrder)`, `createRecurringOrderFromSubscription(subscription: SubscriptionWithPlan)`, `getSubscriptionAnalytics(): SubscriptionAnalytics`. Replaced 3 `Promise<any>` returns with `Record<string, unknown>`. Added `shippingAddressId`/`paymentMethodId` to RecurringOrder interface. 7 `any` types removed.
+- [x] **Backend: notification.service type safety** - Replaced `data?: any` with `Record<string, unknown>` in NotificationPayload, `where: any` in getUserNotifications, `preferences: any` in updatePreferences, `data: any` in sendViaWebSocket. 4 `any` types removed.
+- [x] **Backend: notification.service emoji cleanup** - Removed emojis from loan approved title and price alert title per UI directive.
+- [x] **Backend: unified-payment.service type safety** - Replaced `metadata?: any` with `Record<string, string>` in UnifiedPaymentResponse. Typed `verifyPayment` and `refundPayment` returns as `Promise<Record<string, unknown>>`. 3 `any` types removed.
+- [x] **Backend: external-apis.service type safety** - Typed weather forecast `item: any` callback with full interface (`dt`, `main`, `weather`, `rain`). Typed `parseUSDAResponse(data: Record<string, unknown>)`. 2 `any` types removed.
+- [x] **Backend: analytics.service remaining where typing** - Fixed 3 remaining `where: any` in `getRecentOrders`, `getTopProducts`, `getRevenueByMonth` (missed by v6.13.0 replace_all due to trailing comma).
+- [x] **Backend: loan-management.service processPayment return** - Changed `Promise<any>` to `Promise<Record<string, unknown>>`.
+- [x] **Backend: sms.service Twilio client typing** - Replaced `twilioClient: any` with `ReturnType<typeof twilio> | null`.
 
 ## Pending
 

@@ -354,7 +354,7 @@ class LoanManagementService {
   /**
    * Process loan payment
    */
-  async processPayment(loanId: string, amount: number, method: string = 'bank_transfer'): Promise<any> {
+  async processPayment(loanId: string, amount: number, method: string = 'bank_transfer'): Promise<Record<string, unknown>> {
     const loan = await prisma.loan.findUnique({
       where: { id: loanId },
     });

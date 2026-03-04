@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.14.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Subscription service type safety** - Created `SubscriptionWithPlan`, `SubscriptionAnalytics` interfaces. Typed `processRecurringOrder`, `createRecurringOrderFromSubscription` params. Replaced 3 `Promise<any>` returns. Extended `RecurringOrder` interface with missing fields.
+- **Notification service type safety** - Replaced 4 `any` types (`data`, `where`, `preferences`, WebSocket data) with `Record<string, unknown>`. Removed emojis from notification titles per UI directive.
+- **Unified payment service type safety** - Typed `metadata` as `Record<string, string>`, `verifyPayment` and `refundPayment` returns as `Promise<Record<string, unknown>>`.
+- **External APIs service type safety** - Typed weather forecast item callback with full interface. Typed USDA response parser param.
+- **Analytics remaining where fixes** - Fixed 3 `where: any` in `getRecentOrders`, `getTopProducts`, `getRevenueByMonth`.
+- **Loan management processPayment return** - Typed as `Promise<Record<string, unknown>>`.
+- **SMS service Twilio client typing** - Replaced `any` with `ReturnType<typeof twilio> | null`.
+
+---
+
 ## [6.13.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -578,5 +592,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.13.0
+**Current Version:** 6.14.0
 **Status:** Production Ready

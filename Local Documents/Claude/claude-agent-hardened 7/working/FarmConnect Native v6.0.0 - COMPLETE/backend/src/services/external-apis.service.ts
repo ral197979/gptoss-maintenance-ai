@@ -63,7 +63,7 @@ export class WeatherService {
 
       await this.logApiCall('weather', '/forecast', 'GET', response.status, true);
 
-      return response.data.list.map((item: any) => ({
+      return response.data.list.map((item: { dt: number; main: { temp: number; humidity: number }; weather: Array<{ description: string }>; rain?: { '3h'?: number } }) => ({
         date: new Date(item.dt * 1000),
         temperature: item.main.temp,
         humidity: item.main.humidity,
@@ -154,7 +154,7 @@ export class USDAService {
     return this.getMockTrendData(cropName, days);
   }
 
-  private parseUSDAResponse(data: any, cropName: string) {
+  private parseUSDAResponse(data: Record<string, unknown>, cropName: string) {
     // This is a simplified parser - actual USDA API has complex structure
     return {
       crop: cropName,

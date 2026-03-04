@@ -26,6 +26,29 @@ interface RecurringOrder {
   nextDeliveryDate: Date;
   status: 'active' | 'paused' | 'cancelled';
   discount: number;
+  shippingAddressId: string;
+  paymentMethodId: string;
+}
+
+interface SubscriptionWithPlan {
+  userId: string;
+  planId: string;
+  paymentMethodId: string;
+  shippingAddressId?: string;
+  currentPeriodStart: Date;
+  plan: {
+    productIds: string[];
+    interval: 'daily' | 'weekly' | 'biweekly' | 'monthly';
+    discount: number;
+  };
+}
+
+interface SubscriptionAnalytics {
+  total: number;
+  active: number;
+  paused: number;
+  cancelled: number;
+  activeRate: number;
 }
 
 class SubscriptionService {
@@ -57,7 +80,7 @@ class SubscriptionService {
     planId: string,
     paymentMethodId: string,
     startDate?: Date
-  ): Promise<any> {
+  ): Promise<Record<string, unknown>> {
     const plan = await prisma.subscriptionPlan.findUnique({
       where: { id: planId },
     });
@@ -101,7 +124,7 @@ class SubscriptionService {
     shippingAddressId: string;
     paymentMethodId: string;
     discount?: number;
-  }): Promise<any> {
+  }): Promise<Record<string, unknown>> {
     const nextDeliveryDate = this.calculateNextBillingDate(
       data.startDate || new Date(),
       data.frequency
@@ -158,7 +181,7 @@ class SubscriptionService {
   /**
    * Process single recurring order
    */
-  private async processRecurringOrder(recurringOrder: any): Promise<void> {
+  private async processRecurringOrder(recurringOrder: RecurringOrder): Promise<void> {
     // Calculate order total
     const items = recurringOrder.items as Array<{ productId: string; quantity: number }>;
     let subtotal = 0;
@@ -256,7 +279,7 @@ class SubscriptionService {
   /**
    * Create recurring order from subscription
    */
-  private async createRecurringOrderFromSubscription(subscription: any): Promise<void> {
+  private async createRecurringOrderFromSubscription(subscription: SubscriptionWithPlan): Promise<void> {
     const plan = subscription.plan;
     const items = plan.productIds.map((productId: string) => ({
       productId,
@@ -355,7 +378,7 @@ class SubscriptionService {
   /**
    * Get user's recurring orders
    */
-  async getUserRecurringOrders(userId: string): Promise<any[]> {
+  async getUserRecurringOrders(userId: string): Promise<Record<string, unknown>[]> {
     return await prisma.recurringOrder.findMany({
       where: { userId },
       include: {
@@ -440,7 +463,7 @@ class SubscriptionService {
   /**
    * Get subscription analytics
    */
-  async getSubscriptionAnalytics(userId?: string): Promise<any> {
+  async getSubscriptionAnalytics(userId?: string): Promise<SubscriptionAnalytics> {
     const where = userId ? { userId } : {};
 
     const [total, active, paused, cancelled] = await Promise.all([

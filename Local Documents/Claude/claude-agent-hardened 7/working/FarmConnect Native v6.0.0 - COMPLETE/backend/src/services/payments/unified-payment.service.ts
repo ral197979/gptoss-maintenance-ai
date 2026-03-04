@@ -45,7 +45,7 @@ export interface UnifiedPaymentResponse {
   checkoutUrl?: string;
   clientSecret?: string;
   referenceNumber: string;
-  metadata?: any;
+  metadata?: Record<string, string>;
 }
 
 export class UnifiedPaymentService {
@@ -294,7 +294,7 @@ export class UnifiedPaymentService {
   /**
    * Verify payment status
    */
-  async verifyPayment(method: PaymentMethod, paymentId: string): Promise<any> {
+  async verifyPayment(method: PaymentMethod, paymentId: string): Promise<Record<string, unknown>> {
     switch (method) {
       case 'stripe':
         return await this.stripe.paymentIntents.retrieve(paymentId);
@@ -310,7 +310,7 @@ export class UnifiedPaymentService {
   /**
    * Refund payment
    */
-  async refundPayment(method: PaymentMethod, paymentId: string, amount?: number): Promise<any> {
+  async refundPayment(method: PaymentMethod, paymentId: string, amount?: number): Promise<Record<string, unknown>> {
     switch (method) {
       case 'stripe':
         return await this.stripe.refunds.create({

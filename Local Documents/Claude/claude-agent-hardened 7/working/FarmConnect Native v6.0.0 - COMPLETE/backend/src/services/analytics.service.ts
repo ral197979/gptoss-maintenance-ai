@@ -57,7 +57,7 @@ class AnalyticsService {
     return await prisma.user.count();
   }
 
-  private async getRecentOrders(where: any, limit = 10) {
+  private async getRecentOrders(where: Record<string, unknown>, limit = 10) {
     return await prisma.order.findMany({
       where,
       take: limit,
@@ -66,7 +66,7 @@ class AnalyticsService {
     });
   }
 
-  private async getTopProducts(where: any, limit = 10) {
+  private async getTopProducts(where: Record<string, unknown>, limit = 10) {
     const orders = await prisma.order.findMany({
       where,
       include: { items: true },
@@ -90,7 +90,7 @@ class AnalyticsService {
     });
   }
 
-  private async getRevenueByMonth(where: any, months = 12) {
+  private async getRevenueByMonth(where: Record<string, unknown>, months = 12) {
     const result = [];
     for (let i = months - 1; i >= 0; i--) {
       const date = subMonths(new Date(), i);

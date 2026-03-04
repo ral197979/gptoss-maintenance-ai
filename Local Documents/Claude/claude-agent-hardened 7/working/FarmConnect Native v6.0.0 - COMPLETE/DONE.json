@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.13.0",
+  "version": "6.14.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,9 +8,10 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: PayMaya 6 catch (error: any) -> axios.isAxiosError() + 4 any param/return types removed",
-    "Backend: GCash 3 catch (error: any) -> axios.isAxiosError() + webhook/refund any types removed",
-    "Backend: analytics.service 11 where: any -> Record<string, unknown>, item: any -> typed",
-    "87 total improvements completed across 13 releases"
+    "Backend: subscription.service 7 any types removed (RecurringOrder, SubscriptionWithPlan, SubscriptionAnalytics interfaces)",
+    "Backend: notification.service 4 any types removed + 2 emoji removals from titles",
+    "Backend: unified-payment.service 3 any types removed (metadata, verifyPayment, refundPayment)",
+    "Backend: external-apis, analytics, loan-management, sms.service any types removed",
+    "95 total improvements completed across 14 releases"
   ]
 }

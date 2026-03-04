@@ -5,7 +5,7 @@ const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID;
 const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN;
 const TWILIO_PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER;
 
-let twilioClient: any = null;
+let twilioClient: ReturnType<typeof twilio> | null = null;
 
 // Initialize Twilio client if credentials are available
 if (TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN) {

@@ -22,7 +22,7 @@ export interface NotificationPayload {
   type: NotificationType;
   title: string;
   message: string;
-  data?: any;
+  data?: Record<string, unknown>;
   actionUrl?: string;
   priority?: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
 }
@@ -108,7 +108,7 @@ export class NotificationService {
   ) {
     const { unreadOnly = false, limit = 50, offset = 0 } = options;
 
-    const where: any = { userId };
+    const where: Record<string, unknown> = { userId };
     if (unreadOnly) {
       where.read = false;
     }
@@ -207,7 +207,7 @@ export class NotificationService {
   /**
    * Update notification preferences
    */
-  async updatePreferences(userId: string, preferences: any) {
+  async updatePreferences(userId: string, preferences: Record<string, unknown>) {
     return await prisma.notificationPreference.upsert({
       where: { userId },
       update: preferences,
@@ -247,7 +247,7 @@ export class NotificationService {
   /**
    * Send WebSocket notification
    */
-  private sendViaWebSocket(userId: string, data: any) {
+  private sendViaWebSocket(userId: string, data: Record<string, unknown>) {
     // When WebSocket is configured
     /*
     if (this.io) {
@@ -326,7 +326,7 @@ export class NotificationService {
     const payload: NotificationPayload = approved
       ? {
           type: 'LOAN_APPROVED',
-          title: 'Loan Approved! 🎉',
+          title: 'Loan Approved',
           message: `Congratulations! Your loan of $${amount} has been approved.`,
           actionUrl: `/fintech/loans/${loanId}`,
           priority: 'HIGH'
@@ -365,7 +365,7 @@ export class NotificationService {
   async sendPriceAlert(userId: string, productName: string, price: number) {
     await this.sendNotification(userId, {
       type: 'PRICE_ALERT',
-      title: 'Price Alert! 📉',
+      title: 'Price Alert',
       message: `${productName} is now available at $${price}`,
       actionUrl: '/products',
       priority: 'NORMAL'
