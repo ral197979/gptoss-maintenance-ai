@@ -1,37 +1,60 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.54.0
+# BUILD_REPORT.md — FacilityHub Pro v2.55.0
 
 ## Summary
 
-Sixteenth iteration: aria-sort on all sortable table headers and validation error display via Axios interceptor normalization.
+Seventeenth iteration: text field length validation on workorders.js and assets.js POST/PATCH routes.
 
 ---
 
 ## What Changed
 
-### Accessibility — Sortable Table Header `aria-sort` (11 pages)
+### Backend Validation — workorders.js POST
 
-| Page | Pattern | Attribute |
-|------|---------|-----------|
-| AssetsPage | `[field, label]` | `aria-sort={sort === field ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}` |
-| WorkOrdersPage | `[field, label]` | Same |
-| VendorsPage | `[f, l]` | `aria-sort={sort===f?(dir==='asc'?'ascending':'descending'):'none'}` |
-| ServiceRequestsPage | `[f, l]` | Same |
-| WarrantiesPage | `[f, l]` | Same |
-| LeasesPage | `[f, l]` | Same |
-| PMSchedulesPage | `[f, l]` | Same |
-| CapitalPlanPage | `[f, l]` | Same |
-| KeysPage | `[f, l]` | Same |
-| InventoryPage | `[f, l]` | Same |
-| ProcurementPage | `[f, l]` | Same |
+| Field | Validation | Status |
+|-------|-----------|--------|
+| `title` | `.notEmpty().trim().isLength({max:200})` | Added max |
+| `description` | `.optional().trim().isLength({max:2000})` | New |
+| `notes` | `.optional().trim().isLength({max:2000})` | New |
+| `location` | `.optional().trim().isLength({max:200})` | New |
 
-### UX — Validation Error Display
+### Backend Validation — workorders.js PATCH
 
-| Component | Change | File |
-|-----------|--------|------|
-| Axios interceptor | Normalizes `{errors: [...]}` arrays to `data.error` string | `client.js` |
-| 11 CRUD page update handlers | Changed `() => toast('Failed')` to `e => toast(e.response?.data?.error \|\| 'Failed')` | All CRUD pages |
+| Field | Validation | Status |
+|-------|-----------|--------|
+| `title` | `.optional().trim().isLength({min:1,max:200})` | New |
+| `description` | `.optional().trim().isLength({max:2000})` | New |
+| `notes` | `.optional().trim().isLength({max:2000})` | New |
+| `location` | `.optional().trim().isLength({max:200})` | New |
+| `actual_hours` | `.optional().isFloat({min:0})` | New |
 
-Pages with updated PATCH onError handlers: Assets, WorkOrders, Vendors, ServiceRequests, Inventory, PMSchedules, Procurement, Warranties, Leases, CapitalPlan, Keys.
+### Backend Validation — assets.js POST
+
+| Field | Validation | Status |
+|-------|-----------|--------|
+| `asset_tag` | `.notEmpty().trim().isLength({max:100})` | Added max |
+| `name` | `.notEmpty().trim().isLength({max:200})` | Added max |
+| `category` | `.notEmpty().trim().isLength({max:100})` | Added max |
+| `location` | `.optional().trim().isLength({max:200})` | New |
+| `manufacturer` | `.optional().trim().isLength({max:200})` | New |
+| `model` | `.optional().trim().isLength({max:200})` | New |
+| `serial_number` | `.optional().trim().isLength({max:100})` | New |
+| `notes` | `.optional().trim().isLength({max:2000})` | New |
+| `criticality_score` | `.optional().isInt({min:0,max:100})` | New |
+| `mtbf` | `.optional().isFloat({min:0})` | New |
+
+### Backend Validation — assets.js PATCH
+
+| Field | Validation | Status |
+|-------|-----------|--------|
+| `name` | `.optional().trim().isLength({min:1,max:200})` | New |
+| `category` | `.optional().trim().isLength({max:100})` | New |
+| `location` | `.optional().trim().isLength({max:200})` | New |
+| `manufacturer` | `.optional().trim().isLength({max:200})` | New |
+| `model` | `.optional().trim().isLength({max:200})` | New |
+| `serial_number` | `.optional().trim().isLength({max:100})` | New |
+| `notes` | `.optional().trim().isLength({max:2000})` | New |
+| `criticality_score` | `.optional().isInt({min:0,max:100})` | New |
+| `mtbf` | `.optional().isFloat({min:0})` | New |
 
 ---
 
@@ -39,7 +62,7 @@ Pages with updated PATCH onError handlers: Assets, WorkOrders, Vendors, ServiceR
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.75s, zero errors) |
+| Frontend build | Pass (3.63s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

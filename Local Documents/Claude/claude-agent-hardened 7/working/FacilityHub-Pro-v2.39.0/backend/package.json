@@ -1,6 +1,6 @@
 {
   "name": "facilityhub-pro-backend",
-  "version": "2.54.0",
+  "version": "2.55.0",
   "description": "FacilityHub Pro \u2014 REST API Backend",
   "main": "src/server.js",
   "scripts": {

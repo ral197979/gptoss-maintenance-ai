@@ -59,9 +59,20 @@ router.get('/:id', use, perm, async (req, res, next) => {
 });
 
 router.post('/', use, perm, writeRoles, auditMiddleware('create','assets'),
-  [body('asset_tag').notEmpty().trim(), body('name').notEmpty().trim(), body('category').notEmpty().trim(),
-   body('status').optional().isIn(VALID_STATUSES), body('condition').optional().isIn(VALID_CONDITIONS),
-   body('health_score').optional().isInt({min:0,max:100}), body('purchase_cost').optional().isFloat({min:0})],
+  [body('asset_tag').notEmpty().trim().isLength({max:100}),
+   body('name').notEmpty().trim().isLength({max:200}),
+   body('category').notEmpty().trim().isLength({max:100}),
+   body('location').optional().trim().isLength({max:200}),
+   body('manufacturer').optional().trim().isLength({max:200}),
+   body('model').optional().trim().isLength({max:200}),
+   body('serial_number').optional().trim().isLength({max:100}),
+   body('notes').optional().trim().isLength({max:2000}),
+   body('status').optional().isIn(VALID_STATUSES),
+   body('condition').optional().isIn(VALID_CONDITIONS),
+   body('health_score').optional().isInt({min:0,max:100}),
+   body('purchase_cost').optional().isFloat({min:0}),
+   body('criticality_score').optional().isInt({min:0,max:100}),
+   body('mtbf').optional().isFloat({min:0})],
   async (req, res, next) => {
     try {
       const errors = validationResult(req);
@@ -88,8 +99,19 @@ router.post('/', use, perm, writeRoles, auditMiddleware('create','assets'),
 );
 
 router.patch('/:id', use, perm, writeRoles, auditMiddleware('edit','assets'),
-  [body('status').optional().isIn(VALID_STATUSES), body('condition').optional().isIn(VALID_CONDITIONS),
-   body('health_score').optional().isInt({min:0,max:100}), body('purchase_cost').optional().isFloat({min:0})],
+  [body('name').optional().trim().isLength({min:1,max:200}),
+   body('category').optional().trim().isLength({max:100}),
+   body('location').optional().trim().isLength({max:200}),
+   body('manufacturer').optional().trim().isLength({max:200}),
+   body('model').optional().trim().isLength({max:200}),
+   body('serial_number').optional().trim().isLength({max:100}),
+   body('notes').optional().trim().isLength({max:2000}),
+   body('status').optional().isIn(VALID_STATUSES),
+   body('condition').optional().isIn(VALID_CONDITIONS),
+   body('health_score').optional().isInt({min:0,max:100}),
+   body('purchase_cost').optional().isFloat({min:0}),
+   body('criticality_score').optional().isInt({min:0,max:100}),
+   body('mtbf').optional().isFloat({min:0})],
   async (req, res, next) => {
     try {
       const errors = validationResult(req);

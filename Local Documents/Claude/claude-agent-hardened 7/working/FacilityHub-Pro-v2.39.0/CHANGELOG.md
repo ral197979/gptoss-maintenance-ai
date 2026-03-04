@@ -1,3 +1,12 @@
+## [2.55.0] — 2026-03-04 — Work Orders & Assets Text Field Validation
+
+### Security
+
+- **Work orders text field validation** — Added `.trim().isLength()` to workorders.js POST: `title` max 200 chars, `description` max 2000, `notes` max 2000, `location` max 200. Added same constraints to PATCH plus `actual_hours` validated as float >= 0. Prevents oversized text payloads from reaching the database.
+- **Assets text field validation** — Added `.trim().isLength()` to assets.js POST: `asset_tag` max 100, `name` max 200, `category` max 100, `location`/`manufacturer`/`model` max 200, `serial_number` max 100, `notes` max 2000. Added `criticality_score` (int 0-100) and `mtbf` (float >= 0). Added same constraints to PATCH. All text and numeric fields in standalone route files now have express-validator guards.
+
+---
+
 ## [2.54.0] — 2026-03-04 — Sortable Header ARIA & Validation Error Display
 
 ### Accessibility

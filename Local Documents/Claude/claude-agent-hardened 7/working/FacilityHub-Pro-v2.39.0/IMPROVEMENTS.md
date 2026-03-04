@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.54.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.55.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -88,11 +88,15 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **40. Validation error display** — Added Axios response interceptor that normalizes express-validator `{errors: [...]}` arrays into `e.response.data.error` string. All existing `onError` create handlers now surface field-level validation messages automatically. Updated all 11 CRUD page update mutation handlers to also surface server-side validation errors. *(v2.54.0)*
 
+- [x] **41. Work orders text field validation** — Added `.trim().isLength()` to workorders.js POST: title (max 200), description (max 2000), notes (max 2000), location (max 200). Added same to PATCH plus `actual_hours` (float >= 0). Prevents oversized text payloads. *(v2.55.0)*
+
+- [x] **42. Assets text field validation** — Added `.trim().isLength()` to assets.js POST: asset_tag (max 100), name (max 200), category (max 100), location/manufacturer/model (max 200), serial_number (max 100), notes (max 2000), plus `criticality_score` (int 0-100) and `mtbf` (float >= 0). Added same to PATCH. Prevents oversized text payloads. *(v2.55.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **41. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **43. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **42. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **44. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **43. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **45. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

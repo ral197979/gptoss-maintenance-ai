@@ -1,16 +1,16 @@
 {
   "status": "done",
-  "version": "2.54.0",
+  "version": "2.55.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.75s, zero errors",
+    "Frontend build: 3.63s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "aria-sort: 11 pages with sortable table headers now announce sort direction to screen readers",
-    "Validation error display: Axios interceptor normalizes express-validator arrays; all CRUD update handlers surface server errors"
+    "workorders.js POST/PATCH: title/description/notes/location length caps + actual_hours validation",
+    "assets.js POST/PATCH: asset_tag/name/category/location/manufacturer/model/serial_number/notes length caps + criticality_score/mtbf validation"
   ]
 }

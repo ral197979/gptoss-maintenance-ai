@@ -119,7 +119,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         <p className="text-center text-xs text-slate-500 mt-4">
-          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.54.0'} Enterprise · Reset links expire after 1 hour
+          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.55.0'} Enterprise · Reset links expire after 1 hour
         </p>
       </div>
     </div>

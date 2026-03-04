@@ -75,7 +75,10 @@ router.get('/:id', use, perm, async (req, res, next) => {
 });
 
 router.post('/', use, perm, writeRoles, auditMiddleware('create','workorders'),
-  [body('title').notEmpty().trim().withMessage('title is required'),
+  [body('title').notEmpty().trim().isLength({max:200}).withMessage('title is required'),
+   body('description').optional().trim().isLength({max:2000}),
+   body('notes').optional().trim().isLength({max:2000}),
+   body('location').optional().trim().isLength({max:200}),
    body('type').optional().isIn(VALID_TYPES),
    body('priority').optional().isIn(VALID_PRIORITIES),
    body('status').optional().isIn(VALID_STATUSES),
@@ -112,10 +115,15 @@ router.post('/', use, perm, writeRoles, auditMiddleware('create','workorders'),
 );
 
 router.patch('/:id', use, perm, writeRoles, auditMiddleware('edit','workorders'),
-  [body('status').optional().isIn(VALID_STATUSES),
+  [body('title').optional().trim().isLength({min:1,max:200}),
+   body('description').optional().trim().isLength({max:2000}),
+   body('notes').optional().trim().isLength({max:2000}),
+   body('location').optional().trim().isLength({max:200}),
+   body('status').optional().isIn(VALID_STATUSES),
    body('priority').optional().isIn(VALID_PRIORITIES),
    body('type').optional().isIn(VALID_TYPES),
    body('estimated_hours').optional().isFloat({min:0}),
+   body('actual_hours').optional().isFloat({min:0}),
    body('labor_cost').optional().isFloat({min:0}),
    body('parts_cost').optional().isFloat({min:0})],
   async (req, res, next) => {
