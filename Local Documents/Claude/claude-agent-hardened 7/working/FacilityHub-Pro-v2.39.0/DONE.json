@@ -1,16 +1,17 @@
 {
   "status": "done",
-  "version": "2.43.0",
+  "version": "2.44.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 51 chunks, 4.86s, zero errors",
+    "Frontend build: 51 chunks, 5.41s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "UX: Empty state CTAs on all 11 CRUD pages (Assets, WorkOrders, Vendors, PMSchedules, Procurement, Warranties added)",
-    "UX: Vendors empty state upgraded with icon, descriptive text, filter-awareness"
+    "Security: express-validator added to procurement.js POST (quantity >= 1, unit_cost >= 0)",
+    "Security: express-validator added to pmschedules.js POST (name required, estimated_hours >= 0)",
+    "Accessibility: aria-label added to 13 search clear buttons across all listing pages"
   ]
 }

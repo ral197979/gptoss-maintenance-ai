@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { body, validationResult } = require('express-validator');
 const { query } = require('../config/db');
 const { authenticate, requirePermission } = require('../middleware/auth');
 const { auditMiddleware } = require('../middleware/errorHandler');
@@ -43,11 +44,19 @@ router.get('/:id', use, async (req, res, next) => {
   } catch(err) { next(err); }
 });
 
-router.post('/', use, auditMiddleware('create','pmschedules'), async (req, res, next) => {
+router.post('/', use,
+  [body('name').notEmpty().trim().isLength({max:200}),
+   body('trigger_type').optional().isIn(['time','meter','condition']),
+   body('estimated_hours').optional().isFloat({min:0}).withMessage('Estimated hours cannot be negative'),
+   body('job_plan').optional().isArray(),
+   body('job_plan.*.task').optional().trim().isLength({max:500}),
+   body('job_plan.*.est_minutes').optional().isInt({min:1})],
+  auditMiddleware('create','pmschedules'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { name, asset_id, trigger_type, frequency, meter_type, meter_threshold,
             condition_rule, next_due, assigned_to_id, estimated_hours, job_plan } = req.body;
-    if (!name) return res.status(400).json({ error: 'name is required' });
     const { rows } = await query(`
       INSERT INTO pm_schedules (name,asset_id,trigger_type,frequency,meter_type,meter_threshold,condition_rule,next_due,assigned_to_id,estimated_hours,organization_id)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,

@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.43.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.44.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -40,10 +40,16 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **16. Vendors empty state** — Upgraded from plain text to full empty state pattern with icon, descriptive text, and filter-aware messaging (both card and table views). *(v2.43.0)*
 
+- [x] **17. Procurement input validation** — Added express-validator to procurement.js POST: line_items quantity >= 1, unit_cost >= 0, title/notes length limits. Prevents negative financial values. *(v2.44.0)*
+
+- [x] **18. PM Schedules input validation** — Added express-validator to pmschedules.js POST: name required, trigger_type enum, estimated_hours >= 0, job_plan validation. Replaces manual check. *(v2.44.0)*
+
+- [x] **19. Search clear button accessibility** — Added `aria-label="Clear search"` to all 13 search clear (X) buttons across all listing pages. *(v2.44.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **17. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **20. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **18. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **21. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **19. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **22. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]

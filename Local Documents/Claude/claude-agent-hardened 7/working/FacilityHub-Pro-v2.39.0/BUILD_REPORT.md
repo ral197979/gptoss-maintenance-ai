@@ -1,30 +1,25 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.43.0
+# BUILD_REPORT.md — FacilityHub Pro v2.44.0
 
 ## Summary
 
-Fifth iteration: added empty state CTA buttons and filter-aware messaging to all remaining CRUD pages, ensuring consistent empty state UX across the entire application.
+Sixth iteration: added express-validator input validation to procurement and PM schedule routes (preventing invalid financial data and negative values), and added `aria-label` to all 13 search clear buttons for screen reader accessibility.
 
 ---
 
 ## What Changed
 
-### UX — Empty State CTAs
+### Security — Backend Input Validation
 
 | Change | File |
 |--------|------|
-| **Assets** — Added "Add First Asset" CTA button to empty state | `AssetsPage.jsx` |
-| **Work Orders** — Added "Create First Work Order" CTA button to empty state | `WorkOrdersPage.jsx` |
-| **PM Schedules** — Added "Create First Schedule" CTA with filter-aware messaging | `PMSchedulesPage.jsx` |
-| **Procurement** — Added "Create First PO" CTA with filter-aware messaging | `ProcurementPage.jsx` |
-| **Warranties** — Added "Add First Warranty" CTA with filter-aware messaging | `WarrantiesPage.jsx` |
+| **Procurement POST** — Added express-validator: title max 200 chars, notes max 2000, line_items array with quantity >= 1 and unit_cost >= 0. Prevents negative financial values. | `procurement.js` |
+| **PM Schedules POST** — Added express-validator: name required (max 200), trigger_type enum, estimated_hours >= 0, job_plan task max 500 and est_minutes >= 1. Replaces manual `if (!name)` check. | `pmschedules.js` |
 
-### UX — Vendors Empty State Upgrade
+### Accessibility — Search Clear Buttons
 
-| Change | File |
-|--------|------|
-| **Vendors (card + table views)** — Upgraded from plain "No vendors found" text to full empty state: icon, descriptive subtitle, filter-aware messaging, and "Add First Vendor" CTA button | `VendorsPage.jsx` |
-
-All 11 CRUD pages now have consistent empty states with: icon, descriptive text, filter-aware messaging, and actionable CTA button.
+| Change | Files |
+|--------|-------|
+| **`aria-label="Clear search"`** — Added to all 13 search clear (X) buttons across all listing pages. Screen readers now announce the button purpose. | 13 pages: Assets, WorkOrders, Vendors, Inventory, Keys, Leases, PMSchedules, Procurement, ServiceRequests, Warranties, CapitalPlan, Compliance, IoT |
 
 ---
 
@@ -32,7 +27,7 @@ All 11 CRUD pages now have consistent empty states with: icon, descriptive text,
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (4.86s, 51 chunks) |
+| Frontend build | Pass (5.41s, 51 chunks) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

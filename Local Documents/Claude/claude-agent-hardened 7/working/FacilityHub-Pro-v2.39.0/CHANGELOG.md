@@ -1,3 +1,16 @@
+## [2.44.0] — 2026-03-04 — Backend Validation & Accessibility
+
+### Security
+
+- **Procurement input validation** — Added express-validator to POST `/api/procurement`: line_items `quantity` must be >= 1, `unit_cost` must be >= 0, title/notes length capped. Prevents negative financial values being inserted into purchase orders.
+- **PM Schedules input validation** — Added express-validator to POST `/api/pmschedules`: `name` required (max 200 chars), `trigger_type` validated against enum, `estimated_hours` must be >= 0, job_plan tasks validated. Replaces manual `if (!name)` check.
+
+### Accessibility
+
+- **Search clear button `aria-label`** — Added `aria-label="Clear search"` to all 13 search clear (X) buttons across all listing pages (Assets, WorkOrders, Vendors, Inventory, Keys, Leases, PMSchedules, Procurement, ServiceRequests, Warranties, CapitalPlan, Compliance, IoT). Screen readers now announce the button purpose.
+
+---
+
 ## [2.43.0] — 2026-03-04 — Empty State CTAs
 
 ### UX

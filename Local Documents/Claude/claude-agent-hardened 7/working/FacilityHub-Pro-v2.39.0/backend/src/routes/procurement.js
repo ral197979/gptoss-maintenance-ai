@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { body, validationResult } = require('express-validator');
 const { query, withTransaction } = require('../config/db');
 const { authenticate, requirePermission, requireRole } = require('../middleware/auth');
 const { auditMiddleware } = require('../middleware/errorHandler');
@@ -46,8 +47,17 @@ router.get('/:id', use, async (req, res, next) => {
   } catch(err) { next(err); }
 });
 
-router.post('/', use, auditMiddleware('create','procurement'), async (req, res, next) => {
+router.post('/', use,
+  [body('title').optional().trim().isLength({max:200}),
+   body('notes').optional().trim().isLength({max:2000}),
+   body('line_items').optional().isArray(),
+   body('line_items.*.description').optional().trim().isLength({max:500}),
+   body('line_items.*.quantity').optional().isInt({min:1}).withMessage('Quantity must be at least 1'),
+   body('line_items.*.unit_cost').optional().isFloat({min:0}).withMessage('Unit cost cannot be negative')],
+  auditMiddleware('create','procurement'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const result = await withTransaction(async (client) => {
       const poNumber = await nextPONumber();
       const { vendor_id, title, expected_delivery, notes, line_items } = req.body;
