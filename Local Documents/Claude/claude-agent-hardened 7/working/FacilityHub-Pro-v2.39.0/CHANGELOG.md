@@ -1,3 +1,12 @@
+## [2.43.0] — 2026-03-04 — Empty State CTAs
+
+### UX
+
+- **Empty state CTAs** — Added "Add First / Create First" CTA buttons to 6 pages (Assets, WorkOrders, Vendors, PMSchedules, Procurement, Warranties). All 11 CRUD pages now have consistent, filter-aware empty states with actionable CTAs.
+- **Vendors empty state** — Upgraded from plain "No vendors found" text to full empty state pattern with icon, descriptive text, and filter-aware messaging (both card and table views).
+
+---
+
 ## [2.42.0] — 2026-03-04 — Tenant Isolation Fix & Form Reset
 
 ### Security

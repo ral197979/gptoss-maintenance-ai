@@ -612,6 +612,7 @@ export default function WorkOrdersPage() {
                   <Wrench className="w-10 h-10 text-gray-300 mx-auto mb-3"/>
                   <p className="text-gray-500 font-medium">No work orders found</p>
                   <p className="text-xs text-gray-400 mt-1">{hasFilters ? 'Try adjusting your filters' : 'Create your first work order to get started'}</p>
+                  {!hasFilters && <button onClick={()=>{setForm({...EMPTY});setShowCreate(true);}} className="mt-3 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Create First Work Order</button>}
                 </td></tr>
               ) : wos.map(wo => {
                 const isOverdue = !['completed','closed'].includes(wo.status) && wo.due_date && new Date(wo.due_date) < new Date();

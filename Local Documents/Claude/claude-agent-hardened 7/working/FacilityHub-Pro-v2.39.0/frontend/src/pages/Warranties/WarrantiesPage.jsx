@@ -277,8 +277,9 @@ export default function WarrantiesPage() {
               )) : warranties.length===0 ? (
                 <tr><td colSpan={9} className="py-16 text-center">
                   <Shield className="w-10 h-10 text-gray-300 mx-auto mb-3"/>
-                  <p className="text-gray-500 font-medium">No warranties found</p>
-                  <p className="text-xs text-gray-400 mt-1">Track manufacturer and extended warranties for your assets</p>
+                  <p className="text-gray-500 font-medium">{(search||expiring) ? 'No warranties match your filters' : 'No warranties found'}</p>
+                  <p className="text-xs text-gray-400 mt-1">{(search||expiring) ? 'Try adjusting or clearing your filters' : 'Track manufacturer and extended warranties for your assets'}</p>
+                  {!(search||expiring) && <button onClick={()=>{setForm({...EMPTY});setShowCreate(true);}} className="mt-3 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Add First Warranty</button>}
                 </td></tr>
               ) : warranties.map(w=>{
                 const d=daysLeft(w.end_date);

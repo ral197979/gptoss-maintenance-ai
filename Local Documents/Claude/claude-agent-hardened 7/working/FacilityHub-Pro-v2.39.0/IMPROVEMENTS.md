@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.42.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.43.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -36,10 +36,14 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **14. Dashboard accessibility** — Added `aria-label` and `aria-hidden` to icon-only refresh button. *(v2.41.0)*
 
+- [x] **15. Empty state CTAs** — Added "Add First / Create First" CTA buttons to 6 pages (Assets, WorkOrders, Vendors, PMSchedules, Procurement, Warranties). All CRUD pages now have consistent, filter-aware empty states with actionable CTAs. *(v2.43.0)*
+
+- [x] **16. Vendors empty state** — Upgraded from plain text to full empty state pattern with icon, descriptive text, and filter-aware messaging (both card and table views). *(v2.43.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **15. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **17. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **16. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **18. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **17. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **19. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]

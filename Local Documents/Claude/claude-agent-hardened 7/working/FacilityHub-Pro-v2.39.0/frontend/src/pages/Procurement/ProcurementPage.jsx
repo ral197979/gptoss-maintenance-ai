@@ -483,7 +483,8 @@ export default function ProcurementPage() {
                 <tr><td colSpan={10} className="py-16 text-center">
                   <ShoppingCart className="w-10 h-10 text-gray-300 mx-auto mb-3"/>
                   <p className="text-gray-500 font-medium">No purchase orders</p>
-                  <p className="text-xs text-gray-400 mt-1">{status?`No POs with status "${status}"`:'Create your first PO'}</p>
+                  <p className="text-xs text-gray-400 mt-1">{(search||status)?`No POs match your filters`:'Create your first purchase order to get started'}</p>
+                  {!(search||status) && <button onClick={()=>{setForm({...EMPTY});setShowCreate(true);}} className="mt-3 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Create First PO</button>}
                 </td></tr>
               ) : pos.map(po=>(
                 <tr key={po.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors">

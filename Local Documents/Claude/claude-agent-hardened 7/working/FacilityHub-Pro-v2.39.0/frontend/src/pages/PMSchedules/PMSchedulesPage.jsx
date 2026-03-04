@@ -408,8 +408,9 @@ export default function PMSchedulesPage() {
               )) : pms.length===0 ? (
                 <tr><td colSpan={9} className="py-16 text-center">
                   <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-3"/>
-                  <p className="text-gray-500 font-medium">No PM schedules</p>
-                  <p className="text-xs text-gray-400 mt-1">Create schedules to automate preventive maintenance work orders</p>
+                  <p className="text-gray-500 font-medium">{(search||status) ? 'No PM schedules match your filters' : 'No PM schedules'}</p>
+                  <p className="text-xs text-gray-400 mt-1">{(search||status) ? 'Try adjusting or clearing your filters' : 'Create schedules to automate preventive maintenance work orders'}</p>
+                  {!(search||status) && <button onClick={()=>{setForm({...EMPTY});setShowCreate(true);}} className="mt-3 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Create First Schedule</button>}
                 </td></tr>
               ) : pms.map(pm => {
                 const isOverdueRow = pm.next_due_date && new Date(pm.next_due_date)<new Date() && pm.status==='active';

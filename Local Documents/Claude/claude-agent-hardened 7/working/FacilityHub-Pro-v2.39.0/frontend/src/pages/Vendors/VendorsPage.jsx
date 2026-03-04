@@ -372,9 +372,11 @@ export default function VendorsPage() {
               {Array.from({length:6},(_,i)=><div key={i} className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 h-56 animate-pulse"/>)}
             </div>
           ) : vendors.length===0 ? (
-            <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 py-16 text-center text-gray-400">
-              <Users className="w-10 h-10 mx-auto mb-3 opacity-30"/>
-              <p>No vendors found</p>
+            <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 py-16 text-center">
+              <Users className="w-10 h-10 text-gray-300 mx-auto mb-3"/>
+              <p className="text-gray-500 font-medium">{hasFilters ? 'No vendors match your filters' : 'No vendors yet'}</p>
+              <p className="text-xs text-gray-400 mt-1">{hasFilters ? 'Try adjusting or clearing your filters' : 'Add vendors to track contacts, ratings, and insurance'}</p>
+              {!hasFilters && <button onClick={()=>{setForm({...EMPTY});setShowCreate(true);}} className="mt-3 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Add First Vendor</button>}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -448,7 +450,12 @@ export default function VendorsPage() {
                 {isLoading ? Array.from({length:6},(_,i)=>(
                   <tr key={i}>{Array.from({length:10},(_,j)=><td key={j} className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-slate-700 rounded animate-pulse"/></td>)}</tr>
                 )) : vendors.length===0 ? (
-                  <tr><td colSpan={10} className="py-12 text-center text-gray-400">No vendors found</td></tr>
+                  <tr><td colSpan={10} className="py-16 text-center">
+                    <Users className="w-10 h-10 text-gray-300 mx-auto mb-3"/>
+                    <p className="text-gray-500 font-medium">{hasFilters ? 'No vendors match your filters' : 'No vendors yet'}</p>
+                    <p className="text-xs text-gray-400 mt-1">{hasFilters ? 'Try adjusting or clearing your filters' : 'Add vendors to track contacts, ratings, and insurance'}</p>
+                    {!hasFilters && <button onClick={()=>{setForm({...EMPTY});setShowCreate(true);}} className="mt-3 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">Add First Vendor</button>}
+                  </td></tr>
                 ) : vendors.map(v => {
                   const daysToExp = v.insurance_expiry ? Math.ceil((new Date(v.insurance_expiry)-new Date())/86400000) : null;
                   return (

@@ -1,16 +1,16 @@
 {
   "status": "done",
-  "version": "2.42.0",
+  "version": "2.43.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 51 chunks, 3.76s, zero errors",
+    "Frontend build: 51 chunks, 4.86s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "SECURITY: Fixed CSV import missing organization_id — tenant isolation restored",
-    "UX: Form state reset on modal close for all 11 CRUD pages"
+    "UX: Empty state CTAs on all 11 CRUD pages (Assets, WorkOrders, Vendors, PMSchedules, Procurement, Warranties added)",
+    "UX: Vendors empty state upgraded with icon, descriptive text, filter-awareness"
   ]
 }

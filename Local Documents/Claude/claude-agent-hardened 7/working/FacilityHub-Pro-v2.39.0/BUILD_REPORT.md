@@ -1,26 +1,30 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.42.0
+# BUILD_REPORT.md — FacilityHub Pro v2.43.0
 
 ## Summary
 
-Fourth iteration: fixed critical tenant isolation bug in CSV work order import, and completed form state reset across all remaining CRUD modals.
+Fifth iteration: added empty state CTA buttons and filter-aware messaging to all remaining CRUD pages, ensuring consistent empty state UX across the entire application.
 
 ---
 
 ## What Changed
 
-### Security (Critical)
+### UX — Empty State CTAs
 
 | Change | File |
 |--------|------|
-| **CSV import tenant isolation** — Work order CSV import INSERT was missing `organization_id` column. The SQL had 12 placeholders ($1-$12) but 13 params were passed; `req.orgId` was silently dropped. Imported work orders had NULL `organization_id`, making them invisible to all tenants and breaking multi-tenant data isolation. Fixed by adding `organization_id` column and `$13` placeholder. | `backend/src/routes/import.js` |
+| **Assets** — Added "Add First Asset" CTA button to empty state | `AssetsPage.jsx` |
+| **Work Orders** — Added "Create First Work Order" CTA button to empty state | `WorkOrdersPage.jsx` |
+| **PM Schedules** — Added "Create First Schedule" CTA with filter-aware messaging | `PMSchedulesPage.jsx` |
+| **Procurement** — Added "Create First PO" CTA with filter-aware messaging | `ProcurementPage.jsx` |
+| **Warranties** — Added "Add First Warranty" CTA with filter-aware messaging | `WarrantiesPage.jsx` |
 
-### UX — Form State Reset
+### UX — Vendors Empty State Upgrade
 
 | Change | File |
 |--------|------|
-| **Modal close resets form** — 9 additional pages now call `setForm({...EMPTY})` in `onClose`, preventing stale edit data from appearing when reopening the create modal | `AssetsPage.jsx`, `WorkOrdersPage.jsx`, `ServiceRequestsPage.jsx`, `LeasesPage.jsx`, `WarrantiesPage.jsx`, `CapitalPlanPage.jsx`, `ProcurementPage.jsx`, `KeysPage.jsx`, `PMSchedulesPage.jsx` |
+| **Vendors (card + table views)** — Upgraded from plain "No vendors found" text to full empty state: icon, descriptive subtitle, filter-aware messaging, and "Add First Vendor" CTA button | `VendorsPage.jsx` |
 
-Combined with the v2.41.0 fixes (Vendors, Inventory), all 11 CRUD pages with create/edit modals now consistently reset form state on close.
+All 11 CRUD pages now have consistent empty states with: icon, descriptive text, filter-aware messaging, and actionable CTA button.
 
 ---
 
@@ -28,7 +32,7 @@ Combined with the v2.41.0 fixes (Vendors, Inventory), all 11 CRUD pages with cre
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.76s, 51 chunks) |
+| Frontend build | Pass (4.86s, 51 chunks) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |
