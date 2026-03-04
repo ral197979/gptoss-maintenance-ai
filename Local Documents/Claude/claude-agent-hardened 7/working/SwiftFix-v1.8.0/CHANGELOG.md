@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.13.0] — 2026-03-04
+
+### Security
+- **S-15:** Fixed XSS in `analytics.js` — all innerHTML assignments (revenue chart bars, donut legend, provider table, services table, activity feed) interpolated API-sourced data (`service_type`, `customer_name`, `label`, `total_earnings`) without escaping. Added `h()` escape function and wrapped all interpolated values.
+- **S-16:** Added input length caps to `push.py` send/broadcast endpoints — `title` (200), `body` (1000), `url` (500), `type` (50), `tag` (100) had no limits, enabling DoS via oversized payloads.
+- **S-17:** Added GPS coordinate validation to `dispatch.py` `PUT /presence` — `lat`/`lng` stored without type check or range validation. Now validates `float()` conversion and enforces -90..90 / -180..180 range.
+
+### Fixed
+- **paymongo.py float ValueError:** `float(sr.total_price or sr.price or 0)` could raise `ValueError` on malformed data in both `create_source` and `create_checkout` endpoints. Wrapped in `try/except` returning 400.
+- **two_factor.py silent error:** Recovery codes JSON parse failure in `GET /status` was silently caught with bare `pass`, making corrupted codes invisible. Now logs a warning with user ID.
+
 ## [1.12.0] — 2026-03-04
 
 ### Security

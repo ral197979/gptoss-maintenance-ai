@@ -51,8 +51,13 @@
 ## [DONE] 49. Add @require_auth to booking_inventory.py write endpoints — 5 POST/DELETE routes (upsert, delete, reserve, consume, return) had no authentication
 ## [DONE] 50. Fix admin-ops.js XSS — innerHTML interpolated state.apiUrl, state.adminUser, label, val without escaping; now wrapped in h()
 ## [DONE] 51. Fix regional_pricing.py input validation — lat/lon/years_experience accepted arbitrary types; now validated with float() conversion
-## [DEFERRED] 52. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 53. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 54. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 55. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 56. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 52. Fix analytics.js XSS — all innerHTML assignments (revenue chart, donut legend, provider table, services table, activity feed) used unescaped API data; added h() escape function and wrapped all interpolated values
+## [DONE] 53. Add input length caps to push.py send/broadcast — title (200), body (1000), url (500), type (50), tag (100) had no limits, enabling DoS via oversized payloads
+## [DONE] 54. Fix dispatch.py GPS coordinate validation — lat/lng stored without type check or range validation; now validates float() conversion and -90..90 / -180..180 range
+## [DONE] 55. Fix paymongo.py unhandled float ValueError — sr.total_price/sr.price float() conversion could raise on malformed data; now wrapped in try/except
+## [DONE] 56. Fix two_factor.py silent JSON parse error — recovery codes parse failure was silently ignored; now logs warning for debugging
+## [DEFERRED] 57. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 58. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 59. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 60. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 61. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
