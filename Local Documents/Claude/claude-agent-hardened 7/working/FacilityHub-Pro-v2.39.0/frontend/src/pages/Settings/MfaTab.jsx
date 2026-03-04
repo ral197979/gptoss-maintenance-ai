@@ -159,6 +159,8 @@ export default function MfaTab() {
           Enter the code shown in your authenticator app to confirm setup.
         </p>
         <input
+          id="mfa-setup-code"
+          aria-label="6-digit authenticator code"
           value={totpCode}
           onChange={e => { setTotpCode(e.target.value.replace(/\D/g,'').slice(0,6)); setError(''); }}
           placeholder="000000"
@@ -201,13 +203,14 @@ export default function MfaTab() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Current Password</label>
+        <label htmlFor="mfa-disable-pw" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Current Password</label>
         <div className="relative">
-          <input type={showPw ? 'text' : 'password'} value={password}
+          <input id="mfa-disable-pw" type={showPw ? 'text' : 'password'} value={password}
             onChange={e => { setPassword(e.target.value); setError(''); }}
             placeholder="Enter your password"
             className="w-full px-4 py-2.5 border border-gray-300 dark:border-slate-600 rounded-xl bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"/>
           <button onClick={() => setShowPw(s => !s)}
+            aria-label={showPw ? 'Hide password' : 'Show password'}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
             {showPw ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
           </button>
@@ -215,8 +218,8 @@ export default function MfaTab() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Authenticator Code</label>
-        <input value={totpCode}
+        <label htmlFor="mfa-disable-code" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Authenticator Code</label>
+        <input id="mfa-disable-code" value={totpCode}
           onChange={e => { setTotpCode(e.target.value.replace(/\D/g,'').slice(0,6)); setError(''); }}
           placeholder="000000" maxLength={6}
           className="w-full px-4 py-3 text-center text-xl font-mono tracking-[0.5em] border border-gray-300 dark:border-slate-600 rounded-xl bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500"/>
@@ -320,7 +323,7 @@ export default function MfaTab() {
             </div>
           </div>
           <div className="mt-3 space-y-2">
-            <input value={totpCode}
+            <input aria-label="TOTP code to regenerate backup codes" value={totpCode}
               onChange={e => { setTotpCode(e.target.value.replace(/\D/g,'').slice(0,6)); setError(''); }}
               placeholder="Enter TOTP code to regenerate" maxLength={6}
               className="w-full px-3 py-2 text-sm border border-amber-300 rounded-lg bg-white dark:bg-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"/>

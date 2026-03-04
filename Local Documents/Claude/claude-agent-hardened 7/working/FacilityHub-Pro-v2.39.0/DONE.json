@@ -1,17 +1,17 @@
 {
   "status": "done",
-  "version": "2.60.0",
+  "version": "2.61.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.56s, zero errors",
+    "Frontend build: 3.53s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "IoT readings: value validated as float, unit capped at 20 chars",
-    "Preferences: key-count limited to 50 per request",
-    "Notifications: unread rows now keyboard-accessible with role, tabIndex, aria-label, onKeyDown"
+    "ResetPasswordPage: aria-label on 2 password toggle buttons",
+    "MfaTab: 4 inputs labeled (id/htmlFor/aria-label), 1 toggle aria-label",
+    "combined.js: password strength validators (uppercase + number) on POST and PATCH user routes"
   ]
 }

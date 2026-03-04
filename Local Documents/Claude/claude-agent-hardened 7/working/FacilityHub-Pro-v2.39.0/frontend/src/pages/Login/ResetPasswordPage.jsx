@@ -155,6 +155,7 @@ export default function ResetPasswordPage() {
                     className="w-full pl-10 pr-10 py-2.5 bg-white/5 border border-white/10 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                   />
                   <button type="button" onClick={() => setShowPw(p => !p)}
+                    aria-label={showPw ? 'Hide new password' : 'Show new password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
                     {showPw ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
                   </button>
@@ -205,6 +206,7 @@ export default function ResetPasswordPage() {
                     }`}
                   />
                   <button type="button" onClick={() => setShowCf(p => !p)}
+                    aria-label={showCf ? 'Hide confirm password' : 'Show confirm password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
                     {showCf ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}
                   </button>
@@ -256,7 +258,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <p className="text-center text-xs text-slate-500 mt-4">
-          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.60.0'} Enterprise · Links expire after 1 hour and are single-use
+          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.61.0'} Enterprise · Links expire after 1 hour and are single-use
         </p>
       </div>
     </div>

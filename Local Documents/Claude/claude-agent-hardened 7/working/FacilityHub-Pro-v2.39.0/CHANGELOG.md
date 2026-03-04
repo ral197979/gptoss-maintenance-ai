@@ -1,3 +1,16 @@
+## [2.61.0] — 2026-03-04 — Auth Page A11y & Password Strength Parity
+
+### Security
+
+- **Admin user password strength parity** — Added `.matches(/[A-Z]/)` and `.matches(/[0-9]/)` validators to `POST /api/users` and `PATCH /api/users/:id` in combined.js. Admin-created passwords now enforce the same uppercase + number rules as self-service flows in auth.js.
+
+### Accessibility
+
+- **ResetPasswordPage toggle labels** — Added `aria-label` to both show/hide password toggle buttons (new password and confirm password). Screen readers now announce "Show new password"/"Hide new password" instead of nothing.
+- **MfaTab input labeling** — Added `id`/`htmlFor` to disable-flow password and authenticator code labels. Added `aria-label` to setup TOTP input, backup code regen input, and disable-flow password toggle. All 4 inputs on security-critical MFA flows now have programmatic labels.
+
+---
+
 ## [2.60.0] — 2026-03-04 — IoT, Preferences & Notification Accessibility
 
 ### Security

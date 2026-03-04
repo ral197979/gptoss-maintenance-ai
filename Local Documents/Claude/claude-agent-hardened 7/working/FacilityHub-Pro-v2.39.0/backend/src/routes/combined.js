@@ -472,7 +472,9 @@ usersRouter.get('/', requireRole('admin','facility_manager'), async (req, res, n
 usersRouter.post('/', requireRole('admin'), [
   body('name').notEmpty().trim().isLength({ max: 200 }).withMessage('Name required (max 200 chars)'),
   body('email').notEmpty().isEmail().normalizeEmail().withMessage('Valid email required'),
-  body('password').notEmpty().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters'),
+  body('password').notEmpty().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters')
+    .matches(/[A-Z]/).withMessage('Password must contain at least one uppercase letter')
+    .matches(/[0-9]/).withMessage('Password must contain at least one number'),
   body('role').optional().isIn(['admin','facility_manager','operations_manager','technician','staff','viewer']).withMessage('Invalid role'),
 ], async (req, res, next) => {
   try {
@@ -497,7 +499,9 @@ usersRouter.patch('/:id', requireRole('admin'), [
   body('name').optional().trim().isLength({ min: 1, max: 200 }).withMessage('Name must be 1-200 chars'),
   body('email').optional().isEmail().normalizeEmail().withMessage('Invalid email'),
   body('role').optional().isIn(['admin','facility_manager','operations_manager','technician','staff','viewer']).withMessage('Invalid role'),
-  body('password').optional().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters'),
+  body('password').optional().isLength({ min: 8, max: 128 }).withMessage('Password must be 8-128 characters')
+    .matches(/[A-Z]/).withMessage('Password must contain at least one uppercase letter')
+    .matches(/[0-9]/).withMessage('Password must contain at least one number'),
   body('is_active').optional().isBoolean().withMessage('is_active must be boolean'),
 ], async (req, res, next) => {
   try {

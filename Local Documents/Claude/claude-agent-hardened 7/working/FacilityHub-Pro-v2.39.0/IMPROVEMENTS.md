@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.60.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.61.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -118,11 +118,17 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **55. Notification row keyboard accessibility** — Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` handler to unread notification rows. Keyboard-only users can now activate unread notifications with Enter or Space. *(v2.60.0)*
 
+- [x] **56. ResetPasswordPage toggle aria-labels** — Added `aria-label` to both show/hide password toggle buttons on ResetPasswordPage ("Hide new password"/"Show new password" and "Hide confirm password"/"Show confirm password"), matching the LoginPage pattern. *(v2.61.0)*
+
+- [x] **57. MfaTab input accessibility** — Added `id`/`htmlFor` associations to disable-flow password and authenticator code labels. Added `aria-label` to setup TOTP input and backup code regen input. Added `aria-label` to disable-flow password toggle button. All 4 TOTP/password inputs now programmatically labeled. *(v2.61.0)*
+
+- [x] **58. Admin user password strength parity** — Added `.matches(/[A-Z]/)` and `.matches(/[0-9]/)` validators to `POST /api/users` and `PATCH /api/users/:id` password fields in combined.js, matching the strength rules enforced in auth.js for self-service password flows. *(v2.61.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **56. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **59. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **57. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **60. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **58. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **61. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

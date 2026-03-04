@@ -1,34 +1,36 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.60.0
+# BUILD_REPORT.md — FacilityHub Pro v2.61.0
 
 ## Summary
 
-Twenty-second iteration: IoT readings validation, preferences key-count limit, notification row keyboard accessibility.
+Twenty-third iteration: ResetPasswordPage and MfaTab accessibility fixes, admin user password strength parity.
 
 ---
 
 ## What Changed
 
-### Security — IoT Readings Validation
+### Accessibility — ResetPasswordPage
 
-| Validator | Rule | File |
-|-----------|------|------|
-| `value` | `.notEmpty().isFloat()` | extended.js |
-| `unit` | `.optional().trim().isLength({ max: 20 })` | extended.js |
+| Element | aria-label | File |
+|---------|-----------|------|
+| New password toggle | `Show/Hide new password` | ResetPasswordPage.jsx:158 |
+| Confirm password toggle | `Show/Hide confirm password` | ResetPasswordPage.jsx:208 |
 
-### Security — Preferences Key-Count Limit
+### Accessibility — MfaTab
 
-| File | Change |
-|------|--------|
-| preferences.js | Added `Object.keys(patch).length > 50` guard before JSONB merge |
+| Element | Change | File |
+|---------|--------|------|
+| Setup TOTP input | Added `id="mfa-setup-code"` + `aria-label` | MfaTab.jsx:162 |
+| Disable password label/input | Added `htmlFor`/`id="mfa-disable-pw"` | MfaTab.jsx:204–206 |
+| Disable password toggle | Added `aria-label` | MfaTab.jsx:211 |
+| Disable TOTP label/input | Added `htmlFor`/`id="mfa-disable-code"` | MfaTab.jsx:218–219 |
+| Backup regen input | Added `aria-label` | MfaTab.jsx:323 |
 
-### Accessibility — Notification Rows
+### Security — Password Strength Parity
 
-| Attribute | Value | File |
-|-----------|-------|------|
-| `role` | `"button"` (unread only) | NotificationsPage.jsx |
-| `tabIndex` | `0` (unread only) | NotificationsPage.jsx |
-| `aria-label` | `Mark "{title}" as read` (unread only) | NotificationsPage.jsx |
-| `onKeyDown` | Enter/Space triggers mark-read | NotificationsPage.jsx |
+| Route | Validators Added | File |
+|-------|-----------------|------|
+| `POST /api/users` | `.matches(/[A-Z]/)`, `.matches(/[0-9]/)` | combined.js:475–477 |
+| `PATCH /api/users/:id` | `.matches(/[A-Z]/)`, `.matches(/[0-9]/)` | combined.js:502–504 |
 
 ---
 
@@ -36,7 +38,7 @@ Twenty-second iteration: IoT readings validation, preferences key-count limit, n
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.56s, zero errors) |
+| Frontend build | Pass (3.53s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |
