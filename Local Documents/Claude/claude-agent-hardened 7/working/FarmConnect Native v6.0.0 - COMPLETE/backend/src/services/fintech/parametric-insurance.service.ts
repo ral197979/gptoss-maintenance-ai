@@ -1,5 +1,6 @@
 import prisma from '../../lib/prisma';
 import axios from 'axios';
+import logger from '../../utils/logger';
 
 interface TriggerCheckResult {
   hasTriggered: boolean;
@@ -24,7 +25,7 @@ class ParametricInsuranceService {
    * This should run as a cron job every 6-24 hours
    */
   async monitorAllTriggers(): Promise<void> {
-    console.log('🔍 Starting parametric trigger monitoring...');
+    logger.info('🔍 Starting parametric trigger monitoring...');
 
     const activeTriggers = await prisma.insuranceTrigger.findMany({
       where: {
@@ -43,17 +44,17 @@ class ParametricInsuranceService {
       },
     });
 
-    console.log(`Found ${activeTriggers.length} active triggers to monitor`);
+    logger.info(`Found ${activeTriggers.length} active triggers to monitor`);
 
     for (const trigger of activeTriggers) {
       try {
         await this.checkAndProcessTrigger(trigger);
       } catch (error) {
-        console.error(`Error processing trigger ${trigger.id}:`, error);
+        logger.error(`Error processing trigger ${trigger.id}:`, error);
       }
     }
 
-    console.log('✅ Trigger monitoring complete');
+    logger.info('✅ Trigger monitoring complete');
   }
 
   /**
@@ -73,7 +74,7 @@ class ParametricInsuranceService {
 
     // If triggered, process automatic payout
     if (checkResult.shouldPayout) {
-      console.log(`🚨 Trigger activated: ${trigger.triggerName} for policy ${trigger.policy.policyNumber}`);
+      logger.info(`🚨 Trigger activated: ${trigger.triggerName} for policy ${trigger.policy.policyNumber}`);
       await this.processAutomaticPayout(trigger, checkResult);
     }
   }
@@ -313,7 +314,7 @@ class ParametricInsuranceService {
       },
     });
 
-    console.log(`✅ Automatic claim created: ${claim.claimNumber} for $${checkResult.payoutAmount}`);
+    logger.info(`✅ Automatic claim created: ${claim.claimNumber} for $${checkResult.payoutAmount}`);
 
     // Auto-approve and process payout for parametric claims
     await this.approveAndPayClaim(claim.id, checkResult.payoutAmount!);
@@ -349,7 +350,7 @@ class ParametricInsuranceService {
       },
     });
 
-    console.log(`💰 Claim paid: ${transactionId} - $${amount}`);
+    logger.info(`💰 Claim paid: ${transactionId} - $${amount}`);
   }
 
   /**
@@ -357,7 +358,7 @@ class ParametricInsuranceService {
    */
   private async notifyFarmerOfPayout(farmer: any, claim: any, checkResult: TriggerCheckResult): Promise<void> {
     // Would integrate with email/SMS service
-    console.log(`📧 Notifying ${farmer.email} of automatic payout: $${checkResult.payoutAmount}`);
+    logger.info(`📧 Notifying ${farmer.email} of automatic payout: $${checkResult.payoutAmount}`);
     
     // TODO: Send actual email/SMS
     // await emailService.sendInsurancePayoutNotification(farmer, claim, checkResult);
@@ -387,7 +388,7 @@ class ParametricInsuranceService {
       // For now, return mock data
       return 0.65 + (Math.random() * 0.2 - 0.1); // 0.55-0.75 range
     } catch (error) {
-      console.error('Error fetching NDVI:', error);
+      logger.error('Error fetching NDVI:', error);
       return 0.6; // default value
     }
   }
@@ -417,7 +418,7 @@ class ParametricInsuranceService {
       const avgDaily = 2.5; // mm per day
       return avgDaily * days + (Math.random() * 20 - 10); // some variation
     } catch (error) {
-      console.error('Error fetching rainfall:', error);
+      logger.error('Error fetching rainfall:', error);
       return 50; // default value
     }
   }
@@ -437,7 +438,7 @@ class ParametricInsuranceService {
       
       return temps;
     } catch (error) {
-      console.error('Error fetching temperatures:', error);
+      logger.error('Error fetching temperatures:', error);
       return Array(days).fill(20);
     }
   }

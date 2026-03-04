@@ -1,4 +1,5 @@
 import axios from 'axios';
+import logger from '../../utils/logger';
 
 interface HarvestData {
   cropType: string;
@@ -61,7 +62,7 @@ export class PriceForecastingService {
         recommendations
       };
     } catch (error) {
-      console.error('Forecast generation error:', error);
+      logger.error('Forecast generation error:', error);
       throw new Error('Failed to generate price forecast');
     }
   }
@@ -107,7 +108,7 @@ export class PriceForecastingService {
       
       return this.parseUSDAData(response.data);
     } catch (error) {
-      console.log('USDA API unavailable, using fallback data');
+      logger.info('USDA API unavailable, using fallback data');
       return this.getFallbackPriceData(cropType);
     }
   }

@@ -294,18 +294,30 @@ export class AnalyticsController {
         topCustomers,
         conversionRate
       ] = await Promise.all([
-        prisma.$queryRaw`
-          SELECT 
-            DATE("createdAt") as date,
-            COUNT(*) as orders,
-            SUM(total) as revenue
-          FROM "Order"
-          WHERE status IN ('DELIVERED', 'COMPLETED')
-            ${startDate && endDate ? `AND "createdAt" BETWEEN ${startDate} AND ${endDate}` : ''}
-          GROUP BY DATE("createdAt")
-          ORDER BY date DESC
-          LIMIT 30
-        `,
+        startDate && endDate
+          ? prisma.$queryRaw`
+              SELECT
+                DATE("createdAt") as date,
+                COUNT(*) as orders,
+                SUM(total) as revenue
+              FROM "Order"
+              WHERE status IN ('DELIVERED', 'COMPLETED')
+                AND "createdAt" BETWEEN ${new Date(startDate as string)} AND ${new Date(endDate as string)}
+              GROUP BY DATE("createdAt")
+              ORDER BY date DESC
+              LIMIT 30
+            `
+          : prisma.$queryRaw`
+              SELECT
+                DATE("createdAt") as date,
+                COUNT(*) as orders,
+                SUM(total) as revenue
+              FROM "Order"
+              WHERE status IN ('DELIVERED', 'COMPLETED')
+              GROUP BY DATE("createdAt")
+              ORDER BY date DESC
+              LIMIT 30
+            `,
         
         prisma.orderItem.groupBy({
           by: ['productId'],

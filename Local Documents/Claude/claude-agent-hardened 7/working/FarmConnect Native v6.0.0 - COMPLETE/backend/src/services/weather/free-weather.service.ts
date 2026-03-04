@@ -1,5 +1,6 @@
 import axios from 'axios';
 import Redis from 'redis';
+import logger from '../../utils/logger';
 
 // ================================================================================
 // FarmConnect v4.7.0 - FREE Weather Service
@@ -104,7 +105,7 @@ export class FreeWeatherService {
         url: process.env.REDIS_URL,
       });
       this.redis.connect().catch((err: any) => {
-        console.error('Redis connection error:', err);
+        logger.error('Redis connection error:', err);
       });
     }
   }
@@ -131,7 +132,7 @@ export class FreeWeatherService {
           };
         }
       } catch (error) {
-        console.error('Redis get error:', error);
+        logger.error('Redis get error:', error);
       }
     }
 
@@ -182,13 +183,13 @@ export class FreeWeatherService {
             JSON.stringify(weather)
           );
         } catch (error) {
-          console.error('Redis set error:', error);
+          logger.error('Redis set error:', error);
         }
       }
 
       return weather;
     } catch (error: any) {
-      console.error('Weather API error:', error.message);
+      logger.error('Weather API error:', error.message);
       throw new Error('Unable to fetch current weather');
     }
   }
@@ -211,7 +212,7 @@ export class FreeWeatherService {
           return JSON.parse(cached);
         }
       } catch (error) {
-        console.error('Redis get error:', error);
+        logger.error('Redis get error:', error);
       }
     }
 
@@ -255,13 +256,13 @@ export class FreeWeatherService {
             JSON.stringify(forecast)
           );
         } catch (error) {
-          console.error('Redis set error:', error);
+          logger.error('Redis set error:', error);
         }
       }
 
       return forecast;
     } catch (error: any) {
-      console.error('Forecast API error:', error.message);
+      logger.error('Forecast API error:', error.message);
       throw new Error('Unable to fetch weather forecast');
     }
   }
@@ -283,7 +284,7 @@ export class FreeWeatherService {
           return JSON.parse(cached);
         }
       } catch (error) {
-        console.error('Redis get error:', error);
+        logger.error('Redis get error:', error);
       }
     }
 
@@ -350,13 +351,13 @@ export class FreeWeatherService {
             JSON.stringify(agWeather)
           );
         } catch (error) {
-          console.error('Redis set error:', error);
+          logger.error('Redis set error:', error);
         }
       }
 
       return agWeather;
     } catch (error: any) {
-      console.error('Agricultural weather API error:', error.message);
+      logger.error('Agricultural weather API error:', error.message);
       throw new Error('Unable to fetch agricultural weather data');
     }
   }
@@ -388,7 +389,7 @@ export class FreeWeatherService {
 
       return response.data.daily;
     } catch (error: any) {
-      console.error('Historical weather API error:', error.message);
+      logger.error('Historical weather API error:', error.message);
       throw new Error('Unable to fetch historical weather data');
     }
   }
@@ -422,7 +423,7 @@ export class FreeWeatherService {
         location.name
       );
     } catch (error: any) {
-      console.error('Geocoding error:', error.message);
+      logger.error('Geocoding error:', error.message);
       throw new Error(`Unable to get weather for city: ${cityName}`);
     }
   }
@@ -578,7 +579,7 @@ export class FreeWeatherService {
         }
       }
     } catch (error) {
-      console.error('Redis cache clear error:', error);
+      logger.error('Redis cache clear error:', error);
     }
   }
 

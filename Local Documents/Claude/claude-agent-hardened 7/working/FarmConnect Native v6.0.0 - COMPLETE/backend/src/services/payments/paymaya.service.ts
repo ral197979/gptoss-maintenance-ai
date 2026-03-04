@@ -1,4 +1,5 @@
 import axios from 'axios';
+import logger from '../../utils/logger';
 
 export interface PayMayaPaymentRequest {
   amount: number;
@@ -106,7 +107,7 @@ export class PayMayaService {
         referenceNumber: data.requestReferenceNumber,
       };
     } catch (error: any) {
-      console.error('PayMaya checkout creation failed:', error.response?.data || error.message);
+      logger.error('PayMaya checkout creation failed:', error.response?.data || error.message);
       throw new Error('Failed to create PayMaya checkout');
     }
   }
@@ -127,7 +128,7 @@ export class PayMayaService {
 
       return response.data;
     } catch (error: any) {
-      console.error('PayMaya status check failed:', error.response?.data || error.message);
+      logger.error('PayMaya status check failed:', error.response?.data || error.message);
       throw new Error('Failed to get PayMaya checkout status');
     }
   }
@@ -150,7 +151,7 @@ export class PayMayaService {
 
       return response.data;
     } catch (error: any) {
-      console.error('PayMaya payment failed:', error.response?.data || error.message);
+      logger.error('PayMaya payment failed:', error.response?.data || error.message);
       throw new Error('Failed to create PayMaya payment');
     }
   }
@@ -175,7 +176,7 @@ export class PayMayaService {
 
       return response.data;
     } catch (error: any) {
-      console.error('PayMaya refund failed:', error.response?.data || error.message);
+      logger.error('PayMaya refund failed:', error.response?.data || error.message);
       throw new Error('Failed to process PayMaya refund');
     }
   }
@@ -188,7 +189,7 @@ export class PayMayaService {
       const eventType = payload.name; // PAYMENT_SUCCESS, PAYMENT_FAILED, PAYMENT_EXPIRED
       const paymentId = payload.id;
 
-      console.log(`PayMaya webhook received: ${eventType} for payment ${paymentId}`);
+      logger.info(`PayMaya webhook received: ${eventType} for payment ${paymentId}`);
 
       // Process webhook based on event type
       switch (eventType) {
@@ -202,12 +203,12 @@ export class PayMayaService {
           // Update order status to expired
           break;
         default:
-          console.log(`Unknown PayMaya webhook event: ${eventType}`);
+          logger.info(`Unknown PayMaya webhook event: ${eventType}`);
       }
 
       return true;
     } catch (error: any) {
-      console.error('PayMaya webhook processing failed:', error.message);
+      logger.error('PayMaya webhook processing failed:', error.message);
       return false;
     }
   }
@@ -230,7 +231,7 @@ export class PayMayaService {
 
       return response.data;
     } catch (error: any) {
-      console.error('PayMaya void failed:', error.response?.data || error.message);
+      logger.error('PayMaya void failed:', error.response?.data || error.message);
       throw new Error('Failed to void PayMaya payment');
     }
   }

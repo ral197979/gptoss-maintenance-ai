@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.8.0] - 2026-03-04
+
+### Security
+
+- **Console.log -> logger (services)** - Migrated all `console.log`/`console.error`/`console.warn` to Winston logger across 14 production backend service files. Mock services intentionally excluded.
+- **Product sortBy injection fix** - Added allowlist validation (`createdAt`, `price`, `name`, `stock`, `updatedAt`) for `sortBy` query parameter in product listing. Previously accepted arbitrary field names passed directly to Prisma `orderBy`.
+- **SQL injection in analytics** - Fixed raw string interpolation of `startDate`/`endDate` in `prisma.$queryRaw` tagged template literal. Now uses parameterized `Date` objects via Prisma's built-in SQL injection protection.
+
+---
+
 ## [6.7.0] - 2026-03-04
 
 ### Security
@@ -509,5 +519,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.5.0
+**Current Version:** 6.8.0
 **Status:** Production Ready

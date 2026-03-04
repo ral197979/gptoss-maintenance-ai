@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { fileUploadService } from '../upload/file-upload.service';
+import logger from '../../utils/logger';
 
 const prisma = new PrismaClient();
 
@@ -86,7 +87,7 @@ export class KYCVerificationService {
           : autoVerificationResult.reason || 'Additional information required.'
       };
     } catch (error) {
-      console.error('KYC submission error:', error);
+      logger.error('KYC submission error:', error);
       throw new Error('Failed to submit KYC');
     }
   }

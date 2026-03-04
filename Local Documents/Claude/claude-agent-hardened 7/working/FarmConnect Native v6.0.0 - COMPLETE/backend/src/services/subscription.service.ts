@@ -1,6 +1,7 @@
 // Subscription & Recurring Orders Service
 import prisma from '@/lib/prisma';
 import { addDays, addWeeks, addMonths, isBefore } from 'date-fns';
+import logger from '../utils/logger';
 
 interface SubscriptionPlan {
   id: string;
@@ -141,13 +142,13 @@ class SubscriptionService {
       },
     });
 
-    console.log(`📦 Processing ${dueOrders.length} due recurring orders...`);
+    logger.info(`Processing ${dueOrders.length} due recurring orders`);
 
     for (const recurringOrder of dueOrders) {
       try {
         await this.processRecurringOrder(recurringOrder);
       } catch (error) {
-        console.error(`Failed to process recurring order ${recurringOrder.id}:`, error);
+        logger.error(`Failed to process recurring order ${recurringOrder.id}`);
         // Log error but continue processing other orders
         await this.handleFailedRecurringOrder(recurringOrder.id, error);
       }
@@ -249,7 +250,7 @@ class SubscriptionService {
       },
     });
 
-    console.log(`✅ Processed recurring order ${recurringOrder.id} -> Order ${order.id}`);
+    logger.info(`Processed recurring order ${recurringOrder.id} -> Order ${order.id}`);
   }
 
   /**
@@ -394,7 +395,7 @@ class SubscriptionService {
   private async processSubscriptionPayment(paymentMethodId: string, amount: number): Promise<void> {
     // This would integrate with actual payment processor
     // For now, we'll simulate successful payment
-    console.log(`💳 Processing subscription payment: $${amount}`);
+    logger.info(`Processing subscription payment: $${amount}`);
     
     // In production, call payment gateway API here
     // const paymentResult = await paymentGateway.charge(paymentMethodId, amount);

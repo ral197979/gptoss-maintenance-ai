@@ -1,6 +1,7 @@
 import prisma from '../lib/prisma';
 import { sendEmail, sendHarvestAlert } from './email.service';
 import { sendSMS } from './sms.service';
+import logger from '../utils/logger';
 
 interface NotificationData {
   userId: string;
@@ -30,7 +31,7 @@ export class NotificationService {
       });
 
       if (!user) {
-        console.error('User not found:', userId);
+        logger.error('User not found:', userId);
         return false;
       }
 
@@ -61,7 +62,7 @@ export class NotificationService {
             }
           });
         } catch (error) {
-          console.error('Email notification failed:', error);
+          logger.error('Email notification failed:', error);
           await prisma.notification.create({
             data: {
               userId,
@@ -95,7 +96,7 @@ export class NotificationService {
             }
           });
         } catch (error) {
-          console.error('SMS notification failed:', error);
+          logger.error('SMS notification failed:', error);
           await prisma.notification.create({
             data: {
               userId,
@@ -112,7 +113,7 @@ export class NotificationService {
 
       return emailSent || smsSent;
     } catch (error) {
-      console.error('Notification service error:', error);
+      logger.error('Notification service error:', error);
       return false;
     }
   }
@@ -155,7 +156,7 @@ export class NotificationService {
     try {
       await sendHarvestAlert(user.email, user.firstName, alertTitle, alertMessage);
     } catch (error) {
-      console.error('Failed to send harvest alert email:', error);
+      logger.error('Failed to send harvest alert email:', error);
     }
 
     // Send SMS for urgent alerts
@@ -166,7 +167,7 @@ export class NotificationService {
           await sendSMS(user.phone, smsMessage);
         }
       } catch (error) {
-        console.error('Failed to send harvest alert SMS:', error);
+        logger.error('Failed to send harvest alert SMS:', error);
       }
     }
 

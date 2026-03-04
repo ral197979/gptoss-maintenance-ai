@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.7.0",
+  "version": "6.8.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,13 +8,10 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Backend: fixed req.user.id -> req.user!.userId in harvest.routes.ts, security.middleware.ts, rateLimiter-enhanced.ts",
-    "Backend: sanitized Stripe webhook err.message leak in payment.controller.ts",
-    "Frontend: orders page error state + Link navigation (was non-accessible clickable div)",
-    "Frontend: header dropdown keyboard access via group-focus-within + aria-haspopup",
-    "Frontend: CartDrawer role=dialog, aria-modal, aria-labelledby",
-    "Frontend: profile success role=status, Account Type htmlFor/id",
-    "Frontend: homepage category buttons aria-pressed",
-    "57 total improvements completed across 7 releases"
+    "Backend: migrated console.log/error/warn to Winston logger across 14 production service files",
+    "Backend: product controller sortBy allowlist validation (createdAt, price, name, stock, updatedAt)",
+    "Backend: fixed SQL injection in analytics controller $queryRaw (parameterized Date objects)",
+    "mock-services.ts intentionally excluded from logger migration (dev/mock code)",
+    "60 total improvements completed across 8 releases"
   ]
 }

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import logger from '../../utils/logger';
 
 export interface GCashPaymentRequest {
   amount: number;
@@ -71,7 +72,7 @@ export class GCashService {
         createdAt: response.data.data.attributes.created_at,
       };
     } catch (error: any) {
-      console.error('GCash payment creation failed:', error.response?.data || error.message);
+      logger.error('GCash payment creation failed:', error.response?.data || error.message);
       throw new Error('Failed to create GCash payment');
     }
   }
@@ -99,7 +100,7 @@ export class GCashService {
         createdAt: response.data.data.attributes.created_at,
       };
     } catch (error: any) {
-      console.error('GCash payment verification failed:', error.response?.data || error.message);
+      logger.error('GCash payment verification failed:', error.response?.data || error.message);
       throw new Error('Failed to verify GCash payment');
     }
   }
@@ -116,7 +117,7 @@ export class GCashService {
       .digest('hex');
 
     if (signature !== expectedSignature) {
-      console.error('Invalid GCash webhook signature');
+      logger.error('Invalid GCash webhook signature');
       return false;
     }
 
@@ -124,7 +125,7 @@ export class GCashService {
     const eventType = payload.data.attributes.type;
     const paymentId = payload.data.id;
 
-    console.log(`GCash webhook received: ${eventType} for payment ${paymentId}`);
+    logger.info(`GCash webhook received: ${eventType} for payment ${paymentId}`);
 
     return true;
   }
@@ -155,7 +156,7 @@ export class GCashService {
 
       return response.data;
     } catch (error: any) {
-      console.error('GCash refund failed:', error.response?.data || error.message);
+      logger.error('GCash refund failed:', error.response?.data || error.message);
       throw new Error('Failed to process GCash refund');
     }
   }

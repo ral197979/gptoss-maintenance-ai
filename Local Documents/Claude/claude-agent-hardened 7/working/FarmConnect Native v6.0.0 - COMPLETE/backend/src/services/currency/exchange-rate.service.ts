@@ -1,5 +1,6 @@
 import axios from 'axios';
 import Redis from 'redis';
+import logger from '../../utils/logger';
 
 export interface ExchangeRate {
   base: string;
@@ -32,7 +33,7 @@ export class CurrencyService {
         url: process.env.REDIS_URL,
       });
       this.redis.connect().catch((err: any) => {
-        console.error('Redis connection error:', err);
+        logger.error('Redis connection error:', err);
       });
     }
   }
@@ -55,7 +56,7 @@ export class CurrencyService {
           };
         }
       } catch (error) {
-        console.error('Redis get error:', error);
+        logger.error('Redis get error:', error);
       }
     }
 
@@ -78,13 +79,13 @@ export class CurrencyService {
             JSON.stringify(exchangeRate)
           );
         } catch (error) {
-          console.error('Redis set error:', error);
+          logger.error('Redis set error:', error);
         }
       }
 
       return exchangeRate;
     } catch (error: any) {
-      console.error('Exchange rate API error:', error.message);
+      logger.error('Exchange rate API error:', error.message);
       
       // Return fallback rates if API fails
       return this.getFallbackRates(baseCurrency);
@@ -303,7 +304,7 @@ export class CurrencyService {
         }
       }
     } catch (error) {
-      console.error('Redis cache clear error:', error);
+      logger.error('Redis cache clear error:', error);
     }
   }
 }

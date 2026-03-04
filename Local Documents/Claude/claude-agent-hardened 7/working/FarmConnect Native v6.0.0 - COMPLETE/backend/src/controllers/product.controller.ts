@@ -111,6 +111,11 @@ export class ProductController {
 
       const skip = (Number(page) - 1) * Number(limit);
 
+      // Validate sortBy against allowlist
+      const allowedSortFields = ['createdAt', 'price', 'name', 'stock', 'updatedAt'];
+      const safeSortBy = allowedSortFields.includes(sortBy as string) ? (sortBy as string) : 'createdAt';
+      const safeSortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
+
       // Build where clause
       const where: any = {
         isActive: true
@@ -162,7 +167,7 @@ export class ProductController {
           skip,
           take: Number(limit),
           orderBy: {
-            [sortBy as string]: sortOrder
+            [safeSortBy]: safeSortOrder
           }
         }),
         prisma.product.count({ where })

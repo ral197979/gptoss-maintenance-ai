@@ -1,5 +1,6 @@
 import prisma from '../../lib/prisma';
 import creditScoringService from '../ai/credit-scoring.service';
+import logger from '../../utils/logger';
 
 interface LoanApplicationData {
   farmerId: string;
@@ -339,7 +340,7 @@ class LoanManagementService {
     });
 
     // Notify farmer
-    console.log(`💰 Loan ${loan.loanNumber} disbursed: $${loan.amount} to ${loan.farmer.email}`);
+    logger.info(`💰 Loan ${loan.loanNumber} disbursed: $${loan.amount} to ${loan.farmer.email}`);
   }
 
   /**
@@ -494,7 +495,7 @@ class LoanManagementService {
       },
     });
 
-    console.log(`⚠️ Late fee charged: ${loan.loanNumber} - $${lateFee}`);
+    logger.info(`⚠️ Late fee charged: ${loan.loanNumber} - $${lateFee}`);
   }
 
   /**
@@ -531,7 +532,7 @@ class LoanManagementService {
       }
     }
 
-    console.log(`❌ Loan defaulted: ${loan?.loanNumber}`);
+    logger.info(`❌ Loan defaulted: ${loan?.loanNumber}`);
   }
 
   /**

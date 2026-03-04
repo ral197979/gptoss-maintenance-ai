@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import logger from '../utils/logger';
 
 interface EmailOptions {
   to: string;
@@ -48,10 +49,10 @@ export const sendEmail = async (options: EmailOptions): Promise<boolean> => {
       html: options.html
     });
 
-    console.log('Email sent:', info.messageId);
+    logger.info('Email sent:', info.messageId);
     return true;
   } catch (error) {
-    console.error('Email sending failed:', error);
+    logger.error('Email sending failed:', error);
     return false;
   }
 };

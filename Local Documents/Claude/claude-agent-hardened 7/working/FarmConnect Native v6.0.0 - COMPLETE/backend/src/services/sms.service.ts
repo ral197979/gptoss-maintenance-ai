@@ -1,4 +1,5 @@
 import twilio from 'twilio';
+import logger from '../utils/logger';
 
 const TWILIO_ACCOUNT_SID = process.env.TWILIO_ACCOUNT_SID;
 const TWILIO_AUTH_TOKEN = process.env.TWILIO_AUTH_TOKEN;
@@ -11,14 +12,14 @@ if (TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN) {
   try {
     twilioClient = twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
   } catch (error) {
-    console.error('Failed to initialize Twilio client:', error);
+    logger.error('Failed to initialize Twilio client:', error);
   }
 }
 
 export const sendSMS = async (to: string, message: string): Promise<boolean> => {
   if (!twilioClient || !TWILIO_PHONE_NUMBER) {
-    console.warn('Twilio not configured. SMS message would have been sent to:', to);
-    console.warn('Message:', message);
+    logger.warn('Twilio not configured. SMS message would have been sent to:', to);
+    logger.warn('Message:', message);
     return false;
   }
 
@@ -29,10 +30,10 @@ export const sendSMS = async (to: string, message: string): Promise<boolean> => 
       to: to
     });
 
-    console.log('SMS sent successfully:', result.sid);
+    logger.info('SMS sent successfully:', result.sid);
     return true;
   } catch (error) {
-    console.error('Failed to send SMS:', error);
+    logger.error('Failed to send SMS:', error);
     return false;
   }
 };

@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.7.0
+# BUILD_REPORT.md - FarmConnect Native v6.8.0
 
 ## Build Status: PASS
 
@@ -41,6 +41,37 @@ Shared JS: 87.1 kB
 
 - **Strict mode:** Active
 - **Type errors:** 0
+
+---
+
+## Changes in v6.8.0
+
+### Security
+
+1. **Console.log -> logger (14 service files)** - Replaced all `console.log`/`console.error`/`console.warn` with Winston logger in websocket.service.ts, subscription.service.ts, cloud-storage.service.ts, auction.service.ts, paymaya.service.ts, gcash.service.ts, kyc-verification.service.ts, price-forecasting.service.ts, external-apis.service.ts, free-currency.service.ts, exchange-rate.service.ts, free-weather.service.ts, parametric-insurance.service.ts, loan-management.service.ts.
+2. **Product sortBy allowlist** - Added allowlist validation (`createdAt`, `price`, `name`, `stock`, `updatedAt`) for `sortBy` query param in product controller. Defaults to `createdAt` if invalid. Also validates `sortOrder` to only accept `asc`/`desc`.
+3. **SQL injection in analytics controller** - Fixed `prisma.$queryRaw` in `getSalesAnalytics` where `startDate`/`endDate` were interpolated via string concatenation. Now uses conditional branching with parameterized `Date` objects in tagged template literals.
+
+### Files Modified
+
+| File | Action |
+|------|--------|
+| backend/src/services/websocket.service.ts | Added logger import, replaced 4 console statements |
+| backend/src/services/subscription.service.ts | Added logger import, replaced 4 console statements |
+| backend/src/services/cloud-storage.service.ts | Added logger import, replaced 4 console statements |
+| backend/src/services/auction.service.ts | Added logger import, replaced 3 console statements |
+| backend/src/services/payments/paymaya.service.ts | Added logger import, replaced 8 console statements |
+| backend/src/services/payments/gcash.service.ts | Added logger import, replaced 5 console statements |
+| backend/src/services/kyc/kyc-verification.service.ts | Added logger import, replaced 1 console statement |
+| backend/src/services/ai/price-forecasting.service.ts | Added logger import, replaced 2 console statements |
+| backend/src/services/external-apis.service.ts | Added logger import, replaced 9 console statements |
+| backend/src/services/currency/free-currency.service.ts | Added logger import, replaced 7 console statements |
+| backend/src/services/currency/exchange-rate.service.ts | Added logger import, replaced 5 console statements |
+| backend/src/services/weather/free-weather.service.ts | Added logger import, replaced 13 console statements |
+| backend/src/services/fintech/parametric-insurance.service.ts | Added logger import, replaced 11 console statements |
+| backend/src/services/fintech/loan-management.service.ts | Added logger import, replaced 3 console statements |
+| backend/src/controllers/product.controller.ts | sortBy allowlist, sortOrder validation |
+| backend/src/controllers/admin/analytics.controller.ts | Parameterized date range in $queryRaw |
 
 ---
 

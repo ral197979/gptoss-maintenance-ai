@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.7.0
+# IMPROVEMENTS.md - FarmConnect Native v6.8.0
 
 Ranked by impact, descending.
 
@@ -58,6 +58,9 @@ Ranked by impact, descending.
 - [x] **Profile success announcement** - Added `role="status"` to success message for screen reader announcement.
 - [x] **Profile Account Type label** - Added `htmlFor`/`id` pairing on Account Type display field.
 - [x] **Homepage category aria-pressed** - Added `aria-pressed` to category filter buttons so screen readers announce selected state.
+- [x] **Backend: console.log -> logger (services)** - Migrated all console.log/error/warn to Winston logger across 14 production service files (websocket, subscription, cloud-storage, auction, paymaya, gcash, kyc-verification, price-forecasting, external-apis, free-currency, exchange-rate, free-weather, parametric-insurance, loan-management).
+- [x] **Backend: product sortBy injection** - Added allowlist validation for sortBy query param (`createdAt`, `price`, `name`, `stock`, `updatedAt`) to prevent arbitrary Prisma field access.
+- [x] **Backend: SQL injection in analytics** - Fixed string interpolation in `prisma.$queryRaw` for date range filter. Now uses parameterized tagged template literal with `Date` objects instead of raw string concatenation.
 
 ## Pending
 

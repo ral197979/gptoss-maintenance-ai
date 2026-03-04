@@ -3,6 +3,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import { Server as HTTPServer } from 'http';
 import jwt from 'jsonwebtoken';
 import prisma from '@/lib/prisma';
+import logger from '../utils/logger';
 
 interface AuthenticatedSocket {
   userId: string;
@@ -51,7 +52,7 @@ class WebSocketService {
       this.handleConnection(socket);
     });
 
-    console.log('✅ WebSocket service initialized');
+    logger.info('WebSocket service initialized');
     return this.io;
   }
 
@@ -60,7 +61,7 @@ class WebSocketService {
    */
   private handleConnection(socket: any): void {
     const userId = socket.userId;
-    console.log(`🔌 User connected: ${userId} (Socket: ${socket.id})`);
+    logger.info(`User connected: ${userId}`);
 
     // Track user sockets
     if (!this.userSockets.has(userId)) {
@@ -153,7 +154,7 @@ class WebSocketService {
    */
   private handleDisconnection(socket: any): void {
     const userId = socket.userId;
-    console.log(`🔌 User disconnected: ${userId} (Socket: ${socket.id})`);
+    logger.info(`User disconnected: ${userId}`);
 
     // Remove from tracking
     const userSocketIds = this.userSockets.get(userId);
@@ -376,7 +377,7 @@ class WebSocketService {
     if (this.io) {
       await new Promise<void>((resolve) => {
         this.io!.close(() => {
-          console.log('✅ WebSocket service shut down');
+          logger.info('WebSocket service shut down');
           resolve();
         });
       });

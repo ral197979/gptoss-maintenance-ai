@@ -1,5 +1,6 @@
 import axios from 'axios';
 import Redis from 'redis';
+import logger from '../../utils/logger';
 
 // ================================================================================
 // FarmConnect v4.7.0 - FREE Multi-Currency Service
@@ -124,7 +125,7 @@ export class FreeCurrencyService {
         url: process.env.REDIS_URL,
       });
       this.redis.connect().catch((err: any) => {
-        console.error('Redis connection error:', err);
+        logger.error('Redis connection error:', err);
       });
     }
   }
@@ -147,7 +148,7 @@ export class FreeCurrencyService {
           };
         }
       } catch (error) {
-        console.error('Redis get error:', error);
+        logger.error('Redis get error:', error);
       }
     }
 
@@ -174,13 +175,13 @@ export class FreeCurrencyService {
             JSON.stringify(exchangeRate)
           );
         } catch (error) {
-          console.error('Redis set error:', error);
+          logger.error('Redis set error:', error);
         }
       }
 
       return exchangeRate;
     } catch (error: any) {
-      console.error('Primary API error, trying fallback:', error.message);
+      logger.error('Primary API error, trying fallback:', error.message);
       
       // Try fallback FREE API
       try {
@@ -195,7 +196,7 @@ export class FreeCurrencyService {
           source: 'ExchangeRate-API (Free tier)'
         };
       } catch (fallbackError) {
-        console.error('Fallback API error:', fallbackError);
+        logger.error('Fallback API error:', fallbackError);
         // Return static rates as last resort
         return this.getStaticRates(baseCurrency);
       }
@@ -288,7 +289,7 @@ export class FreeCurrencyService {
         source: 'Frankfurter.app (ECB Historical)'
       };
     } catch (error) {
-      console.error('Historical rates error:', error);
+      logger.error('Historical rates error:', error);
       throw new Error('Unable to fetch historical rates');
     }
   }
@@ -426,7 +427,7 @@ export class FreeCurrencyService {
         }
       }
     } catch (error) {
-      console.error('Redis cache clear error:', error);
+      logger.error('Redis cache clear error:', error);
     }
   }
 

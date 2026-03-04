@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
+import logger from '../utils/logger';
 
 const writeFile = promisify(fs.writeFile);
 const unlink = promisify(fs.unlink);
@@ -56,7 +57,7 @@ class CloudStorageService {
         break;
     }
     
-    console.log(`✅ Storage provider initialized: ${this.provider}`);
+    logger.info(`Storage provider initialized: ${this.provider}`);
   }
 
   /**
@@ -64,7 +65,7 @@ class CloudStorageService {
    */
   private initializeS3(): void {
     if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) {
-      console.warn('⚠️  AWS credentials not found. Falling back to local storage.');
+      logger.warn('AWS credentials not found. Falling back to local storage.');
       this.provider = 'local';
       this.initializeLocalStorage();
       return;
@@ -82,7 +83,7 @@ class CloudStorageService {
    */
   private initializeCloudinary(): void {
     if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY) {
-      console.warn('⚠️  Cloudinary credentials not found. Falling back to local storage.');
+      logger.warn('Cloudinary credentials not found. Falling back to local storage.');
       this.provider = 'local';
       this.initializeLocalStorage();
       return;
@@ -253,7 +254,7 @@ class CloudStorageService {
           return await this.deleteFromLocal(keyOrPublicId);
       }
     } catch (error) {
-      console.error('Error deleting file:', error);
+      logger.error('Error deleting file');
       return false;
     }
   }

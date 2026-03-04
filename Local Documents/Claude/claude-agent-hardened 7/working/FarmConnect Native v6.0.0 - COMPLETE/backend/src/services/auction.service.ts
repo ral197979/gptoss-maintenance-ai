@@ -2,6 +2,7 @@
 import prisma from '@/lib/prisma';
 import websocketService from './websocket.service';
 import { addHours, addDays, isBefore, isAfter } from 'date-fns';
+import logger from '../utils/logger';
 
 interface AuctionData {
   productId: string;
@@ -262,7 +263,7 @@ class AuctionService {
       },
     });
 
-    console.log(`🔨 Ending ${expiredAuctions.length} expired auctions...`);
+    logger.info(`Ending ${expiredAuctions.length} expired auctions`);
 
     for (const auction of expiredAuctions) {
       try {
@@ -290,7 +291,7 @@ class AuctionService {
           });
         }
       } catch (error) {
-        console.error(`Failed to end auction ${auction.id}:`, error);
+        logger.error(`Failed to end auction ${auction.id}`);
       }
     }
   }
@@ -349,7 +350,7 @@ class AuctionService {
       },
     });
 
-    console.log(`🚀 Starting ${pendingAuctions.length} pending auctions...`);
+    logger.info(`Starting ${pendingAuctions.length} pending auctions`);
 
     for (const auction of pendingAuctions) {
       await prisma.auction.update({

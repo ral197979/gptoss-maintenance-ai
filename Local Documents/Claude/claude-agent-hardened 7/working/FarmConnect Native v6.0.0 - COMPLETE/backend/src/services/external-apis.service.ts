@@ -1,5 +1,6 @@
 import axios from 'axios';
 import prisma from '../lib/prisma';
+import logger from '../utils/logger';
 
 const WEATHER_API_KEY = process.env.WEATHER_API_KEY;
 const USDA_API_KEY = process.env.USDA_API_KEY;
@@ -13,7 +14,7 @@ export class WeatherService {
 
   async getCurrentWeather(lat: number, lon: number) {
     if (!WEATHER_API_KEY) {
-      console.warn('Weather API key not configured');
+      logger.warn('Weather API key not configured');
       return this.getMockWeatherData();
     }
 
@@ -38,7 +39,7 @@ export class WeatherService {
         pressure: response.data.main.pressure
       };
     } catch (error) {
-      console.error('Weather API error:', error);
+      logger.error('Weather API error:', error);
       await this.logApiCall('weather', '/weather', 'GET', null, false, error instanceof Error ? error.message : 'Unknown error');
       return this.getMockWeatherData();
     }
@@ -70,7 +71,7 @@ export class WeatherService {
         precipitation: item.rain ? item.rain['3h'] || 0 : 0
       }));
     } catch (error) {
-      console.error('Weather forecast error:', error);
+      logger.error('Weather forecast error:', error);
       await this.logApiCall('weather', '/forecast', 'GET', null, false, error instanceof Error ? error.message : 'Unknown error');
       return this.getMockForecastData(days);
     }
@@ -115,7 +116,7 @@ export class WeatherService {
         }
       });
     } catch (e) {
-      console.error('Failed to log API call:', e);
+      logger.error('Failed to log API call:', e);
     }
   }
 }
@@ -141,7 +142,7 @@ export class USDAService {
       // Parse USDA response (simplified)
       return this.parseUSDAResponse(response.data, cropName);
     } catch (error) {
-      console.error('USDA API error:', error);
+      logger.error('USDA API error:', error);
       await this.logApiCall('usda', '/reports', 'GET', null, false, error instanceof Error ? error.message : 'Unknown error');
       return this.getMockPriceData(cropName);
     }
@@ -213,7 +214,7 @@ export class USDAService {
         }
       });
     } catch (e) {
-      console.error('Failed to log API call:', e);
+      logger.error('Failed to log API call:', e);
     }
   }
 }
@@ -244,7 +245,7 @@ export class ExchangeRateService {
 
       return rate;
     } catch (error) {
-      console.error('Exchange rate API error:', error);
+      logger.error('Exchange rate API error:', error);
       await this.logApiCall('exchange-rate', `/${from}`, 'GET', null, false, error instanceof Error ? error.message : 'Unknown error');
 
       // Try to get from database
@@ -285,7 +286,7 @@ export class ExchangeRateService {
         }
       });
     } catch (e) {
-      console.error('Failed to log API call:', e);
+      logger.error('Failed to log API call:', e);
     }
   }
 }
