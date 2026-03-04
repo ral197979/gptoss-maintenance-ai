@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.19.0] — 2026-03-04
+
+### Fixed
+- **admin.py int ValueError:** 6 unguarded `int()` conversions on pagination and days params across `/analytics/revenue`, `/users`, `/providers`, `/requests`, `/maintenance/cleanup`, `/providers/pending` could raise ValueError on malformed input. Wrapped in try/except returning 400.
+- **admin.py null-safety:** `request.get_json()` on POST `/promo-codes` and POST `/notifications/send` could return None. Added `or {}` guard.
+- **search.py int/float ValueError:** `int(days)` on `/trending` and `float(radius)`/`int(limit)` on `/providers/nearby` could raise ValueError. Wrapped in try/except returning 400.
+- **inventory.py int ValueError:** 4 unguarded `int()` on pagination params in `/items` and `/transactions` list endpoints. Wrapped in try/except returning 400.
+- **inventory.py null-safety:** All 13 `request.get_json()` calls across CRUD endpoints (categories, suppliers, items, purchase orders, stocktakes) could return None. Added `or {}` guard to all.
+- **forecasting.py int ValueError:** `/capacity` endpoint `days_ahead` param had no try/except. Wrapped in try/except returning 400.
+- **booking_inventory.py int ValueError:** `/bookings/usage/summary` `days` param could raise ValueError. Wrapped in try/except returning 400.
+- **notifications_enhanced.py null-safety:** 3 `request.get_json()` calls (send, booking-confirmation, payment-receipt) could return None. Added `or {}` guard.
+- **monetization.py null-safety:** 6 `request.get_json()` calls (subscribe, cancel, purchase featured, track, membership subscribe, commission calculate) could return None. Added `or {}` guard.
+- **monetization.py int ValueError:** `/analytics/revenue` `days` param could raise ValueError. Wrapped in try/except returning 400.
+
 ## [1.18.0] — 2026-03-04
 
 ### Fixed

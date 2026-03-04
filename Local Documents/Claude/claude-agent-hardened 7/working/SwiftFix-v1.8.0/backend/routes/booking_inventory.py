@@ -425,7 +425,10 @@ def usage_summary():
         db = _db()
         from sqlalchemy import func
 
-        days = int(request.args.get('days', 30))
+        try:
+            days = int(request.args.get('days', 30))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'days must be an integer'}), 400
         cutoff = datetime.utcnow() - __import__('datetime').timedelta(days=days)
 
         q = BookingInventoryUsage.query.filter(

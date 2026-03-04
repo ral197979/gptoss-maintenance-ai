@@ -198,7 +198,10 @@ def admin_dashboard():
 def revenue_analytics():
     """Get detailed revenue analytics"""
     try:
-        days = min(int(request.args.get('days', 30)), 365)  # SEC: cap analytics lookback
+        try:
+            days = min(int(request.args.get('days', 30)), 365)  # SEC: cap analytics lookback
+        except (TypeError, ValueError):
+            return jsonify({'error': 'days must be an integer'}), 400
 
         # Revenue by day
         revenue_by_day = db.session.query(
@@ -249,8 +252,11 @@ def revenue_analytics():
 def get_all_users():
     """Get all users with pagination and filters"""
     try:
-        page = int(request.args.get('page', 1))
-        per_page = min(int(request.args.get('per_page', 50)), 100)  # SEC: cap page size
+        try:
+            page = int(request.args.get('page', 1))
+            per_page = min(int(request.args.get('per_page', 50)), 100)  # SEC: cap page size
+        except (TypeError, ValueError):
+            return jsonify({'error': 'page and per_page must be integers'}), 400
         search = request.args.get('search', '')[:200]  # SEC: cap search length
         is_active = request.args.get('is_active')
 
@@ -342,8 +348,11 @@ def toggle_user_active(user_id):
 def get_all_providers():
     """Get all providers with pagination and filters"""
     try:
-        page = int(request.args.get('page', 1))
-        per_page = min(int(request.args.get('per_page', 50)), 100)  # SEC: cap page size
+        try:
+            page = int(request.args.get('page', 1))
+            per_page = min(int(request.args.get('per_page', 50)), 100)  # SEC: cap page size
+        except (TypeError, ValueError):
+            return jsonify({'error': 'page and per_page must be integers'}), 400
         search = request.args.get('search', '')[:200]  # SEC: cap search length
         is_active = request.args.get('is_active')
 
@@ -402,8 +411,11 @@ def toggle_provider_active(provider_id):
 def get_all_requests():
     """Get all service requests with filters"""
     try:
-        page = int(request.args.get('page', 1))
-        per_page = int(request.args.get('per_page', 50))
+        try:
+            page = int(request.args.get('page', 1))
+            per_page = int(request.args.get('per_page', 50))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'page and per_page must be integers'}), 400
         status = request.args.get('status')
         service_type = request.args.get('service_type')
         
@@ -449,8 +461,8 @@ def get_promo_codes():
 def create_promo_code():
     """Create a new promotional code"""
     try:
-        data = request.get_json()
-        
+        data = request.get_json() or {}
+
         code = PromotionalCode(
             code=data['code'].upper(),
             discount_type=data['discount_type'],
@@ -500,7 +512,7 @@ def toggle_promo_code(code_id):
 def send_admin_notification():
     """Send system notification to users"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         title = data.get('title')
         message = data.get('message')
         target = data.get('target', 'all')  # all, active, specific
@@ -534,8 +546,11 @@ def send_admin_notification():
 def cleanup_old_data():
     """Cleanup old notifications and data"""
     try:
-        days = int(request.args.get('days', 30))
-        
+        try:
+            days = int(request.args.get('days', 30))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'days must be an integer'}), 400
+
         deleted_notifications = NotificationService.delete_old_notifications(days)
         
         return jsonify({
@@ -585,8 +600,11 @@ def system_stats():
 def get_pending_providers():
     """Get all providers awaiting approval (is_active=False)"""
     try:
-        page     = int(request.args.get('page', 1))
-        per_page = int(request.args.get('per_page', 50))
+        try:
+            page     = int(request.args.get('page', 1))
+            per_page = int(request.args.get('per_page', 50))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'page and per_page must be integers'}), 400
 
         pagination = Provider.query.filter_by(is_active=False).order_by(
             desc(Provider.created_at)

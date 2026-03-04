@@ -32,7 +32,7 @@ def send_notification():
         if not current_user:
             return jsonify({'error': 'User not found'}), 401
 
-        data = request.get_json()
+        data = request.get_json() or {}
 
         title = data.get('title')
         message = data.get('message')
@@ -93,7 +93,7 @@ def send_booking_confirmation():
         if not current_user:
             return jsonify({'error': 'User not found'}), 401
 
-        data = request.get_json()
+        data = request.get_json() or {}
         booking_details = data.get('booking_details', {})
 
         result = NotificationService.send_booking_confirmation(
@@ -116,7 +116,7 @@ def send_payment_receipt():
         if not current_user:
             return jsonify({'error': 'User not found'}), 401
 
-        data = request.get_json()
+        data = request.get_json() or {}
         payment_details = data.get('payment_details', {})
 
         result = NotificationService.send_payment_receipt(

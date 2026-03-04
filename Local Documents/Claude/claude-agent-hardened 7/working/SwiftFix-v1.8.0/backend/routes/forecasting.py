@@ -314,7 +314,10 @@ def capacity():
     Returns recommended provider headcount + gap analysis.
     """
     svc       = request.args.get('service_type', '').strip() or None
-    days_ahead = int(request.args.get('days_ahead', 7))
+    try:
+        days_ahead = int(request.args.get('days_ahead', 7))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'days_ahead must be an integer'}), 400
 
     # Get demand forecast
     rows = _query_bookings(60, svc)

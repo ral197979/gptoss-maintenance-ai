@@ -76,8 +76,18 @@
 ## [DONE] 74. Fix auth.py missing null-safety — request.get_json() on /refresh and /change-password could return None, crashing with AttributeError on .get()
 ## [DONE] 75. Fix payments.py missing null-safety — request.get_json() on /payment-intent could return None, crashing with AttributeError on .get()
 ## [DONE] 76. Fix fleet.py missing null-safety — 13 POST/PUT endpoints called request.get_json() without or {} guard, crashing with AttributeError on malformed requests
-## [DEFERRED] 77. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 78. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 79. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 80. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 81. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 77. Fix admin.py unguarded int() — 6 pagination/days params (lines 201, 252-253, 345-346, 405-406, 537, 588-589) could raise ValueError on malformed input
+## [DONE] 78. Fix admin.py missing null-safety — request.get_json() on /promo-codes POST and /notifications/send POST could return None
+## [DONE] 79. Fix search.py unguarded int()/float() — days (line 370), radius/limit (lines 441-442) could raise ValueError on malformed input
+## [DONE] 80. Fix inventory.py unguarded int() — 4 pagination params (items list, transactions list) could raise ValueError on malformed input
+## [DONE] 81. Fix inventory.py missing null-safety — 13 request.get_json() calls across CRUD endpoints could return None, crashing with AttributeError
+## [DONE] 82. Fix forecasting.py unguarded int() — capacity endpoint days_ahead (line 317) could raise ValueError on malformed input
+## [DONE] 83. Fix booking_inventory.py unguarded int() — usage_summary days param (line 428) could raise ValueError on malformed input
+## [DONE] 84. Fix notifications_enhanced.py missing null-safety — 3 request.get_json() calls (send, booking-confirmation, payment-receipt) could return None
+## [DONE] 85. Fix monetization.py missing null-safety — 6 request.get_json() calls (subscribe, cancel, purchase, track, membership subscribe, commission calculate) could return None
+## [DONE] 86. Fix monetization.py unguarded int() — analytics revenue days param (line 823) could raise ValueError on malformed input
+## [DEFERRED] 87. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 88. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 89. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 90. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 91. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

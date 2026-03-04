@@ -1,47 +1,71 @@
-# SwiftFix v1.18.0 — Build Report
+# SwiftFix v1.19.0 — Build Report
 
 ## Summary
 
-Fixed 3 unguarded float() conversions in booking_inventory.py and added null-safety (`or {}`) to request.get_json() calls in auth.py (2), payments.py (1), and fleet.py (13 endpoints).
+Fixed 15 unguarded `int()`/`float()` conversions across 6 route files and added null-safety (`or {}`) to 24 `request.get_json()` calls across 4 route files.
 
 ## Changes
 
-### Fix booking_inventory.py Unguarded float() (3 locations)
+### Fix admin.py Unguarded int() (6 locations)
 
-**Problem:** Three float() conversions on user-supplied data could crash with ValueError:
-- `float(data.get('quantity_needed', 1))` in POST /booking-requirements
-- `float(o['quantity'])` in dict comprehension for reserve overrides
-- `float(o['quantity_consumed'])` in dict comprehension for consume items
+**Problem:** Pagination params (`page`, `per_page`) and `days` query params across 6 admin endpoints could raise ValueError on malformed input like `?page=abc`.
 
-**Fix:** Wrapped all 3 in try/except returning 400 with descriptive error messages.
+**Fix:** Wrapped all 6 locations in try/except returning 400.
 
-### Fix auth.py Null-Safety (2 locations)
+### Fix admin.py Null-Safety (2 locations)
 
-**Problem:** `request.get_json()` returns None when Content-Type is missing or body is malformed. POST `/auth/refresh` and POST `/auth/change-password` both called `.get()` on the result without null check, crashing with AttributeError.
+**Problem:** POST `/promo-codes` and POST `/notifications/send` called `request.get_json()` without `or {}` guard.
 
-**Fix:** Added `or {}` guard to both calls.
+**Fix:** Added `or {}` guard to both.
 
-### Fix payments.py Null-Safety
+### Fix search.py Unguarded int()/float() (2 locations)
 
-**Problem:** POST `/payments/payment-intent` called `request.get_json()` then `.get('service_request_id')` without null check.
+**Problem:** `/trending` `days` param and `/providers/nearby` `radius`/`limit` params could raise ValueError.
 
-**Fix:** Added `or {}` guard.
+**Fix:** Wrapped in try/except returning 400.
 
-### Fix fleet.py Null-Safety (13 endpoints)
+### Fix inventory.py Unguarded int() (4 locations) + Null-Safety (13 locations)
 
-**Problem:** All 13 POST/PUT endpoints (create vehicle, add maintenance, add inspection, add fuel log, update vehicle, create driver, update driver, create trip, update trip, and more) called `request.get_json()` without `or {}`, crashing on any request without proper JSON Content-Type.
+**Problem:** Pagination params on `/items` and `/transactions` list endpoints could raise ValueError. Additionally, all 13 `request.get_json()` calls across CRUD endpoints lacked `or {}` guard.
 
-**Fix:** Used `replace_all` to add `or {}` to all 13 instances.
+**Fix:** Wrapped 4 int() locations in try/except. Added `or {}` to all 13 get_json() calls via replace_all.
+
+### Fix forecasting.py Unguarded int() (1 location)
+
+**Problem:** `/capacity` endpoint `days_ahead` param had no try/except (other endpoints already fixed in v1.16.0).
+
+**Fix:** Wrapped in try/except returning 400.
+
+### Fix booking_inventory.py Unguarded int() (1 location)
+
+**Problem:** `/bookings/usage/summary` `days` param could raise ValueError.
+
+**Fix:** Wrapped in try/except returning 400.
+
+### Fix notifications_enhanced.py Null-Safety (3 locations)
+
+**Problem:** `request.get_json()` on send, booking-confirmation, and payment-receipt endpoints could return None.
+
+**Fix:** Added `or {}` guard to all 3 via replace_all.
+
+### Fix monetization.py Null-Safety (6 locations) + int() (1 location)
+
+**Problem:** 6 `request.get_json()` calls (subscribe, cancel, purchase featured, track, membership subscribe, commission calculate) lacked `or {}` guard. `/analytics/revenue` `days` param had no try/except.
+
+**Fix:** Added `or {}` to all 6 via replace_all. Wrapped int() in try/except returning 400.
 
 ## Files Modified
 
-- `backend/routes/booking_inventory.py` — wrapped 3 float() conversions in try/except
-- `backend/routes/auth.py` — added `or {}` to 2 request.get_json() calls
-- `backend/routes/payments.py` — added `or {}` to 1 request.get_json() call
-- `backend/routes/fleet.py` — added `or {}` to 13 request.get_json() calls
+- `backend/routes/admin.py` — 6 int() try/except wraps + 2 null-safety guards
+- `backend/routes/search.py` — 2 int()/float() try/except wraps
+- `backend/routes/inventory.py` — 4 int() try/except wraps + 13 null-safety guards
+- `backend/routes/forecasting.py` — 1 int() try/except wrap
+- `backend/routes/booking_inventory.py` — 1 int() try/except wrap
+- `backend/routes/notifications_enhanced.py` — 3 null-safety guards
+- `backend/routes/monetization.py` — 6 null-safety guards + 1 int() try/except wrap
 
 ## Verification
 
-- All modified Python files pass `py_compile`
+- All 7 modified Python files pass `py_compile`
 - No new dependencies introduced
-- 76 improvements done, 5 deferred
+- 86 improvements done, 5 deferred

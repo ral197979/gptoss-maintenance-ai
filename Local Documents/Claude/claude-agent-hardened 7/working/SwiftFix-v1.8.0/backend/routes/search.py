@@ -367,7 +367,10 @@ def autocomplete():
 def get_trending():
     """Get trending services and providers"""
     try:
-        days = int(request.args.get('days', 7))
+        try:
+            days = int(request.args.get('days', 7))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'days must be an integer'}), 400
         cutoff_date = datetime.utcnow() - timedelta(days=days)
         
         # Most requested services
@@ -438,8 +441,11 @@ def providers_nearby():
         if not (-90 <= lat <= 90) or not (-180 <= lng <= 180):
             return jsonify({'error': 'lat/lng out of valid range'}), 400
 
-        radius       = min(float(request.args.get('radius', 10)), 50.0)
-        limit        = min(int(request.args.get('limit', 30)), 100)
+        try:
+            radius   = min(float(request.args.get('radius', 10)), 50.0)
+            limit    = min(int(request.args.get('limit', 30)), 100)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'radius must be a number and limit must be an integer'}), 400
         service_type = request.args.get('service_type', '').strip().lower()
         avail_only   = request.args.get('available_only', '').lower() == 'true'
 

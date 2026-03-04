@@ -1,16 +1,19 @@
 {
   "status": "done",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Fixed booking_inventory.py — 3 unguarded float() conversions wrapped in try/except",
-    "Fixed auth.py — null-safety on request.get_json() for /refresh and /change-password",
-    "Fixed payments.py — null-safety on request.get_json() for /payment-intent",
-    "Fixed fleet.py — null-safety on request.get_json() for all 13 POST/PUT endpoints",
-    "76 improvements done, 5 deferred"
+    "Fixed admin.py — 6 unguarded int() conversions + 2 null-safety guards on request.get_json()",
+    "Fixed search.py — 2 unguarded int()/float() conversions (trending days, nearby radius/limit)",
+    "Fixed inventory.py — 4 unguarded int() conversions + 13 null-safety guards on request.get_json()",
+    "Fixed forecasting.py — 1 unguarded int() (capacity days_ahead)",
+    "Fixed booking_inventory.py — 1 unguarded int() (usage summary days)",
+    "Fixed notifications_enhanced.py — 3 null-safety guards on request.get_json()",
+    "Fixed monetization.py — 6 null-safety guards + 1 unguarded int() (analytics days)",
+    "86 improvements done, 5 deferred"
   ]
 }

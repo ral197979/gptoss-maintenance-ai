@@ -227,7 +227,7 @@ def get_subscription_plans():
 def subscribe_to_plan(current_provider):
     """Subscribe provider to a plan"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         plan_type = data.get('plan_type')
         billing_cycle = data.get('billing_cycle', 'monthly')
         
@@ -326,7 +326,7 @@ def cancel_subscription(current_provider, sub_id):
         if not subscription:
             return jsonify({'error': 'Subscription not found'}), 404
         
-        data = request.get_json()
+        data = request.get_json() or {}
         
         # Cancel in Stripe
         if subscription.stripe_subscription_id:
@@ -376,7 +376,7 @@ def get_featured_pricing():
 def purchase_featured_listing(current_provider):
     """Purchase a featured listing"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         
         listing_type = data.get('listing_type')
         duration = data.get('duration', 'week')  # day, week, month
@@ -459,7 +459,7 @@ def track_featured_listing(listing_id):
         if not listing:
             return jsonify({'error': 'Listing not found'}), 404
         
-        data = request.get_json()
+        data = request.get_json() or {}
         event_type = data.get('event_type')  # impression, click, conversion
         
         if event_type == 'impression':
@@ -594,7 +594,7 @@ def get_membership_tiers():
 def subscribe_to_membership(current_user):
     """Subscribe user to membership"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         tier = data.get('tier')
         billing_cycle = data.get('billing_cycle', 'monthly')
         
@@ -736,7 +736,7 @@ def upgrade_subscription(current_provider, sub_id):
 def calculate_commission():
     """Calculate commission for a service (internal use)"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         service_amount = Decimal(str(data.get('service_amount')))
         provider_id = data.get('provider_id')
         
@@ -820,8 +820,11 @@ def get_revenue_analytics():
 
     # FIX-05: Auth passed — proceed with analytics
     try:
-        days = int(request.args.get('days', 30))
-        
+        try:
+            days = int(request.args.get('days', 30))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'days must be an integer'}), 400
+
         # Commission revenue
         commission_revenue = db.session.query(
             func.sum(Commission.commission_amount)

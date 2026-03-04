@@ -78,7 +78,7 @@ def list_categories():
 @inventory_bp.route('/categories', methods=['POST'])
 @require_auth
 def create_category():
-    data = request.get_json()
+    data = request.get_json() or {}
     cat = InventoryCategory(
         name=data['name'],
         description=data.get('description'),
@@ -95,7 +95,7 @@ def create_category():
 @require_auth
 def update_category(cat_id):
     cat = InventoryCategory.query.get_or_404(cat_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     for field in ['name', 'description', 'icon', 'color']:
         if field in data:
             setattr(cat, field, data[field])
@@ -123,7 +123,7 @@ def list_suppliers():
 @inventory_bp.route('/suppliers', methods=['POST'])
 @require_auth
 def create_supplier():
-    data = request.get_json()
+    data = request.get_json() or {}
     supplier = Supplier(
         name=data['name'],
         contact_person=data.get('contact_person'),
@@ -150,7 +150,7 @@ def get_supplier(supplier_id):
 @require_auth
 def update_supplier(supplier_id):
     supplier = Supplier.query.get_or_404(supplier_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     fields = ['name', 'contact_person', 'email', 'phone', 'address',
               'website', 'payment_terms', 'lead_time_days', 'rating', 'notes']
     for field in fields:
@@ -181,8 +181,11 @@ def list_items():
     item_type = request.args.get('item_type')
     stock_status = request.args.get('stock_status')
     search = (request.args.get('search') or '')[:200] or None  # SEC: cap search length
-    page = int(request.args.get('page', 1))
-    per_page = min(int(request.args.get('per_page', 50)), 100)  # SEC: cap page size
+    try:
+        page = int(request.args.get('page', 1))
+        per_page = min(int(request.args.get('per_page', 50)), 100)  # SEC: cap page size
+    except (TypeError, ValueError):
+        return jsonify({'error': 'page and per_page must be integers'}), 400
 
     if category_id:
         q = q.filter_by(category_id=category_id)
@@ -218,7 +221,7 @@ def list_items():
 @inventory_bp.route('/items', methods=['POST'])
 @require_auth
 def create_item():
-    data = request.get_json()
+    data = request.get_json() or {}
     item = InventoryItem(
         sku=data.get('sku') or gen_sku(),
         name=data['name'],
@@ -274,7 +277,7 @@ def get_item(item_id):
 @require_auth
 def update_item(item_id):
     item = InventoryItem.query.get_or_404(item_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     fields = ['name', 'description', 'category_id', 'preferred_supplier_id',
               'unit', 'reorder_point', 'reorder_quantity', 'max_stock_level',
               'unit_cost', 'unit_price', 'warehouse_location', 'item_type',
@@ -303,8 +306,11 @@ def list_transactions():
     q = InventoryTransaction.query
     item_id = request.args.get('item_id')
     txn_type = request.args.get('transaction_type')
-    page = int(request.args.get('page', 1))
-    per_page = int(request.args.get('per_page', 50))
+    try:
+        page = int(request.args.get('page', 1))
+        per_page = int(request.args.get('per_page', 50))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'page and per_page must be integers'}), 400
 
     if item_id:
         q = q.filter_by(item_id=item_id)
@@ -328,7 +334,7 @@ def list_transactions():
 def adjust_stock(item_id):
     """General stock adjustment endpoint"""
     item = InventoryItem.query.get_or_404(item_id)
-    data = request.get_json()
+    data = request.get_json() or {}
 
     txn_type = data.get('transaction_type', 'adjustment')
     try:
@@ -381,7 +387,7 @@ def list_purchase_orders():
 @inventory_bp.route('/purchase-orders', methods=['POST'])
 @require_auth
 def create_purchase_order():
-    data = request.get_json()
+    data = request.get_json() or {}
     po = PurchaseOrder(
         po_number=gen_po_number(),
         supplier_id=data['supplier_id'],
@@ -425,7 +431,7 @@ def get_purchase_order(po_id):
 @require_auth
 def update_po_status(po_id):
     po = PurchaseOrder.query.get_or_404(po_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     po.status = data['status']
     if data['status'] == 'approved':
         po.approved_by = data.get('approved_by')
@@ -440,7 +446,7 @@ def update_po_status(po_id):
 def receive_purchase_order(po_id):
     """Mark items as received and update inventory"""
     po = PurchaseOrder.query.get_or_404(po_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     receipts = data.get('receipts', [])  # [{line_id, quantity_received}]
 
     fully_received = True
@@ -494,7 +500,7 @@ def list_stocktakes():
 @inventory_bp.route('/stocktakes', methods=['POST'])
 @require_auth
 def create_stocktake():
-    data = request.get_json()
+    data = request.get_json() or {}
     session = StocktakeSession(
         session_number=gen_st_number(),
         name=data.get('name', f'Stocktake {datetime.utcnow().strftime("%b %d %Y")}'),
@@ -538,7 +544,7 @@ def get_stocktake(session_id):
 def update_count(session_id):
     """Update counted quantities"""
     session = StocktakeSession.query.get_or_404(session_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     counts = data.get('counts', [])  # [{line_id, counted_quantity}]
 
     for count in counts:
@@ -557,7 +563,7 @@ def update_count(session_id):
 def finalize_stocktake(session_id):
     """Apply variances to inventory"""
     session = StocktakeSession.query.get_or_404(session_id)
-    data = request.get_json()
+    data = request.get_json() or {}
     adjustments_made = 0
 
     for line in session.lines:
