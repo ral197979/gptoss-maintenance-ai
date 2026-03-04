@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Building2, Mail, ArrowLeft, CheckCircle, AlertTriangle, RefreshCw } from 'lucide-react';
 import api from '../../api/client';
 
 export default function ForgotPasswordPage() {
+  useEffect(() => { document.title = 'Forgot Password — FacilityHub Pro'; }, []);
   const [email,   setEmail]   = useState('');
   const [status,  setStatus]  = useState('idle');  // idle | loading | sent | error
   const [error,   setError]   = useState('');
@@ -118,7 +119,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         <p className="text-center text-xs text-slate-500 mt-4">
-          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.45.0'} Enterprise · Reset links expire after 1 hour
+          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.46.0'} Enterprise · Reset links expire after 1 hour
         </p>
       </div>
     </div>

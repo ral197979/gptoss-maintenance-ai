@@ -8,6 +8,7 @@ export default function LoginPage() {
   const { isAuthenticated, loginWithTokens } = useAuthStore();
   const navigate  = useNavigate();
   const location  = useLocation();
+  useEffect(() => { document.title = 'Sign In — FacilityHub Pro'; }, []);
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -127,7 +128,7 @@ export default function LoginPage() {
             <button type="button" onClick={() => { setMfaStep(false); setError(''); setMfaToken(''); setTotpCode(''); }} className="w-full text-sm text-slate-400 hover:text-slate-300">← Back to login</button>
           </form>
         )}
-        <p className="text-center text-xs text-slate-500 mt-4">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.45.0'} Enterprise · Session timeout: 30 min</p>
+        <p className="text-center text-xs text-slate-500 mt-4">v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.46.0'} Enterprise · Session timeout: 30 min</p>
       </div>
     </div>
   );

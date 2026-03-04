@@ -1,26 +1,28 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.45.0
+# BUILD_REPORT.md — FacilityHub Pro v2.46.0
 
 ## Summary
 
-Seventh iteration: added express-validator input validation to extended.js POST routes (warranties, leases, capital projects) preventing negative financial values, and added centralized document title management for screen reader accessibility.
+Eighth iteration: added `document.title` to all auth pages and 404 page (outside AppShell), and fixed missing `aria-label` attributes on NotificationsPage buttons.
 
 ---
 
 ## What Changed
 
-### Security — Backend Input Validation (extended.js)
-
-| Change | Route |
-|--------|-------|
-| **Warranties POST** — `asset_id` and `end_date` required, `cost` >= 0, `type`/`coverage` length-capped | `POST /api/warranties` |
-| **Leases POST** — `tenant` required (max 200), `end_date` required, `monthly_rent` >= 0, `sqft` >= 0, `notes`/`escalation` length-capped | `POST /api/leases` |
-| **Capital POST** — `name` required (max 200), `budget` >= 0, `priority` enum, `risk_level` enum, `description`/`category` length-capped | `POST /api/capital` |
-
-### Accessibility — Document Titles
+### Accessibility — Document Titles (Auth Pages)
 
 | Change | File |
 |--------|------|
-| **Dynamic `document.title`** — AppShell sets page title based on current route using NAV array labels (e.g. "Assets — FacilityHub Pro"). Browser tabs and screen readers announce the active page. | `AppShell.jsx` |
+| **LoginPage** — `document.title = 'Sign In — FacilityHub Pro'` | `LoginPage.jsx` |
+| **ForgotPasswordPage** — `document.title = 'Forgot Password — FacilityHub Pro'` | `ForgotPasswordPage.jsx` |
+| **ResetPasswordPage** — `document.title = 'Reset Password — FacilityHub Pro'` | `ResetPasswordPage.jsx` |
+| **NotFound (404)** — `document.title = 'Page Not Found — FacilityHub Pro'` | `NotFound.jsx` |
+
+### Accessibility — Missing Aria Labels
+
+| Change | File |
+|--------|------|
+| **Search clear button** — Added `aria-label="Clear search"` | `NotificationsPage.jsx` |
+| **Refresh button** — Added `aria-label="Refresh notifications"` | `NotificationsPage.jsx` |
 
 ---
 
@@ -28,7 +30,7 @@ Seventh iteration: added express-validator input validation to extended.js POST 
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (6.02s, zero errors) |
+| Frontend build | Pass (4.66s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

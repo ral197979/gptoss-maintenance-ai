@@ -24,6 +24,7 @@ const STRENGTH_COLORS = {
 };
 
 export default function ResetPasswordPage() {
+  useEffect(() => { document.title = 'Reset Password — FacilityHub Pro'; }, []);
   const [params]   = useSearchParams();
   const navigate   = useNavigate();
   const token      = params.get('token') || '';
@@ -255,7 +256,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <p className="text-center text-xs text-slate-500 mt-4">
-          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.45.0'} Enterprise · Links expire after 1 hour and are single-use
+          v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.46.0'} Enterprise · Links expire after 1 hour and are single-use
         </p>
       </div>
     </div>

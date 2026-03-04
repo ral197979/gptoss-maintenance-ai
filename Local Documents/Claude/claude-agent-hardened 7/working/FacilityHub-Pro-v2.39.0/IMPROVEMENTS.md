@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.45.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.46.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -50,10 +50,14 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **21. Document title management** — AppShell now sets `document.title` based on current route using NAV array labels. Browser tabs and screen readers announce the current page (e.g. "Assets — FacilityHub Pro"). *(v2.45.0)*
 
+- [x] **22. Auth page document titles** — Added `document.title` to LoginPage ("Sign In"), ForgotPasswordPage ("Forgot Password"), ResetPasswordPage ("Reset Password"), and NotFound ("Page Not Found"). These pages are outside AppShell and were missing browser tab titles. *(v2.46.0)*
+
+- [x] **23. Notifications page accessibility** — Added `aria-label="Clear search"` to search clear button and `aria-label="Refresh notifications"` to refresh button. Missed in v2.44.0 sweep. *(v2.46.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **22. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **24. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **23. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **25. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **24. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **26. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]

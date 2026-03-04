@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 export default function NotFound() {
   const navigate = useNavigate();
+  useEffect(() => { document.title = 'Page Not Found — FacilityHub Pro'; }, []);
   return (
     <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-slate-950">
       <div className="text-center">

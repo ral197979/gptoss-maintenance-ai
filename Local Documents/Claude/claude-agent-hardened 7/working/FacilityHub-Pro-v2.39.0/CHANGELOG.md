@@ -1,3 +1,12 @@
+## [2.46.0] — 2026-03-04 — Auth Page Titles & Accessibility Fixes
+
+### Accessibility
+
+- **Auth page document titles** — Added `document.title` to LoginPage ("Sign In — FacilityHub Pro"), ForgotPasswordPage ("Forgot Password — FacilityHub Pro"), ResetPasswordPage ("Reset Password — FacilityHub Pro"), and NotFound ("Page Not Found — FacilityHub Pro"). These pages are outside AppShell and were the only pages without browser tab titles.
+- **Notifications page aria-labels** — Added `aria-label="Clear search"` to search clear button and `aria-label="Refresh notifications"` to icon-only refresh button. Missed in the v2.44.0 accessibility sweep.
+
+---
+
 ## [2.45.0] — 2026-03-04 — Extended Routes Validation & Page Titles
 
 ### Security
