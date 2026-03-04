@@ -1,17 +1,15 @@
 {
   "status": "done",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "S-15: Fixed analytics.js XSS — all innerHTML assignments now escaped with h()",
-    "S-16: Added input length caps to push.py send/broadcast (title 200, body 1000, url 500)",
-    "S-17: Added GPS coordinate validation to dispatch.py presence (type + range check)",
-    "Fixed paymongo.py float ValueError — wrapped sr.price conversion in try/except",
-    "Fixed two_factor.py silent error — recovery codes parse failure now logged",
-    "56 improvements done, 5 deferred"
+    "S-18: Fixed reviews.py — 9 routes had broken current_user param causing TypeError on every call",
+    "S-19: Fixed swiftfix-premium.js XSS — innerHTML with unescaped service/provider/message data",
+    "S-20: Fixed oauth.py /unlink — replaced manual JWT parsing with canonical @require_auth",
+    "59 improvements done, 5 deferred"
   ]
 }

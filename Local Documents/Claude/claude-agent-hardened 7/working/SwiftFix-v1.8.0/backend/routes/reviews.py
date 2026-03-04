@@ -172,7 +172,7 @@ def _try_get_image_dimensions(file_path: str):
 
 @reviews_bp.route('/submit', methods=['POST'])
 @require_auth
-def submit_review(current_user):
+def submit_review():
     """Submit a review for a completed service"""
     try:
         data = request.get_json()
@@ -213,7 +213,7 @@ def submit_review(current_user):
         service_req = ServiceRequest.query.get(data['service_request_id'])
         if not service_req:
             return jsonify({'error': 'Service request not found'}), 404
-        if service_req.user_id != current_user.id:
+        if service_req.user_id != _current_user_for_route().id:
             return jsonify({'error': 'Not authorized to review this service'}), 403
         if service_req.status != 'completed':
             return jsonify({'error': 'Can only review completed services'}), 400
@@ -223,7 +223,7 @@ def submit_review(current_user):
             return jsonify({'error': 'Already reviewed this service'}), 409
 
         review = Review(
-            user_id=current_user.id,
+            user_id=_current_user_for_route().id,
             provider_id=service_req.provider_id,
             service_request_id=service_req.id,
             rating=data['rating'],
@@ -331,7 +331,7 @@ def get_review(review_id):
 
 @reviews_bp.route('/<int:review_id>/helpful', methods=['POST'])
 @require_auth
-def mark_helpful(current_user, review_id):
+def mark_helpful(review_id):
     try:
         review = Review.query.get(review_id)
         if not review:
@@ -346,12 +346,12 @@ def mark_helpful(current_user, review_id):
 
 @reviews_bp.route('/<int:review_id>/update', methods=['PUT'])
 @require_auth
-def update_review(current_user, review_id):
+def update_review(review_id):
     try:
         review = Review.query.get(review_id)
         if not review:
             return jsonify({'error': 'Review not found'}), 404
-        if review.user_id != current_user.id:
+        if review.user_id != _current_user_for_route().id:
             return jsonify({'error': 'Not authorized'}), 403
 
         data = request.get_json()
@@ -379,20 +379,20 @@ def update_review(current_user, review_id):
 
 @reviews_bp.route('/my-reviews', methods=['GET'])
 @require_auth
-def get_my_reviews(current_user):
-    reviews = Review.query.filter_by(user_id=current_user.id)\
+def get_my_reviews():
+    reviews = Review.query.filter_by(user_id=_current_user_for_route().id)\
         .order_by(desc(Review.created_at)).all()
     return jsonify({'reviews': [r.to_dict() for r in reviews]}), 200
 
 
 @reviews_bp.route('/pending', methods=['GET'])
 @require_auth
-def get_pending_reviews(current_user):
+def get_pending_reviews():
     try:
         completed = ServiceRequest.query.filter_by(
-            user_id=current_user.id, status='completed').all()
+            user_id=_current_user_for_route().id, status='completed').all()
         reviewed_ids = {r.service_request_id for r in
-                        Review.query.filter_by(user_id=current_user.id).all()}
+                        Review.query.filter_by(user_id=_current_user_for_route().id).all()}
         pending = [r for r in completed if r.id not in reviewed_ids]
         return jsonify({'pending_reviews': [r.to_dict() for r in pending]}), 200
     except Exception:
@@ -435,7 +435,7 @@ def respond_to_review(review_id):
 
 @reviews_bp.route('/<int:review_id>/photos', methods=['POST'])
 @require_auth
-def upload_review_photos(current_user, review_id):
+def upload_review_photos(review_id):
     """
     Upload 1–5 photos to an existing review.
 
@@ -455,7 +455,7 @@ def upload_review_photos(current_user, review_id):
         review = Review.query.get(review_id)
         if not review:
             return jsonify({'error': 'Review not found'}), 404
-        if review.user_id != current_user.id:
+        if review.user_id != _current_user_for_route().id:
             return jsonify({'error': 'Not authorized — only the reviewer can add photos'}), 403
 
         existing_count = ReviewPhoto.query.filter_by(review_id=review_id).count()
@@ -509,7 +509,7 @@ def upload_review_photos(current_user, review_id):
 
             photo = ReviewPhoto(
                 review_id=review_id,
-                user_id=current_user.id,
+                user_id=_current_user_for_route().id,
                 filename=file_info['unique_filename'],
                 original_filename=file_info['filename'],
                 file_path=file_path,
@@ -545,7 +545,7 @@ def upload_review_photos(current_user, review_id):
 
 @reviews_bp.route('/<int:review_id>/photos/<int:photo_id>', methods=['DELETE'])
 @require_auth
-def delete_review_photo(current_user, review_id, photo_id):
+def delete_review_photo(review_id, photo_id):
     """
     Delete a specific photo from a review.
     Only the review author can delete their photos.
@@ -556,7 +556,7 @@ def delete_review_photo(current_user, review_id, photo_id):
             return jsonify({'error': 'Photo not found'}), 404
 
         review = Review.query.get(review_id)
-        if not review or review.user_id != current_user.id:
+        if not review or review.user_id != _current_user_for_route().id:
             return jsonify({'error': 'Not authorized'}), 403
 
         # Delete physical file
@@ -587,7 +587,7 @@ def delete_review_photo(current_user, review_id, photo_id):
 
 @reviews_bp.route('/<int:review_id>/photos/<int:photo_id>/caption', methods=['PATCH'])
 @require_auth
-def update_photo_caption(current_user, review_id, photo_id):
+def update_photo_caption(review_id, photo_id):
     """Update the caption on a review photo."""
     try:
         photo = ReviewPhoto.query.filter_by(id=photo_id, review_id=review_id).first()
@@ -595,7 +595,7 @@ def update_photo_caption(current_user, review_id, photo_id):
             return jsonify({'error': 'Photo not found'}), 404
 
         review = Review.query.get(review_id)
-        if not review or review.user_id != current_user.id:
+        if not review or review.user_id != _current_user_for_route().id:
             return jsonify({'error': 'Not authorized'}), 403
 
         data = request.get_json() or {}
@@ -614,14 +614,14 @@ def update_photo_caption(current_user, review_id, photo_id):
 
 @reviews_bp.route('/<int:review_id>/photos/reorder', methods=['PUT'])
 @require_auth
-def reorder_review_photos(current_user, review_id):
+def reorder_review_photos(review_id):
     """
     Reorder photos on a review.
     Body: { "photo_ids": [id1, id2, id3] }  — array in desired display order.
     """
     try:
         review = Review.query.get(review_id)
-        if not review or review.user_id != current_user.id:
+        if not review or review.user_id != _current_user_for_route().id:
             return jsonify({'error': 'Not authorized'}), 403
 
         data = request.get_json() or {}

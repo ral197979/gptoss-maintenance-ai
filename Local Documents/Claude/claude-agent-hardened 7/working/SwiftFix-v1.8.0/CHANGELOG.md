@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0] — 2026-03-04
+
+### Security
+- **S-18:** Fixed `reviews.py` broken auth pattern — all 9 route functions (`submit_review`, `mark_helpful`, `update_review`, `get_my_reviews`, `get_pending_reviews`, `upload_review_photos`, `delete_review_photo`, `update_photo_caption`, `reorder_review_photos`) accepted `current_user` parameter that `@require_auth` never passes. Every call crashed with TypeError. Replaced with `_current_user_for_route()`.
+- **S-19:** Fixed XSS in `swiftfix-premium.js` — service names, provider names, message previews, and prices interpolated into innerHTML without escaping. Added `h()` escape function and wrapped all interpolated values.
+- **S-20:** Replaced manual JWT parsing in `oauth.py` `/unlink` with canonical `@require_auth` decorator. Previous code manually extracted Bearer token and called `decode_token()` — bypassing middleware's rate limiting, logging, and error handling.
+
 ## [1.13.0] — 2026-03-04
 
 ### Security

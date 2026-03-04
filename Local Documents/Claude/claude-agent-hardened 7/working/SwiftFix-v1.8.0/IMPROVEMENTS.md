@@ -56,8 +56,11 @@
 ## [DONE] 54. Fix dispatch.py GPS coordinate validation — lat/lng stored without type check or range validation; now validates float() conversion and -90..90 / -180..180 range
 ## [DONE] 55. Fix paymongo.py unhandled float ValueError — sr.total_price/sr.price float() conversion could raise on malformed data; now wrapped in try/except
 ## [DONE] 56. Fix two_factor.py silent JSON parse error — recovery codes parse failure was silently ignored; now logs warning for debugging
-## [DEFERRED] 57. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 58. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 59. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 60. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 61. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 57. Fix reviews.py broken current_user param pattern — 9 route functions accepted current_user param that @require_auth never passes (same bug as notifications_enhanced.py and features.py)
+## [DONE] 58. Fix swiftfix-premium.js XSS — innerHTML interpolated service names, provider names, message previews without escaping; added h() function and wrapped all values
+## [DONE] 59. Fix oauth.py /unlink manual JWT parsing — replaced 15 lines of hand-rolled token decode with canonical @require_auth + g.user_id
+## [DEFERRED] 60. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 61. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 62. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 63. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 64. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
