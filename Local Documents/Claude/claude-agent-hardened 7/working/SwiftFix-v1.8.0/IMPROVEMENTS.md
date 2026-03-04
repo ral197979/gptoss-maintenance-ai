@@ -145,8 +145,13 @@
 ## [DONE] 143. Fix ValidationError(str(e)) info leakage — auth.py (4), services.py (5), assets.py (6), ads.py (2) replaced with generic messages
 ## [DONE] 144. Fix paymongo.py details:resp leakage — 3 endpoints returned raw PayMongo API error body to clients, now removed
 ## [DONE] 145. Fix calendar.py _cal_request helper — str(exc) returned in error dict potentially forwarded to clients, replaced with generic message
-## [DEFERRED] 146. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
-## [DEFERRED] 147. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 148. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 149. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 150. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 146. Fix owner-kpi.js critical duplicate content — entire file duplicated (lines 388-769 = lines 1-386), causing const redeclaration SyntaxError that crashed KPI dashboard
+## [DONE] 147. Fix owner-kpi.js XSS — r.status, health status values, d.date injected into innerHTML without h() escape
+## [DONE] 148. Fix customer-dashboard.js XSS — b.service_type injected raw into onclick URL attributes (2 instances), now uses encodeURIComponent()
+## [DONE] 149. Fix index.js XSS — s.icon (3 instances), s.subcategory/s.category (4 instances) injected into innerHTML without h() escape
+## [DONE] 150. Fix config.py DesktopConfig hardcoded fallback secret key — replaced with os.urandom(32).hex() for safe random generation
+## [DEFERRED] 151. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance
+## [DEFERRED] 152. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 153. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 154. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 155. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

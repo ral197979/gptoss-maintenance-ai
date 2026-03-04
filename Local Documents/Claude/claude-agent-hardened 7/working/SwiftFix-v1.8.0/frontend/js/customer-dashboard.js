@@ -212,7 +212,7 @@ function renderBookingCard(b) {
   if (isDone && !b.rating) {
     actions.push(`<button class="flex-1 h-10 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 flex items-center justify-center gap-1.5 hover:border-primary hover:text-primary transition-colors" onclick="openRating(${b.id},'${esc(b.service_type)}')">
       <span class="material-symbols-outlined text-base">star</span>Rate</button>`);
-    actions.push(`<button class="flex-1 h-10 bg-primary text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 shadow-sm" onclick="window.location.href='/booking.html?service=${b.service_type}'">
+    actions.push(`<button class="flex-1 h-10 bg-primary text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 shadow-sm" onclick="window.location.href='/booking.html?service=${encodeURIComponent(b.service_type||'')}">
       <span class="material-symbols-outlined text-base">replay</span>Book Again</button>`);
     actions.push(`<button class="flex-1 h-10 border border-red-200 rounded-lg text-sm font-semibold text-red-500 flex items-center justify-center gap-1.5 hover:bg-red-50 transition-colors" onclick="openDispute(${b.id})">
       <span class="material-symbols-outlined text-base">flag</span>Dispute</button>`);
@@ -220,7 +220,7 @@ function renderBookingCard(b) {
   if (isDone && b.rating) {
     actions.push(`<button class="flex-1 h-10 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 flex items-center justify-center gap-1.5 hover:border-primary hover:text-primary transition-colors" onclick="calSyncBooking(${b.id})">
       <span class="material-symbols-outlined text-base">calendar_month</span>Calendar</button>`);
-    actions.push(`<button class="flex-1 h-10 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 flex items-center justify-center gap-1.5 hover:border-primary hover:text-primary transition-colors" onclick="window.location.href='/booking.html?service=${b.service_type}'">
+    actions.push(`<button class="flex-1 h-10 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 flex items-center justify-center gap-1.5 hover:border-primary hover:text-primary transition-colors" onclick="window.location.href='/booking.html?service=${encodeURIComponent(b.service_type||'')}">
       <span class="material-symbols-outlined text-base">replay</span>Book Again</button>`);
   }
 

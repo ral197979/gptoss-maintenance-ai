@@ -1,37 +1,24 @@
-# SwiftFix v1.27.0 — Build Report
+# SwiftFix v1.28.0 — Build Report
 
 ## Summary
 
-Fixed a critical NameError crash, added missing auth decorators, eliminated XSS vulnerabilities, added required field validation, and completed a second pass of str(e)/ValidationError info leakage cleanup across 13 files (12 Python + 1 JS).
+Fixed a critical file duplication that crashed the KPI dashboard, eliminated 12 XSS vulnerabilities across 3 frontend files, and removed a hardcoded secret key fallback in the desktop configuration.
 
 ## Changes
 
 ### Critical Fix
-- **providers_enhanced.py** — `get_provider_profile()` referenced undefined `current_provider` variable, causing NameError on every request. Added `_get_current_provider()` call.
+- **owner-kpi.js** — The entire file content was duplicated (lines 388-769 = lines 1-386). The `const S` redeclaration caused an uncaught SyntaxError that prevented the owner KPI dashboard script from executing at all. Removed the duplicate content (383 lines deleted).
 
-### Security — Missing Auth (2 fixes)
-- **providers_enhanced.py** — `stripe_connect_onboard()` and `stripe_connect_status()` had no `@require_auth` decorator despite accessing `g.user_id`.
+### Security — XSS (12 fixes across 3 files)
+- **owner-kpi.js** — `r.status` in activity table, `d.date` in revenue chart tooltip, health status values in system health display — all now escaped with `h()`
+- **customer-dashboard.js** — `b.service_type` injected raw into 2 onclick URL attributes. Now uses `encodeURIComponent()` for proper URL-context escaping
+- **index.js** — `s.icon` (3 instances in grid/list/search views), `s.subcategory`/`s.category` (4 instances) — all now escaped with `h()`
 
-### Security — XSS (3 fixes)
-- **provider-dashboard.js** — `customer_name` and `location` injected into innerHTML without `h()` escape. `customer_phone` injected raw into onclick attribute string.
-
-### Security — Info Leakage (21 fixes)
-- **auth.py** — 4 `ValidationError(f'...{str(e)}')` → generic messages
-- **services.py** — 5 `ValidationError(f'...{str(e)}')` → generic messages
-- **assets.py** — 6 `ValidationError(f'...{str(e)}')` → generic messages
-- **ads.py** — 2 `ValidationError(f'...{str(e)}')` → generic messages
-- **paymongo.py** — 3 `details: resp` responses removed (raw PayMongo API error body)
-- **calendar.py** — `_cal_request()` helper `str(exc)` → generic message
-- **errors.py** — Global `ValueError` handler `str(error)` → `'Invalid input value'`
-
-### Input Validation (6 fixes)
-- **admin.py** — Required field guards on promo code (3 fields) and notification (2 fields) endpoints
-- **dispatch.py** — `float()` wraps on `base_fare` and `urgency_multiplier` in create_trip
-- **reviews.py** — `int()` wraps on page/per_page pagination params
-- **monetization.py** — `service_amount` required field check + Decimal validation; `track_featured_listing` missing rollback added
+### Security — Hardcoded Secret
+- **config.py** — `DesktopConfig.SECRET_KEY` had a known hardcoded fallback (`'desktop-secret-key-change-in-production'`). Replaced with `os.urandom(32).hex()` to generate a random key when env var is unset.
 
 ## Verification
 
-- All 12 Python files pass `py_compile`
+- config.py passes `py_compile`
 - No new dependencies introduced
-- 145 improvements done, 5 deferred
+- 150 improvements done, 5 deferred

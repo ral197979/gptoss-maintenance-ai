@@ -203,22 +203,22 @@ function renderServicesGrid(all) {
     el.innerHTML = `<div class="grid grid-cols-2 gap-3">${services.map(s => `
       <div class="bg-white rounded-lg border border-slate-100 shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onclick="openService('${h(s.id)}')">
         <div class="h-20 bg-slate-50 flex items-center justify-center relative">
-          <span class="material-symbols-outlined text-slate-300" style="font-size:32px">${s.icon}</span>
+          <span class="material-symbols-outlined text-slate-300" style="font-size:32px">${h(s.icon)}</span>
           ${s.category === 'personal' ? '<span class="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 bg-primary text-white rounded font-bold">New</span>' : ''}
         </div>
         <div class="p-3">
           <div class="font-semibold text-sm mb-0.5 truncate">${h(s.name)}</div>
           <div class="text-primary font-semibold text-xs mb-0.5">${sfFmt(priceLabel(s))}</div>
-          <div class="text-[10px] text-slate-400">${capFirst(s.subcategory || s.category)}</div>
+          <div class="text-[10px] text-slate-400">${h(capFirst(s.subcategory || s.category))}</div>
         </div>
       </div>`).join('')}</div>`;
   } else {
     el.innerHTML = `<div class="space-y-2">${services.map(s => `
       <div class="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-100 shadow-sm cursor-pointer hover:shadow-md transition-shadow" onclick="openService('${h(s.id)}')">
-        <div class="size-12 bg-slate-50 rounded-lg flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-slate-400" style="font-size:24px">${s.icon}</span></div>
+        <div class="size-12 bg-slate-50 rounded-lg flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-slate-400" style="font-size:24px">${h(s.icon)}</span></div>
         <div class="flex-1 min-w-0">
           <div class="font-semibold text-sm truncate">${h(s.name)}</div>
-          <div class="text-xs text-slate-400">${capFirst(s.subcategory || s.category)}</div>
+          <div class="text-xs text-slate-400">${h(capFirst(s.subcategory || s.category))}</div>
         </div>
         <div class="text-primary font-semibold text-sm whitespace-nowrap">${sfFmt(priceLabel(s))}</div>
       </div>`).join('')}</div>`;
@@ -327,10 +327,10 @@ function showSearchResults(results) {
   } else {
     el.innerHTML = results.slice(0,8).map(s => `
       <div class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 cursor-pointer transition-colors border-b border-slate-100 last:border-0" onmousedown="openService('${h(s.id)}')">
-        <div class="size-10 bg-slate-100 rounded-lg flex items-center justify-center text-xl flex-shrink-0">${s.icon}</div>
+        <div class="size-10 bg-slate-100 rounded-lg flex items-center justify-center text-xl flex-shrink-0">${h(s.icon)}</div>
         <div class="flex-1 min-w-0">
           <div class="font-semibold text-sm truncate">${h(s.name)}</div>
-          <div class="text-xs text-slate-400">${capFirst(s.category)}${s.subcategory ? ' › '+capFirst(s.subcategory) : ''}</div>
+          <div class="text-xs text-slate-400">${h(capFirst(s.category))}${s.subcategory ? ' › '+h(capFirst(s.subcategory)) : ''}</div>
         </div>
         <div class="text-primary font-bold text-sm whitespace-nowrap">${sfFmt(priceLabel(s))}</div>
       </div>`).join('');

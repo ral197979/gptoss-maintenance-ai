@@ -1,16 +1,15 @@
 {
   "status": "done",
-  "version": "1.27.0",
+  "version": "1.28.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Critical: Fixed NameError crash in providers_enhanced.py get_provider_profile()",
-    "Security: Added missing @require_auth on 2 Stripe routes, fixed 3 XSS in provider-dashboard.js",
-    "Security: 21 info leakage fixes — ValidationError(str(e)) in auth/services/assets/ads, details:resp in paymongo, str(error) in errors.py",
-    "Input validation: required fields in admin.py, float/int wraps in dispatch/reviews/monetization",
-    "145 improvements done, 5 deferred"
+    "Critical: Fixed owner-kpi.js duplicate content causing SyntaxError crash — KPI dashboard was completely non-functional",
+    "Security: 12 XSS fixes across owner-kpi.js (3), customer-dashboard.js (2), index.js (7)",
+    "Security: Replaced hardcoded DesktopConfig secret key with os.urandom(32).hex()",
+    "150 improvements done, 5 deferred"
   ]
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.28.0] — 2026-03-04
+
+### Critical
+- **owner-kpi.js** — Removed duplicate file content (lines 388-769 were exact copy of 1-386) — `const` redeclaration caused SyntaxError that completely crashed the KPI dashboard
+
+### Security
+- **owner-kpi.js** — XSS: `r.status`, health status values, `d.date` now escaped with `h()` before innerHTML injection
+- **customer-dashboard.js** — XSS: `b.service_type` in 2 onclick URL attributes now uses `encodeURIComponent()` instead of raw injection
+- **index.js** — XSS: `s.icon` (3), `s.subcategory`/`s.category` (4) now escaped with `h()` before innerHTML injection
+- **config.py** — Replaced hardcoded `'desktop-secret-key-change-in-production'` fallback with `os.urandom(32).hex()` for safe random generation
+
 ## [1.27.0] — 2026-03-04
 
 ### Critical
