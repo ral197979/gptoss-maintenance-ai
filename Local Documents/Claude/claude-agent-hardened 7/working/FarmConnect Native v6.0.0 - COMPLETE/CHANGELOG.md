@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.21.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Error logging completeness (30 calls)** - Added error object to all 30 `logger.error()` calls across 8 backend files that were missing it. Stack traces now captured in all production log entries.
+- **Silent catch block logging (4 blocks)** - Added logger.warn/error to 4 catch blocks that silently swallowed errors: WebSocket auth, WebSocket bid, social-auth Facebook, auth refresh token.
+- **Currency amount validation** - Added `isNaN()` + positive-value guards on `Number(amount)` in convertCurrency and getMultipleConversions. Returns 400 on invalid amount.
+
+---
+
 ## [6.20.0] - 2026-03-04
 
 ### Security / Code Quality
@@ -662,5 +672,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.20.0
+**Current Version:** 6.21.0
 **Status:** Production Ready

@@ -254,7 +254,7 @@ class CloudStorageService {
           return await this.deleteFromLocal(keyOrPublicId);
       }
     } catch (error) {
-      logger.error('Error deleting file');
+      logger.error('Error deleting file:', error);
       return false;
     }
   }

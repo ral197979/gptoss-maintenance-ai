@@ -1,5 +1,6 @@
 import prisma from '../../lib/prisma';
 import axios from 'axios';
+import logger from '../../utils/logger';
 // import { OAuth2Client } from 'google-auth-library';
 
 export interface SocialAuthProfile {
@@ -85,6 +86,7 @@ export class SocialAuthService {
         accessToken
       };
     } catch (error) {
+      logger.error('Facebook token verification failed:', error);
       throw new Error('Invalid Facebook token');
     }
   }

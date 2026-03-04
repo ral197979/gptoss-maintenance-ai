@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import prisma from '../lib/prisma';
+import logger from '../utils/logger';
 
 interface AuthRequest extends Request {
   user?: {
@@ -195,6 +196,7 @@ export const refreshToken = async (req: Request, res: Response) => {
   try {
     decoded = jwt.verify(refreshToken, process.env.JWT_SECRET!);
   } catch (error) {
+    logger.warn('Refresh token verification failed:', error);
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired refresh token',

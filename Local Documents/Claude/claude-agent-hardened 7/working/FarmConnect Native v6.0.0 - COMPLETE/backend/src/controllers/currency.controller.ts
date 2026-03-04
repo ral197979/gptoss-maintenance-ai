@@ -48,8 +48,16 @@ export const convertCurrency = async (req: Request, res: Response) => {
       });
     }
 
+    const parsedAmount = Number(amount);
+    if (!amount || isNaN(parsedAmount) || parsedAmount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid amount',
+      });
+    }
+
     const result = await currencyService.convert(
-      Number(amount),
+      parsedAmount,
       from as string,
       to as string
     );
@@ -92,8 +100,16 @@ export const getMultipleConversions = async (req: Request, res: Response) => {
       }
     }
 
+    const parsedAmount = Number(amount);
+    if (!amount || isNaN(parsedAmount) || parsedAmount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid amount',
+      });
+    }
+
     const results = await currencyService.convertToMultiple(
-      Number(amount),
+      parsedAmount,
       from as string,
       targetCurrencies
     );

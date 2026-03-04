@@ -152,7 +152,7 @@ export class OrderController {
           Number(order.total)
         );
       } catch (emailError) {
-        logger.error('Failed to send order confirmation email');
+        logger.error('Failed to send order confirmation email:', emailError);
       }
 
       res.status(201).json({
@@ -162,7 +162,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      logger.error('Create order error');
+      logger.error('Create order error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to create order'
@@ -263,7 +263,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      logger.error('Get orders error');
+      logger.error('Get orders error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch orders'
@@ -347,7 +347,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      logger.error('Get order error');
+      logger.error('Get order error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to fetch order'
@@ -456,7 +456,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      logger.error('Update order status error');
+      logger.error('Update order status error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to update order status'
@@ -533,7 +533,7 @@ export class OrderController {
       });
 
     } catch (error) {
-      logger.error('Cancel order error');
+      logger.error('Cancel order error:', error);
       res.status(500).json({
         success: false,
         error: 'Failed to cancel order'

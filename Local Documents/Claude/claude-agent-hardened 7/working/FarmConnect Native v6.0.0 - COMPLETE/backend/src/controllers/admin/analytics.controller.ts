@@ -126,7 +126,7 @@ export class AnalyticsController {
         }
       });
     } catch (error) {
-      logger.error('Analytics error');
+      logger.error('Analytics error:', error);
       res.status(500).json({ error: 'Failed to fetch analytics' });
     }
   }
@@ -190,7 +190,7 @@ export class AnalyticsController {
         }
       });
     } catch (error) {
-      logger.error('User analytics error');
+      logger.error('User analytics error:', error);
       res.status(500).json({ error: 'Failed to fetch user analytics' });
     }
   }
@@ -263,7 +263,7 @@ export class AnalyticsController {
         }
       });
     } catch (error) {
-      logger.error('Fintech analytics error');
+      logger.error('Fintech analytics error:', error);
       res.status(500).json({ error: 'Failed to fetch fintech analytics' });
     }
   }
@@ -349,7 +349,7 @@ export class AnalyticsController {
         conversionRate
       });
     } catch (error) {
-      logger.error('Sales analytics error');
+      logger.error('Sales analytics error:', error);
       res.status(500).json({ error: 'Failed to fetch sales analytics' });
     }
   }
@@ -406,7 +406,7 @@ export class AnalyticsController {
         res.json(data);
       }
     } catch (error) {
-      logger.error('Export error');
+      logger.error('Export error:', error);
       res.status(500).json({ error: 'Failed to export data' });
     }
   }

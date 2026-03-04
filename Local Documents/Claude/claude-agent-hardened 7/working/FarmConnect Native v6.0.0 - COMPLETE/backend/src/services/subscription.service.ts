@@ -171,7 +171,7 @@ class SubscriptionService {
       try {
         await this.processRecurringOrder(recurringOrder);
       } catch (error) {
-        logger.error(`Failed to process recurring order ${recurringOrder.id}`);
+        logger.error(`Failed to process recurring order ${recurringOrder.id}:`, error);
         // Log error but continue processing other orders
         await this.handleFailedRecurringOrder(recurringOrder.id, error);
       }

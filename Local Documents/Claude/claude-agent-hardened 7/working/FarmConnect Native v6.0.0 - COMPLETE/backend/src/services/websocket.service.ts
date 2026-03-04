@@ -61,6 +61,7 @@ class WebSocketService {
         
         next();
       } catch (error) {
+        logger.warn('WebSocket auth failed:', error);
         next(new Error('Authentication error'));
       }
     });
@@ -294,6 +295,7 @@ class WebSocketService {
         });
       }
     } catch (error) {
+      logger.error('Auction bid failed:', error);
       socket.emit('auction:bid-error', { error: 'Failed to place bid' });
     }
   }

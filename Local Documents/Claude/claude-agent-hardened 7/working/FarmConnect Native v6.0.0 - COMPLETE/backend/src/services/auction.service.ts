@@ -298,7 +298,7 @@ class AuctionService {
           });
         }
       } catch (error) {
-        logger.error(`Failed to end auction ${auction.id}`);
+        logger.error(`Failed to end auction ${auction.id}:`, error);
       }
     }
   }

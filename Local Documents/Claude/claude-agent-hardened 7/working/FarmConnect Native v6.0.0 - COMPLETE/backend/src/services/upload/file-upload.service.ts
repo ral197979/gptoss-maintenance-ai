@@ -282,7 +282,7 @@ export class FileUploadService {
       try {
         await fs.unlink(filePath);
       } catch (error) {
-        logger.error('File deletion error');
+        logger.error('File deletion error:', error);
       }
     } else if (this.storageType === 's3') {
       // Delete from S3
@@ -372,7 +372,7 @@ export class FileUploadService {
         }
       }
     } catch (error) {
-      logger.error('Temp file cleanup error');
+      logger.error('Temp file cleanup error:', error);
     }
   }
 }

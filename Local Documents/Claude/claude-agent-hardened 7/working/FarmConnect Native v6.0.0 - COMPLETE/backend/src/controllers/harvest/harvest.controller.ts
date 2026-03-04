@@ -101,7 +101,7 @@ export class HarvestController {
       });
 
     } catch (error) {
-      logger.error('Create harvest error');
+      logger.error('Create harvest error:', error);
       res.status(500).json({ error: 'Failed to create harvest' });
     }
   }
@@ -135,7 +135,7 @@ export class HarvestController {
 
       res.json({ harvests });
     } catch (error) {
-      logger.error('Get harvests error');
+      logger.error('Get harvests error:', error);
       res.status(500).json({ error: 'Failed to fetch harvests' });
     }
   }
@@ -195,7 +195,7 @@ export class HarvestController {
       });
 
     } catch (error) {
-      logger.error('Get forecast error');
+      logger.error('Get forecast error:', error);
       res.status(500).json({ error: 'Failed to fetch forecast' });
     }
   }
@@ -242,7 +242,7 @@ export class HarvestController {
       });
 
     } catch (error) {
-      logger.error('Join aggregation error');
+      logger.error('Join aggregation error:', error);
       res.status(500).json({ error: 'Failed to join aggregation group' });
     }
   }
@@ -271,7 +271,7 @@ export class HarvestController {
 
       res.json({ alerts });
     } catch (error) {
-      logger.error('Get alerts error');
+      logger.error('Get alerts error:', error);
       res.status(500).json({ error: 'Failed to fetch alerts' });
     }
   }
@@ -311,7 +311,7 @@ export class HarvestController {
 
       res.json({ opportunities: validOpportunities });
     } catch (error) {
-      logger.error('Get opportunities error');
+      logger.error('Get opportunities error:', error);
       res.status(500).json({ error: 'Failed to fetch opportunities' });
     }
   }
@@ -350,7 +350,7 @@ export class HarvestController {
 
       res.json({ harvest: updated });
     } catch (error) {
-      logger.error('Update status error');
+      logger.error('Update status error:', error);
       res.status(500).json({ error: 'Failed to update harvest status' });
     }
   }

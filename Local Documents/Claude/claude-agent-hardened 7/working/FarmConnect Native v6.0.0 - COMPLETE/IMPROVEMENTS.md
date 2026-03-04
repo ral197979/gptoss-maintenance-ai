@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.20.0
+# IMPROVEMENTS.md - FarmConnect Native v6.21.0
 
 Ranked by impact, descending.
 
@@ -123,6 +123,9 @@ Ranked by impact, descending.
 - [x] **Backend: product controller input validation** - Added `isNaN()` + positive-value guards on `price`/`stock` in create and update product endpoints. Added safe `isNaN` filter on `minPrice`/`maxPrice` query params. Added error object to all 6 `logger.error()` calls.
 - [x] **Backend: harvest controller quantity validation** - Added `isNaN()` + positive-value guard on `parseFloat(quantity)` in create harvest endpoint.
 - [x] **Backend: fintech loan payment + insurance purchase validation** - Added `isNaN()` guards on `amount` in makeLoanPayment and `farmSize`/`coverageAmount`/`premium` in purchaseInsurance.
+- [x] **Backend: logger.error error object passthrough (30 calls)** - Added error object as second argument to all 30 `logger.error()` calls that were missing it across order.controller.ts (6), harvest.controller.ts (7), analytics.controller.ts (5), two-factor.controller.ts (6), auction.service.ts (1), subscription.service.ts (1), file-upload.service.ts (2), cloud-storage.service.ts (1), gcash.service.ts (1). Stack traces now captured in all production logs.
+- [x] **Backend: silent catch block logging (4 catches)** - Added logger.warn/error to 4 silent catch blocks: websocket.service.ts auth (logger.warn), websocket.service.ts bid (logger.error), social-auth.service.ts Facebook token (logger.error), auth.controller.ts refresh token (logger.warn).
+- [x] **Backend: currency amount validation** - Added `isNaN()` + positive-value guards on `Number(amount)` in convertCurrency and getMultipleConversions endpoints. Returns 400 on invalid amount.
 
 ## Pending
 

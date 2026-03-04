@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.20.0",
+  "version": "6.21.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,11 +8,10 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Eliminated all duplicate PrismaClient instances (5 more files: kyc, notification, social-auth, two-factor, analytics)",
-    "Fixed 9 bare catch blocks with error logging (upload 5, currency 4)",
-    "Added JWT failure logging to auth middleware",
-    "Added isNaN input validation on product price/stock, harvest quantity, fintech loan payment and insurance purchase",
-    "Added error object to 10 logger.error calls (product 6, currency 4)",
-    "127 total improvements completed across 20 releases"
+    "Added error object to 30 logger.error calls across 8 files for stack trace capture",
+    "Fixed 4 silent catch blocks with logger.warn/error (websocket x2, social-auth, auth refresh)",
+    "Added isNaN currency amount validation on convert and multi-convert endpoints",
+    "Added logger import to auth.controller.ts and social-auth.service.ts",
+    "130 total improvements completed across 21 releases"
   ]
 }
