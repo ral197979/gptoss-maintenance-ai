@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.46.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.47.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -54,10 +54,12 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **23. Notifications page accessibility** — Added `aria-label="Clear search"` to search clear button and `aria-label="Refresh notifications"` to refresh button. Missed in v2.44.0 sweep. *(v2.46.0)*
 
+- [x] **24. Filter dropdown accessibility** — Added `aria-label` to all ~28 filter `<select>` elements across 13 pages (Assets, WorkOrders, ServiceRequests, CapitalPlan, Compliance, IoT, Inventory, Vendors, Keys, Leases, Procurement, Calendar, Analytics). Screen readers now announce each filter's purpose (e.g. "Filter by status", "Filter by building"). *(v2.47.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **24. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **25. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **25. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **26. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **26. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **27. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]

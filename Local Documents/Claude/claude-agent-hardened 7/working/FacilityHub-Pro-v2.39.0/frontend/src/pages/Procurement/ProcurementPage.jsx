@@ -446,7 +446,7 @@ export default function ProcurementPage() {
               className="pl-9 pr-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"/>
             {search && <button onClick={()=>setSearch('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2"><X className="w-3.5 h-3.5 text-gray-400"/></button>}
           </div>
-          <select value={vendor} onChange={e=>setVendor(e.target.value)}
+          <select value={vendor} onChange={e=>setVendor(e.target.value)} aria-label="Filter by vendor"
             className="px-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-800 dark:text-white">
             <option value="">All Vendors</option>
             {vendors.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}

@@ -1,16 +1,16 @@
 {
   "status": "done",
-  "version": "2.46.0",
+  "version": "2.47.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 4.66s, zero errors",
+    "Frontend build: 4.71s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Accessibility: document.title added to LoginPage, ForgotPasswordPage, ResetPasswordPage, NotFound",
-    "Accessibility: aria-label added to NotificationsPage search clear and refresh buttons"
+    "Accessibility: aria-label added to ~28 filter selects across 13 pages",
+    "PMSchedulesPage already had aria-label — no change needed"
   ]
 }

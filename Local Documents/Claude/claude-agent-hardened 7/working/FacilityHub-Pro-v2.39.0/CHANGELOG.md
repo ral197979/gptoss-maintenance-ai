@@ -1,3 +1,11 @@
+## [2.47.0] — 2026-03-04 — Filter Dropdown Accessibility
+
+### Accessibility
+
+- **Filter select `aria-label`** — Added `aria-label` to all ~28 filter `<select>` elements across 13 pages (Assets, WorkOrders, ServiceRequests, CapitalPlan, Compliance, IoT, Inventory, Vendors, Keys, Leases, Procurement, Calendar, Analytics). Screen readers now announce each dropdown's purpose (e.g. "Filter by status", "Filter by building", "Filter by time period"). PMSchedules already had aria-label.
+
+---
+
 ## [2.46.0] — 2026-03-04 — Auth Page Titles & Accessibility Fixes
 
 ### Accessibility

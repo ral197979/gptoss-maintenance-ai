@@ -56,7 +56,7 @@ export default function AnalyticsPage() {
           <p className="text-sm text-gray-500 dark:text-slate-400">Operational intelligence and KPI dashboards</p>
         </div>
         <div className="flex items-center gap-2">
-          <select value={period} onChange={e=>setPeriod(e.target.value)}
+          <select value={period} onChange={e=>setPeriod(e.target.value)} aria-label="Filter by time period"
             className="px-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-800 dark:text-white">
             <option value="3">Last 3 months</option>
             <option value="6">Last 6 months</option>

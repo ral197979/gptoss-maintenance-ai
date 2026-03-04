@@ -326,7 +326,7 @@ export default function CalendarPage() {
         <Legend />
         <div className="ml-auto flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
-          <select value={bldgFilter} onChange={e=>setBldgFilter(e.target.value)}
+          <select value={bldgFilter} onChange={e=>setBldgFilter(e.target.value)} aria-label="Filter by building"
             className="text-sm border border-gray-200 dark:border-slate-700 rounded-lg px-2 py-1.5 bg-white dark:bg-slate-800 text-gray-900 dark:text-white">
             <option value="">All buildings</option>
             {buildings.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}

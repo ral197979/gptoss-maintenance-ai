@@ -342,14 +342,14 @@ export default function KeysPage() {
               className="pl-9 pr-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"/>
             {search && <button onClick={()=>setSearch('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2"><X className="w-3.5 h-3.5 text-gray-400"/></button>}
           </div>
-          <select value={status} onChange={e=>setStatus(e.target.value)}
+          <select value={status} onChange={e=>setStatus(e.target.value)} aria-label="Filter by status"
             className="px-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-800 dark:text-white">
             <option value="">All Statuses</option>
             <option value="available">Available</option>
             <option value="checked-out">Checked Out</option>
             <option value="lost">Lost</option>
           </select>
-          <select value={building} onChange={e=>setBuilding(e.target.value)}
+          <select value={building} onChange={e=>setBuilding(e.target.value)} aria-label="Filter by building"
             className="px-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-800 dark:text-white">
             <option value="">All Buildings</option>
             {buildings.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}

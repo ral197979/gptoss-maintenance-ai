@@ -415,14 +415,14 @@ export default function AssetsPage() {
             ['All Categories', CATEGORIES, category, setCategory],
             ['All Statuses',   STATUSES,   status,   setStatus],
           ].map(([ph, opts, val, setter], i) => (
-            <select key={i} value={val} onChange={e => setter(e.target.value)}
+            <select key={i} value={val} onChange={e => setter(e.target.value)} aria-label={ph}
               className="px-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-800 dark:text-white">
               <option value="">{ph}</option>
               {opts.map(o => <option key={o} value={o}>{o.replace('-', ' ')}</option>)}
             </select>
           ))}
 
-          <select value={building} onChange={e => setBuilding(e.target.value)}
+          <select value={building} onChange={e => setBuilding(e.target.value)} aria-label="Filter by building"
             className="px-3 py-1.5 border border-gray-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-800 dark:text-white">
             <option value="">All Buildings</option>
             {buildings.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}

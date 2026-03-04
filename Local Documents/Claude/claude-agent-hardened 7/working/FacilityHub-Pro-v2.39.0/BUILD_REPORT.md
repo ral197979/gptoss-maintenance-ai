@@ -1,28 +1,31 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.46.0
+# BUILD_REPORT.md — FacilityHub Pro v2.47.0
 
 ## Summary
 
-Eighth iteration: added `document.title` to all auth pages and 404 page (outside AppShell), and fixed missing `aria-label` attributes on NotificationsPage buttons.
+Ninth iteration: added `aria-label` to all filter `<select>` dropdowns across 13 pages. Screen readers now announce each filter's purpose.
 
 ---
 
 ## What Changed
 
-### Accessibility — Document Titles (Auth Pages)
+### Accessibility — Filter Dropdown Labels
 
-| Change | File |
-|--------|------|
-| **LoginPage** — `document.title = 'Sign In — FacilityHub Pro'` | `LoginPage.jsx` |
-| **ForgotPasswordPage** — `document.title = 'Forgot Password — FacilityHub Pro'` | `ForgotPasswordPage.jsx` |
-| **ResetPasswordPage** — `document.title = 'Reset Password — FacilityHub Pro'` | `ResetPasswordPage.jsx` |
-| **NotFound (404)** — `document.title = 'Page Not Found — FacilityHub Pro'` | `NotFound.jsx` |
-
-### Accessibility — Missing Aria Labels
-
-| Change | File |
-|--------|------|
-| **Search clear button** — Added `aria-label="Clear search"` | `NotificationsPage.jsx` |
-| **Refresh button** — Added `aria-label="Refresh notifications"` | `NotificationsPage.jsx` |
+| Page | Selects Updated |
+|------|----------------|
+| **AssetsPage** | 2 mapped selects (`aria-label={ph}`), 1 building select |
+| **WorkOrdersPage** | 3 mapped selects (`aria-label={ph}`), 1 building select |
+| **ServiceRequestsPage** | 2 mapped selects (`aria-label={ph}`), 1 building select |
+| **CapitalPlanPage** | Status, priority, year selects |
+| **CompliancePage** | Status, regulation, building selects |
+| **IoTPage** | Type, status, building selects |
+| **InventoryPage** | Category, building selects |
+| **VendorsPage** | Specialty select |
+| **KeysPage** | Status, building selects |
+| **LeasesPage** | Status, building selects |
+| **ProcurementPage** | Vendor select |
+| **CalendarPage** | Building select |
+| **AnalyticsPage** | Time period select |
+| **PMSchedulesPage** | Already had `aria-label` — no change needed |
 
 ---
 
@@ -30,7 +33,7 @@ Eighth iteration: added `document.title` to all auth pages and 404 page (outside
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (4.66s, zero errors) |
+| Frontend build | Pass (4.71s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |
