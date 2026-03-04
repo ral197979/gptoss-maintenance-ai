@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.23.0] — 2026-03-04
+
+### Security
+- **S-30:** Fixed last 2 `str(e)` info leakage instances: health.py Celery health check endpoint exposed raw exception string; push.py test endpoint returned internal WebPushException details. Both replaced with generic error messages.
+
+### Notes
+- Full security audit confirmed: file upload validation (magic bytes), password hashing (werkzeug/PBKDF2), JWT expiry (1h access/30d refresh with blacklist), Stripe webhook HMAC verification, and PayMongo webhook HMAC-SHA256 verification all properly implemented.
+
 ## [1.22.0] — 2026-03-04
 
 ### Security

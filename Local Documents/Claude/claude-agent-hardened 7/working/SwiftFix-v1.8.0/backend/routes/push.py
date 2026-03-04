@@ -402,7 +402,7 @@ def test_push():
     if ok:
         return jsonify({'success': True, 'message': 'Test notification sent!'}), 200
     else:
-        return jsonify({'success': False, 'error': err_msg}), 200  # 200 so demo still works
+        return jsonify({'success': False, 'error': 'Failed to send test notification'}), 200  # 200 so demo still works
 
 
 @require_auth

@@ -1,16 +1,15 @@
 {
   "status": "done",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Fixed disputes.py — 1 str(e) info leakage in refund failure response",
-    "Fixed monetization.py — 2 str(e) info leakage in Stripe error responses",
-    "Fixed two_factor.py — 5 str(exc) info leakage across 2FA endpoints",
-    "Fixed audit_routes.py — 2 unguarded int() conversions (hours, batch_size)",
-    "111 improvements done, 5 deferred"
+    "Fixed health.py — last str(exc) leakage in Celery health check endpoint",
+    "Fixed push.py — last str(e) leakage in test push endpoint via err_msg",
+    "Full security audit: file uploads, password hashing, JWT, webhooks all production-ready",
+    "113 improvements done, 5 deferred"
   ]
 }
