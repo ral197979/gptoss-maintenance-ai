@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.27.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **Email template XSS prevention** - Added `escHtml()` HTML entity escaping to all 4 email templates, sanitizing 7 interpolation points (name, orderNumber, alertTitle, alertMessage).
+- **404 path disclosure removed** - Removed `req.path` from 404 response body to prevent route enumeration.
+- **Metrics/health endpoints auth-gated** - `/metrics` and `/health/detailed` now require `authenticate` + `authorize('ADMIN')`.
+- **AppError 5xx message suppression** - Error handler returns generic message for 5xx errors, preventing internal details from leaking to clients.
+- **Checkout error info leak fix** - Replaced backend error passthrough with generic user-facing message.
+- **useEffect dependency fix** - Added missing `router` dependency in fintech and orders pages.
+
+---
+
 ## [6.26.0] - 2026-03-04
 
 ### Security / Code Quality

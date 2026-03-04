@@ -29,6 +29,7 @@ import {
   sanitizeRequest,
   securityAuditLog,
 } from './middleware/security.middleware';
+import { authenticate, authorize } from './middleware/auth.middleware';
 
 // Import services
 import { cacheService } from './services/cache.service';
@@ -124,8 +125,8 @@ app.get('/health', async (req: Request, res: Response) => {
   });
 });
 
-// Detailed health check
-app.get('/health/detailed', async (req: Request, res: Response) => {
+// Detailed health check (admin only)
+app.get('/health/detailed', authenticate, authorize('ADMIN'), async (req: Request, res: Response) => {
   const healthStatus = performanceMonitor.getHealthStatus();
   const dbHealthy = await checkDatabaseHealth();
   const cacheHealthy = cacheService.isConnected();
@@ -155,8 +156,8 @@ app.get('/live', (req: Request, res: Response) => {
   res.status(200).json({ alive: true });
 });
 
-// Metrics endpoint for Prometheus
-app.get('/metrics', async (req: Request, res: Response) => {
+// Metrics endpoint for Prometheus (admin only)
+app.get('/metrics', authenticate, authorize('ADMIN'), async (req: Request, res: Response) => {
   const metrics = performanceMonitor.getMetrics();
   const systemMetrics = performanceMonitor.getSystemMetrics();
 
@@ -200,7 +201,6 @@ app.use((req: Request, res: Response) => {
   res.status(404).json({
     success: false,
     message: 'Route not found',
-    path: req.path,
     availableVersions: ['v1'],
   });
 });

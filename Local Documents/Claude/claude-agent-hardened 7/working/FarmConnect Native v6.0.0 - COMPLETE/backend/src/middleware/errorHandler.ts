@@ -27,7 +27,7 @@ export const errorHandler = (
   // Handle known operational errors
   if (err instanceof AppError) {
     statusCode = err.statusCode;
-    message = err.message;
+    message = statusCode < 500 ? err.message : 'Internal Server Error';
     isOperational = err.isOperational;
   }
 

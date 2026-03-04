@@ -59,8 +59,7 @@ export default function CheckoutPage() {
       clearCart();
       router.push(`/orders/${response.data.data.order.id}?success=true`);
     } catch (err: unknown) {
-      const message = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Failed to place order';
-      setError(message);
+      setError('Failed to place order. Please check your cart and try again.');
     } finally {
       setLoading(false);
     }

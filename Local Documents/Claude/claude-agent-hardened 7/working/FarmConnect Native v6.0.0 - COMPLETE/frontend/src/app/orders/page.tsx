@@ -38,7 +38,7 @@ export default function OrdersPage() {
       return;
     }
     fetchOrders();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, router]);
 
   const fetchOrders = async () => {
     try {

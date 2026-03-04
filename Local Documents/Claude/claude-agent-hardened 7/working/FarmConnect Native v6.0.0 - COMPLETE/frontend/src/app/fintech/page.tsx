@@ -42,7 +42,7 @@ export default function FintechPage() {
       return;
     }
     fetchFintechData();
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, router]);
 
   const fetchFintechData = async () => {
     try {

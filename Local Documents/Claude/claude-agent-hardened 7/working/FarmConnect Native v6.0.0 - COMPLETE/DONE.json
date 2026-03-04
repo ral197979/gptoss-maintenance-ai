@@ -1,15 +1,16 @@
 {
   "status": "done",
-  "version": "6.26.0",
+  "version": "6.27.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Crypto-secure financial IDs (6 files), CSV injection protection, refund status guard",
-    "Stripe webhook secret guard, review validation (int rating, comment length), OAuth stub safety",
-    "173 total improvements completed across 27 releases"
+    "13 routes, 0 errors, build clean",
+    "Email template XSS prevention (escHtml on 7 interpolation points across 4 templates)",
+    "404 path disclosure removed, metrics/health endpoints auth-gated, AppError 5xx message suppression",
+    "Checkout error info leak fix, useEffect dependency fix (fintech, orders)",
+    "179 total improvements completed across 28 releases"
   ]
 }

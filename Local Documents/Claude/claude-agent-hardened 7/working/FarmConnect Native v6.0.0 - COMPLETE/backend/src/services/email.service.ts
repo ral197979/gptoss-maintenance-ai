@@ -1,6 +1,10 @@
 import nodemailer from 'nodemailer';
 import logger from '../utils/logger';
 
+/** Escape HTML entities to prevent XSS in email templates */
+const escHtml = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 interface EmailOptions {
   to: string;
   subject: string;
@@ -65,7 +69,7 @@ export const sendWelcomeEmail = async (email: string, name: string) => {
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #059669;">Welcome to FarmConnect!</h2>
-        <p>Hello ${name},</p>
+        <p>Hello ${escHtml(name)},</p>
         <p>Welcome to FarmConnect! Your account has been created successfully.</p>
         <p>You can now:</p>
         <ul>
@@ -88,8 +92,8 @@ export const sendOrderConfirmation = async (email: string, name: string, orderNu
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #059669;">Order Confirmed!</h2>
-        <p>Hello ${name},</p>
-        <p>Your order <strong>#${orderNumber}</strong> has been confirmed!</p>
+        <p>Hello ${escHtml(name)},</p>
+        <p>Your order <strong>#${escHtml(orderNumber)}</strong> has been confirmed!</p>
         <p style="font-size: 24px; color: #059669;"><strong>Total: $${total.toFixed(2)}</strong></p>
         <p>We'll send you another email when your order ships.</p>
         <p>Best regards,<br>The FarmConnect Team</p>
@@ -106,9 +110,9 @@ export const sendHarvestAlert = async (email: string, name: string, alertTitle: 
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #059669;">Market Alert</h2>
-        <p>Hello ${name},</p>
-        <h3>${alertTitle}</h3>
-        <p>${alertMessage}</p>
+        <p>Hello ${escHtml(name)},</p>
+        <h3>${escHtml(alertTitle)}</h3>
+        <p>${escHtml(alertMessage)}</p>
         <p>Login to FarmConnect to take action.</p>
         <p>Best regards,<br>The FarmConnect Team</p>
       </div>
@@ -126,7 +130,7 @@ export const sendPasswordResetEmail = async (email: string, name: string, resetT
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #059669;">Password Reset Request</h2>
-        <p>Hello ${name},</p>
+        <p>Hello ${escHtml(name)},</p>
         <p>You requested a password reset. Click the button below to reset your password:</p>
         <p style="text-align: center; margin: 30px 0;">
           <a href="${resetUrl}" style="background-color: #059669; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a>

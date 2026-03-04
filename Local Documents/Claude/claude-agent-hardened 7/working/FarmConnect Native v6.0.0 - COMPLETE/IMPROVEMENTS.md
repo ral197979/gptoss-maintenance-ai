@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md - FarmConnect Native v6.26.0
+# IMPROVEMENTS.md - FarmConnect Native v6.27.0
 
 Ranked by impact, descending.
 
@@ -150,6 +150,13 @@ Ranked by impact, descending.
 - [x] **Backend: Stripe webhook secret guard** - Added early return with 500 if `STRIPE_WEBHOOK_SECRET` is undefined, preventing `constructEvent` from receiving undefined and silently failing.
 - [x] **Backend: addReview rating/comment validation** - Rating is now parsed with `parseInt` and validated as integer 1-5. Comment limited to 2000 characters. Comment trimmed before storage.
 - [x] **Backend: Google/Apple OAuth stubs throw instead of returning fake data** - Replaced mock return objects (hardcoded `user@gmail.com` / `user@icloud.com`) with explicit `throw new Error('...not yet implemented')`. Prevents authentication bypass through stub code.
+
+- [x] **Backend: email template XSS prevention** - Added `escHtml()` function to escape `&<>"` entities in all 4 email templates (welcome, order confirmation, harvest alert, password reset). 7 interpolation points sanitized.
+- [x] **Backend: remove req.path from 404 response** - Removed `path: req.path` from 404 JSON response to prevent route enumeration and information disclosure.
+- [x] **Backend: protect /metrics and /health/detailed with auth** - Added `authenticate, authorize('ADMIN')` middleware to `/metrics` and `/health/detailed` endpoints. Prevents unauthenticated access to server performance data and system metrics.
+- [x] **Backend: AppError 5xx message suppression** - Changed errorHandler to return generic 'Internal Server Error' for 5xx AppErrors instead of leaking internal error messages to clients. 4xx errors still return specific messages.
+- [x] **Frontend: checkout error info leak fix** - Replaced backend error message passthrough with generic 'Failed to place order' message. Prevents internal error details from reaching the UI.
+- [x] **Frontend: useEffect missing router dependency** - Added `router` to useEffect dependency arrays in fintech/page.tsx and orders/page.tsx to fix React exhaustive-deps warnings.
 
 ## Pending
 
