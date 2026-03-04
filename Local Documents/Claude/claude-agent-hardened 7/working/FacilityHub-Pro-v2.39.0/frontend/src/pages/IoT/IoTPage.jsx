@@ -327,8 +327,8 @@ export default function IoTPage() {
           <p className="text-sm text-gray-500 dark:text-slate-400">{total} connected sensors · MQTT / Modbus / BACnet / OPC-UA · 60s auto-refresh</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={()=>refetch()} className="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg text-gray-500 border border-gray-200 dark:border-slate-600" title="Refresh">
-            <RefreshCw className="w-4 h-4"/>
+          <button onClick={()=>refetch()} className="p-2 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg text-gray-500 border border-gray-200 dark:border-slate-600" title="Refresh" aria-label="Refresh devices">
+            <RefreshCw className="w-4 h-4" aria-hidden="true"/>
           </button>
           <div className="flex gap-1">
             <button onClick={()=>setView('grid')} aria-label="Grid view" aria-pressed={view==='grid'} className={`p-2 rounded-lg ${view==='grid'?'bg-blue-100 text-blue-600 dark:bg-blue-900/40':'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}><LayoutGrid className="w-4 h-4"/></button>

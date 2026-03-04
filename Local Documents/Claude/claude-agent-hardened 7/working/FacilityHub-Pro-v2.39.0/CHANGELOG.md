@@ -1,3 +1,15 @@
+## [2.65.0] — 2026-03-04 — Reports Query Validation & IoT Refresh A11y
+
+### Security
+
+- **Reports query param validation** — Added express-validator `query()` guards to two PDF report endpoints. `GET /api/reports/assets`: `status` (max 50 chars), `building` (max 200 chars), `category` (max 100 chars). `GET /api/reports/maintenance`: `days` validated as integer 1–365. Previously, query parameters were passed to SQL without length or type checking.
+
+### Accessibility
+
+- **IoT refresh button** — Added `aria-label="Refresh devices"` and `aria-hidden="true"` on the RefreshCw icon. This was the last icon-only button in the frontend using only `title` without `aria-label`.
+
+---
+
 ## [2.64.0] — 2026-03-04 — View Toggle & Inventory Form Accessibility
 
 ### Accessibility

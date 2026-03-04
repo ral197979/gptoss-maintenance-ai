@@ -1,17 +1,17 @@
 {
   "status": "done",
-  "version": "2.64.0",
+  "version": "2.65.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.56s, zero errors",
+    "Frontend build: 4.07s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "VendorsPage: view toggle buttons have aria-label + aria-pressed",
-    "AssetsPage: view toggle buttons upgraded from title to aria-label + aria-pressed",
-    "InventoryPage: usage form select and reference input now have aria-labels"
+    "Reports /assets: query params validated (status, building, category length caps)",
+    "Reports /maintenance: days param validated as integer 1-365",
+    "IoTPage: refresh button has aria-label, icon has aria-hidden"
   ]
 }

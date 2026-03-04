@@ -1,33 +1,28 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.64.0
+# BUILD_REPORT.md — FacilityHub Pro v2.65.0
 
 ## Summary
 
-Twenty-sixth iteration: View toggle button accessibility on Vendors and Assets pages, inventory usage form label associations.
+Twenty-seventh iteration: Reports endpoint query parameter validation, IoT refresh button accessibility.
 
 ---
 
 ## What Changed
 
-### Accessibility — VendorsPage
+### Security — Reports Query Parameter Validation
+
+| Endpoint | Param | Validator | File |
+|----------|-------|-----------|------|
+| `GET /assets` | `status` | `.optional().trim().isLength({ max: 50 })` | reports.js |
+| `GET /assets` | `building` | `.optional().trim().isLength({ max: 200 })` | reports.js |
+| `GET /assets` | `category` | `.optional().trim().isLength({ max: 100 })` | reports.js |
+| `GET /maintenance` | `days` | `.optional().isInt({ min: 1, max: 365 })` | reports.js |
+
+### Accessibility — IoTPage
 
 | Element | Change | File |
 |---------|--------|------|
-| Grid view button | Added `aria-label="Grid view"`, `aria-pressed` | VendorsPage.jsx:361 |
-| Table view button | Added `aria-label="Table view"`, `aria-pressed` | VendorsPage.jsx:362 |
-
-### Accessibility — AssetsPage
-
-| Element | Change | File |
-|---------|--------|------|
-| Table view button | Replaced `title` with `aria-label="Table view"`, added `aria-pressed` | AssetsPage.jsx:440 |
-| Grid view button | Replaced `title` with `aria-label="Grid view"`, added `aria-pressed` | AssetsPage.jsx:444 |
-
-### Accessibility — InventoryPage
-
-| Element | Change | File |
-|---------|--------|------|
-| Usage reason select | Added `aria-label="Usage reason"` | InventoryPage.jsx:219 |
-| Reference input | Added `aria-label="Work order or reference"` | InventoryPage.jsx:225 |
+| Refresh button | Added `aria-label="Refresh devices"` | IoTPage.jsx:330 |
+| RefreshCw icon | Added `aria-hidden="true"` | IoTPage.jsx:331 |
 
 ---
 
@@ -35,7 +30,7 @@ Twenty-sixth iteration: View toggle button accessibility on Vendors and Assets p
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.56s, zero errors) |
+| Frontend build | Pass (4.07s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

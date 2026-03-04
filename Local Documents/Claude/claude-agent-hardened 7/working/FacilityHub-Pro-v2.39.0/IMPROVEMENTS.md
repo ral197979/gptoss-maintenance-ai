@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.64.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.65.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -142,11 +142,15 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **67. Inventory usage form labels** — Added `aria-label="Usage reason"` to unlabeled select and `aria-label="Work order or reference"` to unlabeled reference input in InventoryUsageLog form. *(v2.64.0)*
 
+- [x] **68. Reports query param validation** — Added express-validator `query()` guards to `GET /api/reports/assets`: `status` (max 50), `building` (max 200), `category` (max 100). Added `days` integer validation (1–365) to `GET /api/reports/maintenance`. Previously, all query params were unvalidated, allowing arbitrarily long strings. *(v2.65.0)*
+
+- [x] **69. IoT refresh button accessibility** — Added `aria-label="Refresh devices"` and `aria-hidden="true"` on icon to IoTPage refresh button. Was the last icon-only button using only `title` without `aria-label`. *(v2.65.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **68. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **70. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **69. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **71. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **70. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **72. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

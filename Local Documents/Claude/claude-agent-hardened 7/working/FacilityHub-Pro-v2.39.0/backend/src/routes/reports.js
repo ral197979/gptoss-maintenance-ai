@@ -10,6 +10,7 @@ const router = require('express').Router();
 const PDFDocument = require('pdfkit');
 const { query } = require('../config/db');
 const { authenticate, requirePermission } = require('../middleware/auth');
+const { query: checkQuery, validationResult } = require('express-validator');
 
 // ── Design tokens ─────────────────────────────────────────────
 const BRAND   = '#1D4ED8'; // blue-700
@@ -211,8 +212,14 @@ router.get('/workorder/:id', authenticate, requirePermission('workorders'), asyn
 });
 
 // ── GET /api/reports/assets ───────────────────────────────────
-router.get('/assets', authenticate, requirePermission('assets'), async (req, res, next) => {
+router.get('/assets', authenticate, requirePermission('assets'),
+  [checkQuery('status').optional().trim().isLength({ max: 50 }),
+   checkQuery('building').optional().trim().isLength({ max: 200 }),
+   checkQuery('category').optional().trim().isLength({ max: 100 })],
+  async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { status = '', building = '', category = '' } = req.query;
     const params = [req.orgId];
     let where = 'WHERE a.organization_id = $1';
@@ -269,8 +276,12 @@ router.get('/assets', authenticate, requirePermission('assets'), async (req, res
 });
 
 // ── GET /api/reports/maintenance ──────────────────────────────
-router.get('/maintenance', authenticate, requirePermission('workorders'), async (req, res, next) => {
+router.get('/maintenance', authenticate, requirePermission('workorders'),
+  [checkQuery('days').optional().isInt({ min: 1, max: 365 })],
+  async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const { days = '30' } = req.query;
     const d = Math.min(Math.max(parseInt(days) || 30, 1), 365);
     const { rows: wos } = await query(`
