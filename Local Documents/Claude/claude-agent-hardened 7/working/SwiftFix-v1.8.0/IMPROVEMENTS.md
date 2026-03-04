@@ -68,8 +68,12 @@
 ## [DONE] 66. Fix retention_routes.py unguarded int() — retention_days in PATCH body could raise ValueError on malformed input
 ## [DONE] 67. Fix disputes.py unguarded int() — page and per_page query params could raise ValueError on malformed input
 ## [DONE] 68. Fix admin-ops.js remaining XSS — e.message in error catch blocks, retention policy data (resource_type, action, retention_days) interpolated into innerHTML without h() escaping; also secured log() and toast() functions
-## [DEFERRED] 69. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
-## [DEFERRED] 70. Add loading skeletons to owner/admin pages that lack them
-## [DEFERRED] 71. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
-## [DEFERRED] 72. Error boundary/toast standardization across all API-calling pages
-## [DEFERRED] 73. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)
+## [DONE] 69. Fix asset-passport.js XSS — asset name, brand/model, serial number, location, record title/description/findings, parts, performer name, document title/type/URL, compliance notes all interpolated into innerHTML without escaping
+## [DONE] 70. Fix my-assets.js XSS — asset name, status, brand/model, serial number, location interpolated into innerHTML without escaping; also sanitized asset ID in onclick href
+## [DONE] 71. Fix calendar-settings.js XSS — provider name, booking ID, event link URL interpolated into innerHTML without escaping
+## [DONE] 72. Fix recurring.js XSS — service type label/icon, frequency, location interpolated into innerHTML without escaping; sanitized schedule ID in onclick handlers with parseInt()
+## [DEFERRED] 73. Migrate remaining 300+ inline onclick handlers to JS event listeners for full CSP compliance (26 pages still have working inline handlers)
+## [DEFERRED] 74. Add loading skeletons to owner/admin pages that lack them
+## [DEFERRED] 75. Full accessibility audit — aria labels, focus traps on modals, keyboard navigation
+## [DEFERRED] 76. Error boundary/toast standardization across all API-calling pages
+## [DEFERRED] 77. Extract shared showToast/renderEmpty utilities into sf-utils.js (currently duplicated in 19 files)

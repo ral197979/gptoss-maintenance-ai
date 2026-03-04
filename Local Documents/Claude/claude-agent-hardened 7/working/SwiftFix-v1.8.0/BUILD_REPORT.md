@@ -1,44 +1,43 @@
-# SwiftFix v1.16.0 — Build Report
+# SwiftFix v1.17.0 — Build Report
 
 ## Summary
 
-Fixed admin-ops.js XSS (log/toast/error/policy data unescaped in innerHTML) and 3 backend crash bugs from unguarded int() conversions on user-supplied query params and body fields.
+Fixed XSS vulnerabilities in 4 JS files that rendered API/user-entered data via innerHTML without HTML escaping: asset-passport.js, my-assets.js, calendar-settings.js, recurring.js.
 
 ## Changes
 
-### S-23 — Fix admin-ops.js Remaining XSS
+### S-24 — Fix asset-passport.js XSS
 
-**Problem:** The `log()` and `toast()` utility functions used `innerHTML` with unescaped `msg` parameter. All callers passing `e.message` (error objects), API URLs, or user names could inject HTML. Additionally, retention policy table rendering interpolated `p.resource_type`, `p.action`, and `p.retention_days` without `h()` wrapping. The `onclick="runSinglePolicy(${p.id})"` also lacked sanitization.
+**Problem:** Asset detail page rendered user-entered data (asset name, brand, model, serial number, location) and service record data (title, description, findings, parts, performer name, compliance standard/notes) and document data (title, type, file URL) via innerHTML without any escaping. An attacker could store XSS payloads in asset names or service records.
 
-**Fix:** Wrapped `msg` in `h()` inside both `log()` and `toast()`. Wrapped all 3 `e.message` innerHTML assignments in `h()`. Wrapped retention policy fields in `h()`. Sanitized `p.id` with `parseInt()`.
+**Fix:** Added `h()` escape function. Wrapped all user/API-sourced data interpolations in `h()`. File URL in href also escaped.
 
-### Fix forecasting.py Unguarded int()
+### S-25 — Fix my-assets.js XSS
 
-**Problem:** Four `int()` conversions on query parameters across 3 endpoints (`/demand`, `/heatmap`, `/top-services`) — `days_ahead`, `days_history`, `days` — would crash with ValueError if the user sent non-numeric strings like `?days=abc`.
+**Problem:** Asset list cards rendered asset name, status, brand/model, serial number, and location via innerHTML without escaping. The `onclick` href used unescaped `a.id`.
 
-**Fix:** Wrapped all 4 conversions in `try/except (TypeError, ValueError)` returning 400.
+**Fix:** Added `h()` escape function. Wrapped all data fields in `h()`. Sanitized asset ID with `encodeURIComponent()`.
 
-### Fix retention_routes.py Unguarded int()
+### S-26 — Fix calendar-settings.js XSS
 
-**Problem:** `int(body["retention_days"])` in the PATCH retention policy endpoint would crash if the client sent a non-numeric value.
+**Problem:** Calendar events list rendered provider name, booking ID, and event link URL from API data without escaping. The `href="${e.event_link}"` was particularly dangerous — a malicious event link could inject `javascript:` URLs.
 
-**Fix:** Wrapped in `try/except (TypeError, ValueError)` returning 400.
+**Fix:** Added `h()` escape function. Wrapped provider, booking ID, and event link in `h()`.
 
-### Fix disputes.py Unguarded int()
+### S-27 — Fix recurring.js XSS
 
-**Problem:** `int(request.args.get('page', 1))` and `int(request.args.get('per_page', 50))` in the admin disputes listing would crash with ValueError on malformed input.
+**Problem:** Recurring schedule cards rendered service type label/icon (which falls back to API `service_type` string), frequency label, and location from API data without escaping. Schedule ID was interpolated into `onclick` handlers without sanitization.
 
-**Fix:** Wrapped both in `try/except (TypeError, ValueError)` returning 400.
+**Fix:** Added `h()` escape function. Wrapped label, icon, frequency, and location in `h()`. Sanitized schedule ID with `parseInt()`.
 
 ## Files Modified
 
-- `frontend/js/admin-ops.js` — escaped `msg` in `log()`/`toast()`, `e.message` in 3 catch blocks, policy data in retention table
-- `backend/routes/forecasting.py` — wrapped 4 int() conversions in try/except
-- `backend/routes/retention_routes.py` — wrapped 1 int() conversion in try/except
-- `backend/routes/disputes.py` — wrapped 2 int() conversions in try/except
+- `frontend/js/asset-passport.js` — added `h()`, wrapped ~15 data interpolations in timeline, documents, compliance sections
+- `frontend/js/my-assets.js` — added `h()`, wrapped 6 data interpolations in asset cards
+- `frontend/js/calendar-settings.js` — added `h()`, wrapped 4 data interpolations in events list
+- `frontend/js/recurring.js` — added `h()`, wrapped 5 data interpolations in schedule cards, sanitized IDs
 
 ## Verification
 
-- All modified Python files pass `py_compile`
 - No new dependencies introduced
-- 68 improvements done, 5 deferred
+- 72 improvements done, 5 deferred

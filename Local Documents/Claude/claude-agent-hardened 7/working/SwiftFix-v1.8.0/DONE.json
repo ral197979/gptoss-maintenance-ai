@@ -1,14 +1,16 @@
 {
   "status": "done",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "S-23: Fixed admin-ops.js XSS — log()/toast() msg, e.message, retention policy data unescaped in innerHTML",
-    "Fixed unguarded int() in forecasting.py (4 locations), retention_routes.py (1), disputes.py (2)",
-    "68 improvements done, 5 deferred"
+    "S-24: Fixed asset-passport.js XSS — user-entered asset/record/document data unescaped in innerHTML",
+    "S-25: Fixed my-assets.js XSS — asset card data unescaped in innerHTML",
+    "S-26: Fixed calendar-settings.js XSS — provider name, event link unescaped in innerHTML",
+    "S-27: Fixed recurring.js XSS — service type, location unescaped in innerHTML",
+    "72 improvements done, 5 deferred"
   ]
 }

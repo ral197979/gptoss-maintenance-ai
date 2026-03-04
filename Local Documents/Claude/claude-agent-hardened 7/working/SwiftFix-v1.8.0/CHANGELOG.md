@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.17.0] — 2026-03-04
+
+### Security
+- **S-24:** Fixed XSS in `asset-passport.js` — asset name, brand/model, serial number, location, record title, description, findings, parts list, performer name, document title/type/URL, and compliance notes/standard interpolated into innerHTML without escaping. Added `h()` function and wrapped all user-entered data fields.
+- **S-25:** Fixed XSS in `my-assets.js` — asset name, status, brand/model, serial number, and location interpolated into innerHTML without escaping. Also sanitized asset ID in onclick navigation with `encodeURIComponent()`.
+- **S-26:** Fixed XSS in `calendar-settings.js` — provider name, booking ID, and event link URL from API data interpolated into innerHTML without escaping. Event link in `href` attribute was particularly dangerous (could inject `javascript:` URLs).
+- **S-27:** Fixed XSS in `recurring.js` — service type label/icon, frequency label, and location from API data interpolated into innerHTML without escaping. Also sanitized schedule ID in onclick handlers with `parseInt()`.
+
 ## [1.16.0] — 2026-03-04
 
 ### Security

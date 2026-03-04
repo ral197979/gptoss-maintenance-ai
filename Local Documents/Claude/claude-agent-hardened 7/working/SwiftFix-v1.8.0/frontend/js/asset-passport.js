@@ -46,6 +46,9 @@ const CAT_ICONS = {
   appliance: 'kitchen', vehicle: 'directions_car', structure: 'home', other: 'build',
 };
 
+/** SEC: HTML-escape untrusted strings before innerHTML interpolation. */
+function h(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
 // ── Auth ─────────────────────────────────────────────────────────────────────
 function checkAuth() {
   const token = sessionStorage.getItem('sf_token');
@@ -107,14 +110,14 @@ function renderAssetInfo() {
         <span class="material-symbols-outlined text-3xl text-primary">${icon}</span>
       </div>
       <div class="flex-1 min-w-0">
-        <h3 class="text-base font-bold text-slate-800">${assetData.name}</h3>
-        ${brandModel ? `<p class="text-sm text-slate-500 mt-0.5">${brandModel}</p>` : ''}
-        ${assetData.serial_number ? `<p class="text-xs text-slate-400 font-mono mt-1">S/N: ${assetData.serial_number}</p>` : ''}
+        <h3 class="text-base font-bold text-slate-800">${h(assetData.name)}</h3>
+        ${brandModel ? `<p class="text-sm text-slate-500 mt-0.5">${h(brandModel)}</p>` : ''}
+        ${assetData.serial_number ? `<p class="text-xs text-slate-400 font-mono mt-1">S/N: ${h(assetData.serial_number)}</p>` : ''}
         <div class="flex flex-wrap gap-2 mt-2">
           ${assetData.location_in_home ? `
           <span class="flex items-center gap-1 text-[11px] text-slate-500 bg-slate-50 px-2 py-1 rounded-md">
             <span class="material-symbols-outlined text-[12px]">location_on</span>
-            ${assetData.location_in_home}
+            ${h(assetData.location_in_home)}
           </span>` : ''}
           ${warrantyStatus.html}
         </div>
@@ -200,15 +203,15 @@ function renderTimeline(el) {
       <div class="flex-1 pb-5">
         <div class="flex items-start justify-between">
           <div>
-            <h4 class="text-sm font-bold text-slate-800">${r.title}</h4>
-            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${cfg.color} mt-1 inline-block">${r.record_type}</span>
+            <h4 class="text-sm font-bold text-slate-800">${h(r.title)}</h4>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${cfg.color} mt-1 inline-block">${h(r.record_type)}</span>
           </div>
           <span class="text-[11px] text-slate-400 shrink-0">${date}</span>
         </div>
-        ${r.description ? `<p class="text-xs text-slate-500 mt-1.5">${r.description}</p>` : ''}
-        ${r.findings ? `<div class="mt-2 bg-amber-50 rounded-lg px-3 py-2"><p class="text-[11px] text-amber-700"><span class="font-semibold">Findings:</span> ${r.findings}</p></div>` : ''}
-        ${parts ? `<div class="mt-2 flex flex-wrap gap-1">${r.parts_used.map(p => `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${p}</span>`).join('')}</div>` : ''}
-        ${r.performed_by_name ? `<p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">person</span>${r.performed_by_name}</p>` : ''}
+        ${r.description ? `<p class="text-xs text-slate-500 mt-1.5">${h(r.description)}</p>` : ''}
+        ${r.findings ? `<div class="mt-2 bg-amber-50 rounded-lg px-3 py-2"><p class="text-[11px] text-amber-700"><span class="font-semibold">Findings:</span> ${h(r.findings)}</p></div>` : ''}
+        ${parts ? `<div class="mt-2 flex flex-wrap gap-1">${r.parts_used.map(p => `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${h(p)}</span>`).join('')}</div>` : ''}
+        ${r.performed_by_name ? `<p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">person</span>${h(r.performed_by_name)}</p>` : ''}
         ${r.next_service_due ? `<p class="text-[11px] text-primary font-medium mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">event</span>Next due: ${new Date(r.next_service_due).toLocaleDateString('en-PH', {month:'short',day:'numeric',year:'numeric'})}</p>` : ''}
       </div>
     </div>`;
@@ -232,13 +235,13 @@ function renderDocuments(el) {
     const date = d.uploaded_at ? new Date(d.uploaded_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 
     return `
-    <a href="${d.file_url}" target="_blank" class="flex items-center gap-3 bg-white rounded-xl border border-slate-100 p-3.5 shadow-sm hover:shadow-md transition-shadow">
+    <a href="${h(d.file_url)}" target="_blank" class="flex items-center gap-3 bg-white rounded-xl border border-slate-100 p-3.5 shadow-sm hover:shadow-md transition-shadow">
       <div class="w-10 h-10 rounded-lg ${color} flex items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-xl">${icon}</span>
       </div>
       <div class="flex-1 min-w-0">
-        <p class="text-sm font-semibold text-slate-800 truncate">${d.title}</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">${d.doc_type} &middot; ${date}</p>
+        <p class="text-sm font-semibold text-slate-800 truncate">${h(d.title)}</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">${h(d.doc_type)} &middot; ${date}</p>
       </div>
       <span class="material-symbols-outlined text-slate-300">open_in_new</span>
     </a>`;
@@ -266,13 +269,13 @@ function renderCompliance(el) {
       <div class="flex items-start justify-between">
         <div class="flex items-center gap-2">
           <span class="material-symbols-outlined text-lg text-red-500">gavel</span>
-          <h4 class="text-sm font-bold text-slate-800">${r.compliance_standard}</h4>
+          <h4 class="text-sm font-bold text-slate-800">${h(r.compliance_standard)}</h4>
         </div>
         <span class="text-[11px] text-slate-400">${date}</span>
       </div>
-      <p class="text-sm text-slate-700 mt-1">${r.title}</p>
-      ${r.compliance_notes ? `<p class="text-xs text-slate-500 mt-1.5 bg-slate-50 rounded-lg px-3 py-2">${r.compliance_notes}</p>` : ''}
-      ${r.performed_by_name ? `<p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">person</span>${r.performed_by_name}</p>` : ''}
+      <p class="text-sm text-slate-700 mt-1">${h(r.title)}</p>
+      ${r.compliance_notes ? `<p class="text-xs text-slate-500 mt-1.5 bg-slate-50 rounded-lg px-3 py-2">${h(r.compliance_notes)}</p>` : ''}
+      ${r.performed_by_name ? `<p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">person</span>${h(r.performed_by_name)}</p>` : ''}
     </div>`;
   }).join('');
 }

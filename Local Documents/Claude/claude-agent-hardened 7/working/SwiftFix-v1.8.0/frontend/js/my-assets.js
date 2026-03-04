@@ -35,6 +35,9 @@ const STATUS_BADGE = {
   decommissioned: 'bg-red-100 text-red-600',
 };
 
+/** SEC: HTML-escape untrusted strings before innerHTML interpolation. */
+function h(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
 // ── Auth check ──────────────────────────────────────────────────────────────
 function checkAuth() {
   const token = sessionStorage.getItem('sf_token');
@@ -100,12 +103,12 @@ function renderAssetCard(a) {
   const colors = CAT_COLORS[a.category] || 'bg-slate-50 text-slate-600';
   const statusClass = STATUS_BADGE[a.status] || 'bg-slate-100 text-slate-600';
   const lastServiced = a.total_records > 0 ? `${a.total_records} service record${a.total_records !== 1 ? 's' : ''}` : 'No service history';
-  const serial = a.serial_number ? `S/N: ${a.serial_number}` : '';
+  const serial = a.serial_number ? `S/N: ${h(a.serial_number)}` : '';
   const brandModel = [a.brand, a.model_number].filter(Boolean).join(' ');
 
   return `
   <button class="w-full bg-white rounded-xl border border-slate-100 p-4 shadow-sm hover:shadow-md transition-shadow text-left"
-          onclick="window.location.href='asset-passport.html?id=${a.id}'">
+          onclick="window.location.href='asset-passport.html?id=${encodeURIComponent(a.id)}'">
     <div class="flex gap-3">
       <!-- Icon -->
       <div class="flex-shrink-0 w-12 h-12 rounded-xl ${colors} flex items-center justify-center">
@@ -114,10 +117,10 @@ function renderAssetCard(a) {
       <!-- Info -->
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-800 truncate">${a.name}</h3>
-          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${statusClass}">${a.status}</span>
+          <h3 class="text-sm font-bold text-slate-800 truncate">${h(a.name)}</h3>
+          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${statusClass}">${h(a.status)}</span>
         </div>
-        ${brandModel ? `<p class="text-xs text-slate-500 mt-0.5 truncate">${brandModel}</p>` : ''}
+        ${brandModel ? `<p class="text-xs text-slate-500 mt-0.5 truncate">${h(brandModel)}</p>` : ''}
         ${serial ? `<p class="text-[11px] text-slate-400 font-mono mt-0.5">${serial}</p>` : ''}
         <div class="flex items-center gap-3 mt-2">
           <span class="flex items-center gap-1 text-[11px] text-slate-400">
@@ -127,7 +130,7 @@ function renderAssetCard(a) {
           ${a.location_in_home ? `
           <span class="flex items-center gap-1 text-[11px] text-slate-400">
             <span class="material-symbols-outlined text-[14px]">location_on</span>
-            ${a.location_in_home}
+            ${h(a.location_in_home)}
           </span>` : ''}
         </div>
       </div>
