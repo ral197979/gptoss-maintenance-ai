@@ -1,0 +1,44 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Credentials & secrets
+*.key
+*.pem
+*.p12
+credentials.*
+secrets.*
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Build outputs
+frontend/dist/
+backend/dist/
+build/
+dist/
+
+# Database
+*.sqlite
+*.db
+
+# Python
+__pycache__/
+.venv/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Docker volumes (local)
+postgres_data/
