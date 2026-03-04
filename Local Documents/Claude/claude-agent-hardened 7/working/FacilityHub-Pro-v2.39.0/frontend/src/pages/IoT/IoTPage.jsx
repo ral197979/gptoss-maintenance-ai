@@ -243,15 +243,15 @@ const IoTThresholds = ({ device }) => {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Min threshold {unit && `(${unit})`}</label>
-          <input type="number" value={thresholds.min}
+          <label htmlFor="threshold-min" className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Min threshold {unit && `(${unit})`}</label>
+          <input id="threshold-min" type="number" value={thresholds.min}
             onChange={e => setThresholds(p => ({...p, min: e.target.value}))}
             placeholder="e.g. 18"
             className="w-full px-3 py-1.5 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Max threshold {unit && `(${unit})`}</label>
-          <input type="number" value={thresholds.max}
+          <label htmlFor="threshold-max" className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Max threshold {unit && `(${unit})`}</label>
+          <input id="threshold-max" type="number" value={thresholds.max}
             onChange={e => setThresholds(p => ({...p, max: e.target.value}))}
             placeholder="e.g. 26"
             className="w-full px-3 py-1.5 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -259,8 +259,8 @@ const IoTThresholds = ({ device }) => {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Alert email (optional)</label>
-        <input type="email" value={thresholds.alertEmail}
+        <label htmlFor="threshold-email" className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Alert email (optional)</label>
+        <input id="threshold-email" type="email" value={thresholds.alertEmail}
           onChange={e => setThresholds(p => ({...p, alertEmail: e.target.value}))}
           placeholder="alerts@yourorg.com"
           className="w-full px-3 py-1.5 text-sm border border-gray-200 dark:border-slate-600 rounded-lg bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -331,8 +331,8 @@ export default function IoTPage() {
             <RefreshCw className="w-4 h-4"/>
           </button>
           <div className="flex gap-1">
-            <button onClick={()=>setView('grid')} className={`p-2 rounded-lg ${view==='grid'?'bg-blue-100 text-blue-600 dark:bg-blue-900/40':'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}><LayoutGrid className="w-4 h-4"/></button>
-            <button onClick={()=>setView('list')} className={`p-2 rounded-lg ${view==='list'?'bg-blue-100 text-blue-600 dark:bg-blue-900/40':'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}><List className="w-4 h-4"/></button>
+            <button onClick={()=>setView('grid')} aria-label="Grid view" aria-pressed={view==='grid'} className={`p-2 rounded-lg ${view==='grid'?'bg-blue-100 text-blue-600 dark:bg-blue-900/40':'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}><LayoutGrid className="w-4 h-4"/></button>
+            <button onClick={()=>setView('list')} aria-label="List view" aria-pressed={view==='list'} className={`p-2 rounded-lg ${view==='list'?'bg-blue-100 text-blue-600 dark:bg-blue-900/40':'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700'}`}><List className="w-4 h-4"/></button>
           </div>
         </div>
       </div>

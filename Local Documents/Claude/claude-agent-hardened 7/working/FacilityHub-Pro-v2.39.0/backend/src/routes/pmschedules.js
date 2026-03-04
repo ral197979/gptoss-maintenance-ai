@@ -74,8 +74,18 @@ router.post('/', use,
   } catch(err) { next(err); }
 });
 
-router.patch('/:id', use, auditMiddleware('edit','pmschedules'), async (req, res, next) => {
+router.patch('/:id', use,
+  [body('name').optional().trim().isLength({min:1, max:200}),
+   body('status').optional().isIn(['active','inactive','paused']),
+   body('frequency').optional().trim().isLength({max:50}),
+   body('estimated_hours').optional().isFloat({min:0}),
+   body('meter_threshold').optional().isFloat({min:0}),
+   body('compliance').optional().isBoolean(),
+   body('next_due').optional().isISO8601()],
+  auditMiddleware('edit','pmschedules'), async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
     const allowed = ['name','status','frequency','meter_threshold','next_due','last_triggered','assigned_to_id','estimated_hours','compliance'];
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k));
     if (!updates.length) return res.status(400).json({ error: 'No valid fields' });

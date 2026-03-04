@@ -1,17 +1,17 @@
 {
   "status": "done",
-  "version": "2.62.0",
+  "version": "2.63.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.70s, zero errors",
+    "Frontend build: zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "CsvImportModal: drop-zone keyboard accessible, progress bar has ARIA progressbar role",
-    "ReportsPage: label/select linked via htmlFor/id",
-    "SettingsPage: change-password + UserModal password fields labeled, toggles have aria-label"
+    "PMSchedules PATCH: 7 body validators added — last PATCH route now validated",
+    "IoTPage: threshold labels associated, view toggles have aria-label + aria-pressed",
+    "SettingsPage: API key form labels associated via htmlFor/id"
   ]
 }

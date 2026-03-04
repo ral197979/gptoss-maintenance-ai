@@ -517,7 +517,7 @@ export default function SettingsPage() {
 
           <SectionCard title="System Version" subtitle="Build and dependency info">
             <div className="space-y-0">
-              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.62.0'}`}/>
+              <FieldRow label="FacilityHub Pro" value={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.63.0'}`}/>
               <FieldRow label="Backend"         value="Node.js 20 + Express 4"/>
               <FieldRow label="Database"        value="PostgreSQL 16"/>
               <FieldRow label="Frontend"        value="React 18.3 + Vite 5"/>
@@ -819,8 +819,9 @@ export default function SettingsPage() {
                 <p className="text-sm font-medium text-gray-800 dark:text-white">Create New API Key</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Key Name *</label>
+                    <label htmlFor="apikey-name" className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Key Name *</label>
                     <input
+                      id="apikey-name"
                       type="text" placeholder="e.g. CI/CD Pipeline, Dashboard App"
                       value={keyForm.name}
                       onChange={e => setKeyForm(f => ({...f, name: e.target.value}))}
@@ -828,8 +829,9 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Expires (optional)</label>
+                    <label htmlFor="apikey-expires" className="block text-xs text-gray-500 dark:text-slate-400 mb-1">Expires (optional)</label>
                     <input
+                      id="apikey-expires"
                       type="date" value={keyForm.expires_at}
                       min={new Date().toISOString().slice(0,10)}
                       onChange={e => setKeyForm(f => ({...f, expires_at: e.target.value}))}

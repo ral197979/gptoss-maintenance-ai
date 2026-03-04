@@ -1,3 +1,16 @@
+## [2.63.0] — 2026-03-04 — PMSchedules Validation, IoT & API Key A11y
+
+### Security
+
+- **PMSchedules PATCH validation** — Added 7 body validators to `PATCH /api/pmschedules/:id`: `name` (max 200), `status` enum, `frequency` (max 50), `estimated_hours` (float >= 0), `meter_threshold` (float >= 0), `compliance` (boolean), `next_due` (ISO 8601). This was the last PATCH route without express-validator guards — all PATCH routes are now validated.
+
+### Accessibility
+
+- **IoT threshold editor labels** — Added `htmlFor`/`id` to 3 threshold label/input pairs (`threshold-min`, `threshold-max`, `threshold-email`). Added `aria-label` and `aria-pressed` to grid/list view toggle buttons.
+- **Settings API key form labels** — Added `htmlFor`/`id` to API key name (`apikey-name`) and expiration (`apikey-expires`) inputs.
+
+---
+
 ## [2.62.0] — 2026-03-04 — CSV Import, Reports & Settings Accessibility
 
 ### Accessibility

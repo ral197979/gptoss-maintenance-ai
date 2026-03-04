@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.62.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.63.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -130,11 +130,17 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **61. Settings page password accessibility** — Added `htmlFor`/`id` to change-password labels and inputs (`cp-current`, `cp-next`, `cp-confirm`). Added `aria-label` to all 3 change-password toggle buttons. Added `htmlFor`/`id` and toggle `aria-label` to UserModal password field. *(v2.62.0)*
 
+- [x] **62. PMSchedules PATCH validation** — Added 7 body validators to `PATCH /api/pmschedules/:id`: `name` (max 200), `status` enum (active/inactive/paused), `frequency` (max 50), `estimated_hours` (float >= 0), `meter_threshold` (float >= 0), `compliance` (boolean), `next_due` (ISO 8601). Last PATCH route without express-validator guards. *(v2.63.0)*
+
+- [x] **63. IoT threshold editor labels & view toggles** — Added `htmlFor`/`id` to 3 threshold label/input pairs (threshold-min, threshold-max, threshold-email). Added `aria-label` and `aria-pressed` to grid/list view toggle buttons. *(v2.63.0)*
+
+- [x] **64. Settings API key form labels** — Added `htmlFor`/`id` to API key name and expiration inputs (`apikey-name`, `apikey-expires`). *(v2.63.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **62. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **65. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **63. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **66. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **64. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **67. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

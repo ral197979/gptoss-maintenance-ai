@@ -1,37 +1,41 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.62.0
+# BUILD_REPORT.md — FacilityHub Pro v2.63.0
 
 ## Summary
 
-Twenty-fourth iteration: CSV import modal keyboard accessibility, reports label/select association, settings page password field labeling.
+Twenty-fifth iteration: PMSchedules PATCH validation (last unguarded PATCH route), IoT threshold editor label associations and view toggle accessibility, Settings API key form label associations.
 
 ---
 
 ## What Changed
 
-### Accessibility — CsvImportModal
+### Security — PMSchedules PATCH Validation
 
-| Element | Attributes Added | File |
-|---------|-----------------|------|
-| Drop-zone div | `role="button"`, `tabIndex={0}`, `aria-label`, `onKeyDown` | CsvImportModal.jsx |
-| Progress bar | `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-label` | CsvImportModal.jsx |
+| Validator | Rule | File |
+|-----------|------|------|
+| `name` | `.trim().isLength({min:1, max:200})` | pmschedules.js:78 |
+| `status` | `.isIn(['active','inactive','paused'])` | pmschedules.js:79 |
+| `frequency` | `.trim().isLength({max:50})` | pmschedules.js:80 |
+| `estimated_hours` | `.isFloat({min:0})` | pmschedules.js:81 |
+| `meter_threshold` | `.isFloat({min:0})` | pmschedules.js:82 |
+| `compliance` | `.isBoolean()` | pmschedules.js:83 |
+| `next_due` | `.isISO8601()` | pmschedules.js:84 |
 
-### Accessibility — ReportsPage
+### Accessibility — IoTPage
 
 | Element | Change | File |
 |---------|--------|------|
-| `<label>` | Added `htmlFor={report-{id}-{key}}` | ReportsPage.jsx:90 |
-| `<select>` | Added `id={report-{id}-{key}}` | ReportsPage.jsx:93 |
+| Min threshold label/input | `htmlFor="threshold-min"` / `id="threshold-min"` | IoTPage.jsx |
+| Max threshold label/input | `htmlFor="threshold-max"` / `id="threshold-max"` | IoTPage.jsx |
+| Alert email label/input | `htmlFor="threshold-email"` / `id="threshold-email"` | IoTPage.jsx |
+| Grid view button | `aria-label="Grid view"`, `aria-pressed` | IoTPage.jsx |
+| List view button | `aria-label="List view"`, `aria-pressed` | IoTPage.jsx |
 
 ### Accessibility — SettingsPage
 
 | Element | Change | File |
 |---------|--------|------|
-| Change-password labels | Added `htmlFor={cp-{field}}` | SettingsPage.jsx:486 |
-| Change-password inputs | Added `id={cp-{field}}` | SettingsPage.jsx:489 |
-| Change-password toggles | Added `aria-label` | SettingsPage.jsx:496 |
-| UserModal password label | Added `htmlFor="user-modal-password"` | SettingsPage.jsx:160 |
-| UserModal password input | Added `id="user-modal-password"` | SettingsPage.jsx:165 |
-| UserModal password toggle | Added `aria-label` | SettingsPage.jsx:170 |
+| API key name label/input | `htmlFor="apikey-name"` / `id="apikey-name"` | SettingsPage.jsx |
+| API key expires label/input | `htmlFor="apikey-expires"` / `id="apikey-expires"` | SettingsPage.jsx |
 
 ---
 
@@ -39,7 +43,7 @@ Twenty-fourth iteration: CSV import modal keyboard accessibility, reports label/
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.70s, zero errors) |
+| Frontend build | Pass (zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |
