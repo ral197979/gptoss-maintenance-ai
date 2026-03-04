@@ -343,7 +343,7 @@ export class NotificationService {
     const payload: NotificationPayload = approved
       ? {
           type: 'KYC_APPROVED',
-          title: 'KYC Verified ✓',
+          title: 'KYC Verified',
           message: 'Your identity has been verified successfully!',
           actionUrl: '/profile/kyc',
           priority: 'HIGH'

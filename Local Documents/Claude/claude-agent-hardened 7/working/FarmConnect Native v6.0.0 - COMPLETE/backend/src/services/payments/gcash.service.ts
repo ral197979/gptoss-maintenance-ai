@@ -1,4 +1,5 @@
 import axios from 'axios';
+import crypto from 'crypto';
 import logger from '../../utils/logger';
 
 export interface GCashPaymentRequest {
@@ -110,7 +111,6 @@ export class GCashService {
    */
   async handleWebhook(payload: Record<string, unknown>, signature: string): Promise<boolean> {
     // Verify webhook signature
-    const crypto = require('crypto');
     const expectedSignature = crypto
       .createHmac('sha256', this.secretKey)
       .update(JSON.stringify(payload))

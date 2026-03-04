@@ -1,9 +1,12 @@
 import { Request, Response } from 'express';
+import Stripe from 'stripe';
 import unifiedPaymentService, { PaymentMethod } from '../services/payments/unified-payment.service';
 import gcashService from '../services/payments/gcash.service';
 import paymayaService from '../services/payments/paymaya.service';
 import logger from '../utils/logger';
 import prisma from '../lib/prisma';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', { apiVersion: '2023-10-16' });
 
 interface AuthRequest extends Request {
   user?: {
@@ -154,7 +157,6 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
 export const handleStripeWebhook = async (req: Request, res: Response) => {
   try {
     const sig = req.headers['stripe-signature'] as string;
-    const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
     let event;
     try {

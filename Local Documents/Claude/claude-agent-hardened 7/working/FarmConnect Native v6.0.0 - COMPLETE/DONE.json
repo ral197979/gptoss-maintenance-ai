@@ -1,6 +1,6 @@
 {
   "status": "done",
-  "version": "6.22.0",
+  "version": "6.23.0",
   "checks": {
     "build": true,
     "lint": true,
@@ -8,10 +8,8 @@
   },
   "notes": [
     "13 routes, 0 errors, 9 warnings (non-blocking img/useEffect)",
-    "Safe pagination with isNaN guards + limit clamping on order and product controllers",
-    "Order item validation: productId type check, quantity parseInt + isNaN guard",
-    "Refund amount validation, date range validation, auth controller try/catch (5 handlers)",
-    "ValidationError message sanitized, GCash/shutdown logger context, performance type safety",
-    "139 total improvements completed across 22 releases"
+    "refreshToken try/catch, Stripe + crypto top-level imports, security audit log with data",
+    "Products page error state, notification emoji removed, 6 spinners with role=status",
+    "146 total improvements completed across 23 releases"
   ]
 }

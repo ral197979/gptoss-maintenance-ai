@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.23.0] - 2026-03-04
+
+### Security / Code Quality
+
+- **refreshToken handler try/catch** - Wrapped entire refreshToken handler in try/catch with logger.error. DB errors during token rotation now return clean 500 instead of unhandled rejection.
+- **Stripe top-level import** - Moved `require('stripe')` from inside webhook handler to top-level `import Stripe from 'stripe'`. Eliminates per-request re-require overhead.
+- **crypto top-level import** - Moved `require('crypto')` from inside GCash webhook handler to top-level `import crypto from 'crypto'`.
+- **Security audit log includes data** - `securityAuditLog` middleware now passes auditData (method, path, IP, userId) to logger.info instead of discarding it.
+- **Products page error state** - API fetch failure now shows inline error banner instead of silently showing "No products found".
+- **Notification emoji removed** - Removed Unicode checkmark from KYC notification title per UI/UX directive.
+- **Loading spinner accessibility** - Added `role="status"` and `aria-label="Loading"` to all 6 loading spinners across products, orders, fintech, login, and product detail pages.
+
+---
+
 ## [6.22.0] - 2026-03-04
 
 ### Security / Code Quality

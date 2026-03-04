@@ -206,8 +206,7 @@ export const securityAuditLog = (req: Request, res: Response, next: NextFunction
       userId: (req as AuthRequest).user?.userId,
     };
 
-    // In production, this would be sent to a security monitoring service
-    logger.info('Security audit event');
+    logger.info('Security audit event', auditData);
   }
 
   next();

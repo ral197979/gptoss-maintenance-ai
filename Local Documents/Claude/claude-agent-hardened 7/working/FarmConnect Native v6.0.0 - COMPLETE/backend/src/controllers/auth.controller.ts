@@ -206,71 +206,79 @@ export const logout = async (req: AuthRequest, res: Response) => {
 
 // @desc    Refresh access token
 export const refreshToken = async (req: Request, res: Response) => {
-  const { refreshToken } = req.body;
-
-  if (!refreshToken) {
-    return res.status(401).json({
-      success: false,
-      message: 'Refresh token is required',
-    });
-  }
-
-  // Verify refresh token
-  let decoded: unknown;
   try {
-    decoded = jwt.verify(refreshToken, process.env.JWT_SECRET!);
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(401).json({
+        success: false,
+        message: 'Refresh token is required',
+      });
+    }
+
+    // Verify refresh token
+    let decoded: unknown;
+    try {
+      decoded = jwt.verify(refreshToken, process.env.JWT_SECRET!);
+    } catch (error) {
+      logger.warn('Refresh token verification failed:', error);
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired refresh token',
+      });
+    }
+
+    // Check if refresh token exists in database
+    const storedToken = await prisma.refreshToken.findUnique({
+      where: { token: refreshToken },
+      include: { user: true },
+    });
+
+    if (!storedToken || storedToken.expiresAt < new Date()) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired refresh token',
+      });
+    }
+
+    // Generate new tokens
+    const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(
+      storedToken.user.id,
+      storedToken.user.email,
+      storedToken.user.role
+    );
+
+    // Delete old refresh token
+    await prisma.refreshToken.delete({
+      where: { token: refreshToken },
+    });
+
+    // Store new refresh token
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    await prisma.refreshToken.create({
+      data: {
+        token: newRefreshToken,
+        userId: storedToken.user.id,
+        expiresAt,
+      },
+    });
+
+    res.json({
+      success: true,
+      data: {
+        accessToken: newAccessToken,
+        refreshToken: newRefreshToken,
+      },
+    });
   } catch (error) {
-    logger.warn('Refresh token verification failed:', error);
-    return res.status(401).json({
+    logger.error('Refresh token error:', error);
+    res.status(500).json({
       success: false,
-      message: 'Invalid or expired refresh token',
+      message: 'Failed to refresh token',
     });
   }
-
-  // Check if refresh token exists in database
-  const storedToken = await prisma.refreshToken.findUnique({
-    where: { token: refreshToken },
-    include: { user: true },
-  });
-
-  if (!storedToken || storedToken.expiresAt < new Date()) {
-    return res.status(401).json({
-      success: false,
-      message: 'Invalid or expired refresh token',
-    });
-  }
-
-  // Generate new tokens
-  const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(
-    storedToken.user.id,
-    storedToken.user.email,
-    storedToken.user.role
-  );
-
-  // Delete old refresh token
-  await prisma.refreshToken.delete({
-    where: { token: refreshToken },
-  });
-
-  // Store new refresh token
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 7);
-  
-  await prisma.refreshToken.create({
-    data: {
-      token: newRefreshToken,
-      userId: storedToken.user.id,
-      expiresAt,
-    },
-  });
-
-  res.json({
-    success: true,
-    data: {
-      accessToken: newAccessToken,
-      refreshToken: newRefreshToken,
-    },
-  });
 };
 
 // @desc    Get current user profile

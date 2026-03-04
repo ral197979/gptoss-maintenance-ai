@@ -24,6 +24,7 @@ function ProductsContent() {
 
   const [products, setProducts] = useState<ProductListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState('');
   const [sortBy, setSortBy] = useState('createdAt');
@@ -44,6 +45,7 @@ function ProductsContent() {
     const fetchProducts = async () => {
       try {
         setLoading(true);
+        setError('');
         const params: Record<string, string | number> = {
           page,
           limit: 12,
@@ -59,6 +61,7 @@ function ProductsContent() {
         setTotalPages(response.data.data.pagination.pages);
       } catch {
         setProducts([]);
+        setError('Failed to load products. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -147,11 +150,17 @@ function ProductsContent() {
           </div>
         </div>
 
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
         {loading ? (
-          <div className="flex items-center justify-center py-20">
+          <div className="flex items-center justify-center py-20" role="status" aria-label="Loading products">
             <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent"></div>
           </div>
-        ) : products.length === 0 ? (
+        ) : products.length === 0 && !error ? (
           <div className="text-center py-20">
             <h3 className="text-xl font-semibold text-gray-900 mb-2">No products found</h3>
             <p className="text-gray-500">Try adjusting your filters or search query.</p>
@@ -195,7 +204,7 @@ function ProductsContent() {
 export default function ProductsPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center" role="status" aria-label="Loading">
         <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent"></div>
       </div>
     }>
