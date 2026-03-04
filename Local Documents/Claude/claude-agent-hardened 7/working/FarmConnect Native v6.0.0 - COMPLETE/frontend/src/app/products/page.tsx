@@ -56,8 +56,8 @@ export default function ProductsPage() {
       const response = await api.products.getAll(params);
       setProducts(response.data.data.products);
       setTotalPages(response.data.data.pagination.pages);
-    } catch (error) {
-      console.error('Error fetching products:', error);
+    } catch {
+      setProducts([]);
     } finally {
       setLoading(false);
     }

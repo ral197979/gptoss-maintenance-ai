@@ -1,6 +1,7 @@
 'use client';
 
-import { ShoppingCart, Search, Bell, User, LogOut } from 'lucide-react';
+import { useState } from 'react';
+import { ShoppingCart, Search, Bell, User, LogOut, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useAuthStore, useCartStore, useUIStore } from '@/lib/store';
 import { useRouter } from 'next/navigation';
@@ -10,13 +11,17 @@ export default function Header() {
   const { getItemCount } = useCartStore();
   const { toggleCart } = useUIStore();
   const router = useRouter();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const itemCount = getItemCount();
 
   const handleLogout = () => {
     logout();
+    setMobileMenuOpen(false);
     router.push('/login');
   };
+
+  const closeMobile = () => setMobileMenuOpen(false);
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -90,10 +95,10 @@ export default function Header() {
             </button>
 
             {isAuthenticated ? (
-              <div className="relative group">
+              <div className="relative group hidden lg:block">
                 <button className="p-2 hover:bg-gray-100 rounded-md flex items-center gap-2">
                   <User className="w-5 h-5 text-gray-600" />
-                  <span className="hidden lg:inline text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-gray-700">
                     {user?.firstName}
                   </span>
                 </button>
@@ -120,7 +125,7 @@ export default function Header() {
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
                 <Link
                   href="/login"
                   className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600"
@@ -135,9 +140,105 @@ export default function Header() {
                 </Link>
               </div>
             )}
+
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 hover:bg-gray-100 rounded-md lg:hidden"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            >
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5 text-gray-600" />
+              ) : (
+                <Menu className="w-5 h-5 text-gray-600" />
+              )}
+            </button>
           </div>
         </div>
       </div>
+
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-gray-200 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-3">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search products..."
+                className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-sm"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    const value = (e.target as HTMLInputElement).value;
+                    if (value) {
+                      router.push(`/products?search=${encodeURIComponent(value)}`);
+                      closeMobile();
+                    }
+                  }
+                }}
+              />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            </div>
+
+            <nav className="flex flex-col divide-y divide-gray-100">
+              <Link href="/" onClick={closeMobile} className="py-2.5 text-sm font-medium text-gray-700 hover:text-blue-600">
+                Home
+              </Link>
+              <Link href="/products" onClick={closeMobile} className="py-2.5 text-sm font-medium text-gray-700 hover:text-blue-600">
+                Products
+              </Link>
+              {isAuthenticated && user?.role === 'FARMER' && (
+                <>
+                  <Link href="/dashboard" onClick={closeMobile} className="py-2.5 text-sm font-medium text-gray-700 hover:text-blue-600">
+                    Dashboard
+                  </Link>
+                  <Link href="/fintech" onClick={closeMobile} className="py-2.5 text-sm font-medium text-gray-700 hover:text-blue-600">
+                    Finance
+                  </Link>
+                  <Link href="/harvest" onClick={closeMobile} className="py-2.5 text-sm font-medium text-gray-700 hover:text-blue-600">
+                    Harvest
+                  </Link>
+                </>
+              )}
+              {isAuthenticated && (
+                <Link href="/orders" onClick={closeMobile} className="py-2.5 text-sm font-medium text-gray-700 hover:text-blue-600">
+                  Orders
+                </Link>
+              )}
+            </nav>
+
+            {isAuthenticated ? (
+              <div className="flex flex-col divide-y divide-gray-100 border-t border-gray-200 pt-2">
+                <Link href="/profile" onClick={closeMobile} className="py-2.5 text-sm font-medium text-gray-700 hover:text-blue-600 flex items-center gap-2">
+                  <User className="w-4 h-4" />
+                  Profile Settings
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="py-2.5 text-sm font-medium text-red-600 hover:text-red-700 flex items-center gap-2 text-left"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-3 border-t border-gray-200 pt-3">
+                <Link
+                  href="/login"
+                  onClick={closeMobile}
+                  className="flex-1 text-center px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={closeMobile}
+                  className="flex-1 text-center px-4 py-2 text-sm font-medium bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

@@ -1,4 +1,4 @@
-# BUILD_REPORT.md - FarmConnect Native v6.1.0
+# BUILD_REPORT.md - FarmConnect Native v6.2.0
 
 ## Build Status: PASS
 
@@ -6,7 +6,7 @@
 
 - **Command:** `npm run build`
 - **Framework:** Next.js 14.2.5 (static export)
-- **Result:** Compiled successfully, 11 routes generated
+- **Result:** Compiled successfully, 13 routes generated
 - **Errors:** 0
 - **Warnings:** 8 (non-blocking)
   - 5x `@next/next/no-img-element` - img tags used instead of next/image (required for Capacitor static export)
@@ -16,14 +16,16 @@
 
 | Route | Type | Size | First Load JS |
 |-------|------|------|---------------|
-| / | Static | 2.85 kB | 96.8 kB |
-| /checkout | Static | 3.94 kB | 116 kB |
-| /fintech | Static | 3.36 kB | 115 kB |
+| / | Static | 2.37 kB | 96.8 kB |
+| /checkout | Static | 4.39 kB | 116 kB |
+| /dashboard | Static | 3.22 kB | 122 kB |
+| /fintech | Static | 3.82 kB | 115 kB |
 | /harvest | Static | 3.9 kB | 91 kB |
-| /login | Static | 2.88 kB | 122 kB |
-| /orders | Static | 3.5 kB | 115 kB |
-| /products | Static | 4.03 kB | 123 kB |
-| /products/[id] | Dynamic | 3.89 kB | 116 kB |
+| /login | Static | 2.88 kB | 121 kB |
+| /orders | Static | 3.96 kB | 115 kB |
+| /products | Static | 4.01 kB | 123 kB |
+| /products/[id] | Dynamic | 4.36 kB | 116 kB |
+| /profile | Static | 2.75 kB | 114 kB |
 | /register | Static | 2.64 kB | 119 kB |
 
 Shared JS: 87.1 kB
@@ -40,68 +42,60 @@ Shared JS: 87.1 kB
 
 ---
 
-## Changes Summary
+## Changes in v6.2.0
+
+### Features Added
+
+1. **Profile page** (`/profile`) - Full profile settings page with editable fields (name, phone), disabled email, account type display, inline save/error feedback, auth guard redirect.
+2. **Dashboard page** (`/dashboard`) - Farmer dashboard with stats grid (products, pending orders, active harvests, revenue), product listings, recent orders with status badges, upcoming harvests section. Auth + role guard.
+3. **Mobile responsive navigation** - Hamburger menu button (visible < lg), mobile menu panel with search, nav links, account actions. Closes on navigation.
+4. **API client type safety** - Replaced all `any` parameter types in API client with typed signatures (Record, specific interfaces).
 
 ### Bugs Fixed
 
-1. **Password validation mismatch** - Frontend required 6 chars, backend required 8. Aligned frontend to 8.
-2. **useSearchParams without Suspense** - Login page crashed on static export. Wrapped in Suspense boundary.
-3. **Viewport metadata deprecation** - Moved viewport/themeColor from metadata export to separate viewport export per Next.js 14 API.
-4. **alert() in checkout** - Replaced browser alert with inline error banner.
-5. **console.log in production** - Removed all console.log/console.error from 6 pages.
-6. **any type overuse** - Replaced all any types with proper TypeScript interfaces across 5 files.
-
-### UI/UX Directive Compliance
-
-All frontend pages and components rewritten to match AGENT.md UI/UX directive:
-
-- Removed all emojis from UI text and placeholders
-- Removed all gradient backgrounds (gradient-green, gradient-hero, from-green-*)
-- Removed all glassmorphism effects (backdrop-blur, glass-effect)
-- Removed all bubble UI (rounded-2xl/3xl replaced with rounded-md/rounded-lg)
-- Removed all decorative animations (fadeIn, slideIn, hover:scale)
-- Applied Inter font (replaced Plus Jakarta Sans)
-- Applied muted blue (#2563eb) accent (replaced green #16a34a)
-- Applied professional flat surfaces with 1px borders
-- Applied restrained spacing throughout
+1. **Remaining `any` type in register page** - `catch (error: any)` replaced with `catch (err: unknown)` and proper type narrowing.
+2. **Remaining console.error in products page** - `console.error('Error fetching products:', error)` removed.
 
 ### Files Modified
 
 | File | Action |
 |------|--------|
-| frontend/src/styles/globals.css | Rewritten - flat design system |
-| frontend/src/app/layout.tsx | Rewritten - Inter font, viewport export, Footer |
-| frontend/src/app/page.tsx | Rewritten - flat design, search navigation |
-| frontend/src/app/login/page.tsx | Rewritten - Suspense boundary, flat design |
-| frontend/src/app/register/page.tsx | Edited - password validation, flat design |
-| frontend/src/app/products/page.tsx | Edited - typed interfaces, flat design |
-| frontend/src/app/products/[id]/page.tsx | Rewritten - typed interfaces, flat design |
-| frontend/src/app/checkout/page.tsx | Edited - error state, flat design |
-| frontend/src/app/orders/page.tsx | Rewritten - typed interfaces, flat design |
-| frontend/src/app/fintech/page.tsx | Rewritten - typed interfaces, removed console.log |
-| frontend/src/app/harvest/page.tsx | Rewritten - typed interface, flat design |
-| frontend/src/components/layout/Header.tsx | Rewritten - flat design |
-| frontend/src/components/layout/Footer.tsx | Created - site footer |
-| frontend/src/components/cart/CartDrawer.tsx | Rewritten - flat design |
-| frontend/src/components/product/ProductCard.tsx | Rewritten - flat design |
+| frontend/src/components/layout/Header.tsx | Rewritten - added mobile hamburger menu, mobile nav panel |
+| frontend/src/lib/api.ts | Edited - replaced all `any` types with proper typed signatures |
+| frontend/src/app/register/page.tsx | Edited - fixed `any` in catch clause |
+| frontend/src/app/products/page.tsx | Edited - removed console.error |
 
 ### Files Created
 
 | File | Purpose |
 |------|---------|
-| .gitignore | Root gitignore covering secrets, builds, IDE files |
-| .env.example | Environment configuration template |
-| frontend/.eslintrc.json | ESLint config with next/core-web-vitals |
-| frontend/src/components/layout/Footer.tsx | Site footer component |
-| IMPROVEMENTS.md | Feature development tracker |
-| BUILD_REPORT.md | This file |
-| CHANGELOG.md | Updated with v6.1.0 entry |
-| DONE.json | Completion signal |
+| frontend/src/app/profile/page.tsx | Profile settings page |
+| frontend/src/app/dashboard/page.tsx | Farmer dashboard page |
 
-### Features Added
+---
 
-1. **Footer component** - 4-column site footer with navigation links and copyright
-2. **Search navigation** - Home page search input navigates to /products on Enter key
+## Cumulative Changes (v6.0.0 -> v6.2.0)
+
+### All Bugs Fixed
+
+1. Password validation mismatch (6 -> 8 chars)
+2. useSearchParams Suspense boundary for static export
+3. Viewport metadata API (Next.js 14)
+4. alert() replaced with inline error states
+5. All console.log/console.error removed from production code
+6. All `any` types replaced with proper TypeScript interfaces (pages + API client)
+
+### All Features Added
+
+1. Footer component with navigation links
+2. Home page search navigates to /products on Enter
+3. Profile settings page
+4. Farmer dashboard page
+5. Mobile responsive navigation
+
+### UI/UX Directive Compliance
+
+All pages comply with AGENT.md UI/UX directive: no emojis, no gradients, no glassmorphism, no bubble UI, no decorative animations. Inter font, muted blue accent, flat surfaces, 1px borders, restrained spacing.
 
 ---
 
@@ -109,7 +103,7 @@ All frontend pages and components rewritten to match AGENT.md UI/UX directive:
 
 | Check | Status |
 |-------|--------|
-| Build compiles | Pass |
+| Build compiles (0 errors) | Pass |
 | Zero TypeScript errors | Pass |
 | Zero lint errors | Pass |
 | No console.log in production | Pass |
@@ -121,3 +115,6 @@ All frontend pages and components rewritten to match AGENT.md UI/UX directive:
 | Error states (not alerts) | Pass |
 | Suspense boundaries | Pass |
 | Viewport metadata API | Pass |
+| All `any` types removed | Pass |
+| Mobile responsive | Pass |
+| All nav links have pages | Pass |

@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [6.2.0] - 2026-03-04
+
+### Added
+
+- **Profile page** (`/profile`) - Full profile settings page with editable name/phone, auth guard, inline save/error feedback.
+- **Dashboard page** (`/dashboard`) - Farmer dashboard with stats, product listings, recent orders, upcoming harvests, role guard.
+- **Mobile responsive navigation** - Hamburger menu with search, nav links, and account actions for screens below lg breakpoint.
+- **API client type safety** - All `any` parameter types replaced with proper typed signatures.
+
+### Fixed
+
+- **Remaining `any` in register page** - `catch (error: any)` replaced with proper unknown type narrowing.
+- **Remaining console.error in products page** - Removed `console.error` from product fetch error handler.
+
+---
+
 ## [6.1.0] - 2026-03-04
 
 ### Fixed
@@ -403,5 +419,5 @@ None at release. See [SETUP-GUIDE.md](./SETUP-GUIDE.md) Troubleshooting section 
 ---
 
 **Last Updated:** March 4, 2026
-**Current Version:** 6.1.0
+**Current Version:** 6.2.0
 **Status:** Production Ready

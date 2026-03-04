@@ -40,8 +40,9 @@ export default function RegisterPage() {
       const { confirmPassword, ...registerData } = formData;
       await api.auth.register(registerData);
       router.push('/login?registered=true');
-    } catch (error: any) {
-      setError(error.response?.data?.error || 'Registration failed');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: string } } };
+      setError(axiosErr.response?.data?.error || 'Registration failed');
     } finally {
       setLoading(false);
     }
