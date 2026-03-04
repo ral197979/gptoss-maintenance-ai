@@ -1,4 +1,4 @@
-# IMPROVEMENTS.md — FacilityHub Pro v2.57.0
+# IMPROVEMENTS.md — FacilityHub Pro v2.58.0
 
 Ranked by impact. Checked items are implemented.
 
@@ -100,11 +100,17 @@ Ranked by impact. Checked items are implemented.
 
 - [x] **46. Calendar accessibility improvements** — Added `role="group"` with `aria-label="Event type filter"` to Legend filter buttons. Added `aria-pressed` to each filter button so screen readers announce active state. Added `aria-hidden` to decorative color dots. Added `aria-label` to "+N more" overflow button with event count context. *(v2.57.0)*
 
+- [x] **47. Calendar PATCH validation parity** — Added missing `all_day` (isBoolean) and `building_id` (isUUID) validators to calendar PATCH route, matching the POST route's existing validators. Both fields were already accepted in the `allowed` whitelist but lacked type-checking. *(v2.58.0)*
+
+- [x] **48. Compliance dynamic aria-label** — Changed static `aria-label="Edit checklist"` to `aria-label="Edit {name} checklist"` on Compliance edit buttons. Screen readers now announce which checklist is being edited. *(v2.58.0)*
+
+- [x] **49. CSV import text field length validation** — Added text field length checks to both asset and work order CSV import validation: asset_tag (100), name (200), category (100), location/manufacturer/model (200), serial_number (100), notes (2000), title (200), description (2000). Matches the limits enforced by the corresponding API route validators. *(v2.58.0)*
+
 ## Low Impact / Deferred
 
-- [ ] **47. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
+- [ ] **50. Export notifications history** — Notifications can be marked read but cannot be exported for compliance audits. [DEFERRED]
 
-- [ ] **48. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
+- [ ] **51. Breadcrumb on all detail pages** — The Breadcrumb component exists but is not used on all detail/edit views. [DEFERRED]
 
-- [ ] **49. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
+- [ ] **52. ARIA tab roles** — Several pages with tab navigation missing `role="tablist"` / `role="tab"` / `aria-selected`. [DEFERRED]
 

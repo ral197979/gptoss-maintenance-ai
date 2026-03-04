@@ -1,28 +1,32 @@
-# BUILD_REPORT.md — FacilityHub Pro v2.57.0
+# BUILD_REPORT.md — FacilityHub Pro v2.58.0
 
 ## Summary
 
-Nineteenth iteration: Procurement table aria-labels and Calendar accessibility improvements.
+Twentieth iteration: Calendar PATCH validation parity, Compliance dynamic aria-label, CSV import text field length validation.
 
 ---
 
 ## What Changed
 
-### Accessibility — Procurement Tables
+### Security — Calendar PATCH Validation
 
-| Element | aria-label | File |
-|---------|-----------|------|
-| Line items editor table | `Line items` | ProcurementPage.jsx:70 |
-| Detail view table | `Purchase order line items` | ProcurementPage.jsx:221 |
+| Validator | Rule | File |
+|-----------|------|------|
+| `all_day` | `.optional().isBoolean()` | calendar.js:143 |
+| `building_id` | `.optional({ nullable: true }).isUUID()` | calendar.js:147 |
 
-### Accessibility — Calendar
+### Accessibility — Compliance Edit Button
 
 | Element | Change | File |
 |---------|--------|------|
-| Legend wrapper | `role="group" aria-label="Event type filter"` | CalendarPage.jsx:269 |
-| Filter buttons | `aria-pressed={typeFilter === type}` | CalendarPage.jsx:271 |
-| Color dots | `aria-hidden="true"` | CalendarPage.jsx:273 |
-| "+N more" button | `aria-label="Show N more events"` | CalendarPage.jsx:403 |
+| Edit button | `aria-label="Edit checklist"` → `aria-label="Edit {name} checklist"` | CompliancePage.jsx |
+
+### Security — CSV Import Length Validation
+
+| Import | Fields | Limits | File |
+|--------|--------|--------|------|
+| Asset | asset_tag, name, category, location, manufacturer, model, serial_number, notes | 100–2000 chars | import.js |
+| Work Order | title, description, notes, location | 200–2000 chars | import.js |
 
 ---
 
@@ -30,7 +34,7 @@ Nineteenth iteration: Procurement table aria-labels and Calendar accessibility i
 
 | Check | Status |
 |-------|--------|
-| Frontend build | Pass (3.62s, zero errors) |
+| Frontend build | Pass (3.65s, zero errors) |
 | Backend lint (`--max-warnings=0`) | Pass |
 | Frontend lint (`--max-warnings=0`) | Pass |
 | No hardcoded secrets | Pass |

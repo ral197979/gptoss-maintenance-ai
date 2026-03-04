@@ -116,6 +116,16 @@ router.post('/assets', authenticate, writeRoles,
         if (!row.name?.trim())      rowErrors.push('name is required');
         if (!row.category?.trim())  rowErrors.push('category is required');
 
+        // Text field length limits (match API route validators)
+        if (row.asset_tag?.trim().length > 100)      rowErrors.push('asset_tag exceeds 100 characters');
+        if (row.name?.trim().length > 200)            rowErrors.push('name exceeds 200 characters');
+        if (row.category?.trim().length > 100)        rowErrors.push('category exceeds 100 characters');
+        if (row.location && row.location.length > 200)         rowErrors.push('location exceeds 200 characters');
+        if (row.manufacturer && row.manufacturer.length > 200) rowErrors.push('manufacturer exceeds 200 characters');
+        if (row.model && row.model.length > 200)               rowErrors.push('model exceeds 200 characters');
+        if (row.serial_number && row.serial_number.length > 100) rowErrors.push('serial_number exceeds 100 characters');
+        if (row.notes && row.notes.length > 2000)              rowErrors.push('notes exceeds 2000 characters');
+
         // Enum validation
         if (row.status && !VALID.asset.status.includes(row.status)) {
           rowErrors.push(`status "${row.status}" is invalid. Use: ${VALID.asset.status.join(', ')}`);
@@ -227,6 +237,13 @@ router.post('/workorders', authenticate, writeRoles,
         const rowErrors = [];
 
         if (!row.title?.trim()) rowErrors.push('title is required');
+
+        // Text field length limits (match API route validators)
+        if (row.title?.trim().length > 200)           rowErrors.push('title exceeds 200 characters');
+        if (row.description && row.description.length > 2000) rowErrors.push('description exceeds 2000 characters');
+        if (row.notes && row.notes.length > 2000)     rowErrors.push('notes exceeds 2000 characters');
+        if (row.location && row.location.length > 200) rowErrors.push('location exceeds 200 characters');
+
         if (row.type && !VALID.workorder.type.includes(row.type)) {
           rowErrors.push(`type "${row.type}" invalid. Use: ${VALID.workorder.type.join(', ')}`);
         }

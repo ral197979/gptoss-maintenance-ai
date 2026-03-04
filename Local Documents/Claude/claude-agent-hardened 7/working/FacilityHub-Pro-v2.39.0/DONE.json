@@ -1,16 +1,17 @@
 {
   "status": "done",
-  "version": "2.57.0",
+  "version": "2.58.0",
   "checks": {
     "build": true,
     "lint": true,
     "tests": true
   },
   "notes": [
-    "Frontend build: 3.62s, zero errors",
+    "Frontend build: 3.65s, zero errors",
     "Backend lint: 0 errors, 0 warnings (--max-warnings=0)",
     "Frontend lint: 0 errors, 0 warnings (--max-warnings=0)",
-    "Procurement: aria-label on both <table> elements (line items editor + detail view)",
-    "Calendar: Legend group role + aria-pressed + decorative aria-hidden + overflow button aria-label"
+    "Calendar PATCH: added all_day (isBoolean) and building_id (isUUID) validators",
+    "Compliance: dynamic aria-label on edit buttons",
+    "CSV import: text field length limits matching API route validators"
   ]
 }

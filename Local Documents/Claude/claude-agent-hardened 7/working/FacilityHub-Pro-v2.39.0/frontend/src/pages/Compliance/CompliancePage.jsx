@@ -271,7 +271,7 @@ export default function CompliancePage() {
                     <h3 className="font-bold text-gray-900 dark:text-white text-sm truncate">{item.name}</h3>
                     <p className="text-xs text-gray-500 dark:text-slate-400">{item.building_name}</p>
                   </div>
-                  <button onClick={e=>{e.stopPropagation();setSelected(item);}} aria-label="Edit checklist"
+                  <button onClick={e=>{e.stopPropagation();setSelected(item);}} aria-label={`Edit ${item.name} checklist`}
                     className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-600 rounded text-gray-400 ml-2 flex-shrink-0">
                     <Edit className="w-4 h-4"/>
                   </button>

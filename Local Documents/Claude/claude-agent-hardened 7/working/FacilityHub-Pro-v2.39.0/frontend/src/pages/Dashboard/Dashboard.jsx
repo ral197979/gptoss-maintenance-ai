@@ -370,7 +370,7 @@ export default function Dashboard() {
 
       {/* ── Footer status bar ───────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-4 text-xs text-gray-400 dark:text-slate-500 px-1">
-        <span>FacilityHub Pro v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.57.0'}</span>
+        <span>FacilityHub Pro v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.58.0'}</span>
         <span>·</span>
         <span>Backend: Node.js + Express</span>
         <span>·</span>

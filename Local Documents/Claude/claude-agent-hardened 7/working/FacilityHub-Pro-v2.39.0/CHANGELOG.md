@@ -1,3 +1,16 @@
+## [2.58.0] — 2026-03-04 — Calendar Validation, Compliance Label, Import Length Checks
+
+### Security
+
+- **Calendar PATCH validation parity** — Added missing `all_day` (isBoolean) and `building_id` (isUUID) validators to the calendar event PATCH route. Both fields were accepted in the update whitelist but lacked type-checking, allowing malformed values to bypass validation.
+- **CSV import text field length validation** — Added length limits to asset CSV import (asset_tag 100, name 200, category 100, location/manufacturer/model 200, serial_number 100, notes 2000) and work order CSV import (title 200, description 2000, notes 2000, location 200). Matches the constraints enforced by the corresponding API routes.
+
+### Accessibility
+
+- **Compliance dynamic aria-label** — Changed static `aria-label="Edit checklist"` to dynamic `aria-label="Edit {name} checklist"` on Compliance edit buttons. Screen readers now announce which specific checklist is being edited.
+
+---
+
 ## [2.57.0] — 2026-03-04 — Procurement Table & Calendar Accessibility
 
 ### Accessibility

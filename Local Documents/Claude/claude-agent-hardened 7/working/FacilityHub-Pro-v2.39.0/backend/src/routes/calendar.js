@@ -140,9 +140,11 @@ calendarRouter.patch('/events/:id', useCalendar, [
   body('title').optional().trim().notEmpty().isLength({ max: 255 }),
   body('start_date').optional().isISO8601(),
   body('end_date').optional({ nullable: true }).isISO8601(),
+  body('all_day').optional().isBoolean(),
   body('description').optional({ nullable: true }).isLength({ max: 1000 }),
   body('location').optional({ nullable: true }).isLength({ max: 255 }),
   body('color').optional({ nullable: true }).matches(/^#[0-9A-Fa-f]{6}$/),
+  body('building_id').optional({ nullable: true }).isUUID(),
 ], auditMiddleware('update', 'calendar'), async (req, res, next) => {
   try {
     if (!handleValidation(req, res)) return;
