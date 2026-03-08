@@ -49,4 +49,25 @@ const withTransaction = async (fn) => {
   }
 };
 
-module.exports = { pool, query, getClient, withTransaction };
+/**
+ * Build parameterized SET clause fragments for PATCH/PUT updates.
+ * Only columns present in the allowed list AND the body are included.
+ * Mutates the params array by pushing values.
+ *
+ * @param {string[]} allowed - Whitelist of safe column names
+ * @param {object} body - Request body to pick values from
+ * @param {any[]} params - Params array (mutated: values are pushed)
+ * @returns {string[]} SET fragments, e.g. ['name = $2', 'status = $3']
+ */
+const buildPatchSets = (allowed, body, params) => {
+  const sets = [];
+  for (const col of allowed) {
+    if (body[col] !== undefined) {
+      params.push(body[col]);
+      sets.push(`${col} = $${params.length}`);
+    }
+  }
+  return sets;
+};
+
+module.exports = { pool, query, getClient, withTransaction, buildPatchSets };

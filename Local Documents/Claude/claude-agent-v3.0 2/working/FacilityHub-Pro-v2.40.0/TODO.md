@@ -154,9 +154,9 @@
 
 ### Architecture / Code Quality
 
-- [ ] [MEDIUM] **Dynamic column interpolation pattern** — `assets.js:39`, `workorders.js:49`, and many PATCH handlers — While allowlisted, brittle pattern of interpolating column names into SQL. Consider a helper function.
+- [x] [MEDIUM] **Dynamic column interpolation pattern** — Fixed: Created `buildPatchSets(allowed, body, params)` helper in `config/db.js`. Refactored PATCH handlers in timelabor.js, changeorders.js, fieldreports.js, safety.js (2 handlers), training.js (2 handlers) to use the shared helper. Sort column interpolation in GET handlers is already safe via strict allowlist validation.
 
-- [ ] [MEDIUM] **Duplicate Pool creation in seed-demo.js** — Creates its own `new Pool()` bypassing `config/db.js`, duplicating connection logic.
+- [x] [MEDIUM] **Duplicate Pool creation in seed-demo.js** — Fixed: Replaced `new Pool()` with `require('../config/db')`. Now uses the shared pool with SSL, connection timeout, and pool sizing settings from `config/db.js`.
 
 ### Missing Tests
 
@@ -168,7 +168,7 @@
 
 <!-- STATUS
 total: 63
-completed: 52
+completed: 54
 critical_remaining: 0
 high_remaining: 0
 -->

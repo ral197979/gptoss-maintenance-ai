@@ -4,7 +4,7 @@
  */
 const router = require('express').Router();
 const { body, validationResult } = require('express-validator');
-const { query, withOrgContext } = require('../config/db');
+const { query, withOrgContext, buildPatchSets } = require('../config/db');
 const { requirePermission, requireRole } = require('../middleware/auth');
 const { authenticateApiKey } = require('../middleware/apiKeyAuth');
 const { auditMiddleware } = require('../middleware/errorHandler');
@@ -127,10 +127,8 @@ router.patch('/:id', use, perm, write, auditMiddleware('update', 'safety_inciden
       const allowed = ['description','severity','category','date','time','location','building_id',
         'work_order_id','immediate_actions','injury_desc','root_cause','investigator',
         'investigator_notes','osha_recordable','days_lost','witnesses','status'];
-      const sets = []; const params = [req.orgId];
-      for (const k of allowed) {
-        if (req.body[k] !== undefined) { params.push(req.body[k]); sets.push(`${k} = $${params.length}`); }
-      }
+      const params = [req.orgId];
+      const sets = buildPatchSets(allowed, req.body, params);
       if (!sets.length) return res.status(400).json({ error: 'No fields to update' });
       if (req.body.status === 'closed') { sets.push(`closed_at = NOW()`); }
       sets.push(`updated_at = NOW()`);
@@ -161,10 +159,8 @@ router.post('/:id/corrective-actions', use, perm, write, async (req, res, next) 
 router.patch('/ca/:caId', use, perm, write, async (req, res, next) => {
   try {
     const allowed = ['description','assignee','assigned_to_id','due_date','status'];
-    const sets = []; const params = [req.orgId];
-    for (const k of allowed) {
-      if (req.body[k] !== undefined) { params.push(req.body[k]); sets.push(`${k} = $${params.length}`); }
-    }
+    const params = [req.orgId];
+    const sets = buildPatchSets(allowed, req.body, params);
     if (req.body.status === 'complete') { sets.push(`completed_at = NOW()`); }
     sets.push(`updated_at = NOW()`);
     params.push(req.params.caId);

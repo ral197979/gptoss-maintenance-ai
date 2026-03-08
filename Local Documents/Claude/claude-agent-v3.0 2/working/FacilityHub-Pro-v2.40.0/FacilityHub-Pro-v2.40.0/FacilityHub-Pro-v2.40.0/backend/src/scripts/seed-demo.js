@@ -11,9 +11,9 @@
  *   node src/scripts/seed-demo.js --wipe-only  # wipe only, no seed
  */
 require('dotenv').config();
-const { Pool } = require('pg');
 const bcrypt   = require('bcryptjs');
 const crypto   = require('crypto');
+const { pool, query: q } = require('../config/db');
 
 // Guard: refuse to run against production
 if (process.env.NODE_ENV === 'production') {
@@ -25,16 +25,6 @@ if (!process.env.DB_PASSWORD) {
   console.error('ERROR: DB_PASSWORD environment variable is required. Set it in .env or export it.');
   process.exit(1);
 }
-
-const pool = new Pool({
-  host:     process.env.DB_HOST     || 'localhost',
-  port:     parseInt(process.env.DB_PORT || '5432'),
-  database: process.env.DB_NAME     || 'facilityhub',
-  user:     process.env.DB_USER     || 'facilityhub',
-  password: process.env.DB_PASSWORD,
-});
-
-const q = (text, params) => pool.query(text, params);
 const WIPE  = process.argv.includes('--wipe');
 const WIPE_ONLY = process.argv.includes('--wipe-only');
 
