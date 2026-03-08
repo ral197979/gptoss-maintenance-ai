@@ -47,53 +47,53 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 ## HIGH-SEC — Significantly weakens security posture
 
-- [ ] 19. **App Factory endpoints lack authentication entirely** — `backend/app_factory.py:794-861` — `/api/factory/build`, `/api/factory/builds` have no `Depends(get_current_user)`. Unauthenticated users can trigger builds.
+- [x] 19. **App Factory endpoints lack authentication entirely** — `backend/app_factory.py:794-861` — `/api/factory/build`, `/api/factory/builds` have no `Depends(get_current_user)`. Unauthenticated users can trigger builds.
 
-- [ ] 20. **Missing rate limiting on auth endpoints** — `backend/api/v1/auth.py:30,140,422` — `/auth/register`, `/auth/login`, `/auth/request-password-reset` have no rate limiter. Credential stuffing and email spam possible.
+- [x] 20. **Missing rate limiting on auth endpoints** — `backend/api/v1/auth.py:30,140,422` — `/auth/register`, `/auth/login`, `/auth/request-password-reset` have no rate limiter. Credential stuffing and email spam possible.
 
-- [ ] 21. **Inconsistent environment variable for production detection** — `backend/security_hardening.py:42` checks `DESKTOPAI_ENV`, `backend/middleware/csrf.py:48` checks `ENVIRONMENT`. Setting only one leaves the other in dev mode.
+- [x] 21. **Inconsistent environment variable for production detection** — `backend/security_hardening.py:42` checks `DESKTOPAI_ENV`, `backend/middleware/csrf.py:48` checks `ENVIRONMENT`. Setting only one leaves the other in dev mode.
 
-- [ ] 22. **Refresh token lacks tenant_id** — `backend/auth/jwt_handler.py:89-110` — Refresh tokens contain only `user_id`, no `tenant_id`. Cross-tenant token reuse possible for multi-tenant users.
+- [x] 22. **Refresh token lacks tenant_id** — `backend/auth/jwt_handler.py:89-110` — Refresh tokens contain only `user_id`, no `tenant_id`. Cross-tenant token reuse possible for multi-tenant users.
 
-- [ ] 23. **Password reset tokens not single-use (no jti/revocation)** — `backend/auth/jwt_handler.py:236-287` — No `jti` claim, no usage tracking. Intercepted tokens replayable for 1 hour.
+- [x] 23. **Password reset tokens not single-use (no jti/revocation)** — `backend/auth/jwt_handler.py:236-287` — No `jti` claim, no usage tracking. Intercepted tokens replayable for 1 hour.
 
-- [ ] 24. **Email verification tokens not single-use** — `backend/auth/jwt_handler.py:291-342` — Same issue, 24-hour replay window.
+- [x] 24. **Email verification tokens not single-use** — `backend/auth/jwt_handler.py:291-342` — Same issue, 24-hour replay window.
 
-- [ ] 25. **Hardcoded postgres credentials in generated docker-compose** — `backend/app_factory.py:683-689` — Generated compose files contain `POSTGRES_PASSWORD=postgres`.
+- [x] 25. **Hardcoded postgres credentials in generated docker-compose** — `backend/app_factory.py:683-689` — Generated compose files contain `POSTGRES_PASSWORD=postgres`.
 
-- [ ] 26. **Client-supplied X-Request-ID trusted without sanitization** — `backend/middleware/request_id.py:73-76` — Enables log injection via newlines/control characters.
+- [x] 26. **Client-supplied X-Request-ID trusted without sanitization** — `backend/middleware/request_id.py:73-76` — Enables log injection via newlines/control characters.
 
-- [ ] 27. **Swarm endpoints use hardcoded default tenant** — `backend/api/v1/swarm.py:37-42` — All users share `"local-dev-tenant"` instead of JWT-based tenant isolation.
+- [x] 27. **Swarm endpoints use hardcoded default tenant** — `backend/api/v1/swarm.py:37-42` — All users share `"local-dev-tenant"` instead of JWT-based tenant isolation.
 
-- [ ] 28. **Swarm endpoints manually create DB sessions** — `backend/api/v1/swarm.py:95+` — 16 endpoints use `SessionLocal()` instead of `Depends(get_db)`, bypassing tenant context and connection pooling.
+- [x] 28. **Swarm endpoints manually create DB sessions** — `backend/api/v1/swarm.py:95+` — 16 endpoints use `SessionLocal()` instead of `Depends(get_db)`, bypassing tenant context and connection pooling.
 
-- [ ] 29. **Exception details leaked in billing/sandbox error responses** — `backend/api/v1/billing.py:167-172`, `backend/api/v1/sandbox.py:126-130` — `detail=str(e)` exposes Stripe keys, internal paths, stack traces.
+- [x] 29. **Exception details leaked in billing/sandbox error responses** — `backend/api/v1/billing.py:167-172`, `backend/api/v1/sandbox.py:126-130` — `detail=str(e)` exposes Stripe keys, internal paths, stack traces.
 
-- [ ] 30. **Unsafe session import endpoint** — `backend/api/v1/sandbox.py:226-234` — `/sandbox/import` accepts arbitrary JSON to replace global singleton runtime.
+- [x] 30. **Unsafe session import endpoint** — `backend/api/v1/sandbox.py:226-234` — `/sandbox/import` accepts arbitrary JSON to replace global singleton runtime.
 
-- [ ] 31. **Weak password validation on reset-password** — `backend/api/v1/auth.py:482` — Only checks `len >= 8`, missing complexity rules used in registration.
+- [x] 31. **Weak password validation on reset-password** — `backend/api/v1/auth.py:482` — Only checks `len >= 8`, missing complexity rules used in registration.
 
-- [ ] 32. **WebSocket connections lack authentication** — `webapp/src/hooks/useConvergentOptimizer.ts:193`, `webapp/src/hooks/useCollaboration.ts:67`, etc. — No auth tokens passed on WS connections.
+- [x] 32. **WebSocket connections lack authentication** — `webapp/src/hooks/useConvergentOptimizer.ts:193`, `webapp/src/hooks/useCollaboration.ts:67`, etc. — No auth tokens passed on WS connections.
 
-- [ ] 33. **Hardcoded ws:// WebSocket URLs** — `webapp/src/hooks/useConvergentOptimizer.ts:193`, `webapp/src/components/ConvergentOptimizer/ConvergentOptimizer.tsx:391` — Data sent in cleartext even when page is HTTPS.
+- [x] 33. **Hardcoded ws:// WebSocket URLs** — `webapp/src/hooks/useConvergentOptimizer.ts:193`, `webapp/src/components/ConvergentOptimizer/ConvergentOptimizer.tsx:391` — Data sent in cleartext even when page is HTTPS.
 
-- [ ] 34. **PostMessage listener lacks origin validation** — `webapp/src/components/JSXPreview/PreviewPane.tsx:65-80` — Any page can send `__desktopai` messages.
+- [x] 34. **PostMessage listener lacks origin validation** — `webapp/src/components/JSXPreview/PreviewPane.tsx:65-80` — Any page can send `__desktopai` messages.
 
-- [ ] 35. **iframe sandbox negated by allow-scripts + allow-same-origin** — `webapp/src/components/JSXPreview/PreviewPane.tsx:188` — Effectively no sandbox.
+- [x] 35. **iframe sandbox negated by allow-scripts + allow-same-origin** — `webapp/src/components/JSXPreview/PreviewPane.tsx:188` — Effectively no sandbox.
 
-- [ ] 36. **Hardcoded test credentials in E2E fixture** — `webapp/e2e/fixtures/auth.ts:15-19` — `TestPass123!` committed to source.
+- [x] 36. **Hardcoded test credentials in E2E fixture** — `webapp/e2e/fixtures/auth.ts:15-19` — `TestPass123!` committed to source.
 
-- [ ] 37. **Missing tenant isolation on build/project lookups** — `backend/tasks/secure_build_tasks.py:70,76` — Build and project loaded by ID only, no `tenant_id` filter.
+- [x] 37. **Missing tenant isolation on build/project lookups** — `backend/tasks/secure_build_tasks.py:70,76` — Build and project loaded by ID only, no `tenant_id` filter.
 
-- [ ] 38. **Unsafe from_dict model creation** — `backend/models/base.py:107-113` — Allows setting `id`, `tenant_id`, `role`, `is_active` from untrusted dicts.
+- [x] 38. **Unsafe from_dict model creation** — `backend/models/base.py:107-113` — Allows setting `id`, `tenant_id`, `role`, `is_active` from untrusted dicts.
 
-- [ ] 39. **Environment variables stored unencrypted in DB** — `backend/models/project.py:43`, `backend/models/build.py:54` — `environment_vars` (may contain secrets) stored as plaintext JSON.
+- [x] 39. **Environment variables stored unencrypted in DB** — `backend/models/project.py:43`, `backend/models/build.py:54` — `environment_vars` (may contain secrets) stored as plaintext JSON.
 
-- [ ] 40. **API key hashed with unsalted SHA-256** — `backend/models/api_key.py:93` — Vulnerable to rainbow table attacks.
+- [x] 40. **API key hashed with unsalted SHA-256** — `backend/models/api_key.py:93` — Vulnerable to rainbow table attacks.
 
-- [ ] 41. **User-controlled environment_vars in ProjectUpdate** — `backend/schemas/schemas.py:173-175` — Free-form `Dict[str, Any]` injected into build environments.
+- [x] 41. **User-controlled environment_vars in ProjectUpdate** — `backend/schemas/schemas.py:173-175` — Free-form `Dict[str, Any]` injected into build environments.
 
-- [ ] 42. **Exception messages leaked in build tasks** — `backend/tasks/secure_build_tasks.py:125,274-280` — `str(e)` stored as build error and returned to client.
+- [x] 42. **Exception messages leaked in build tasks** — `backend/tasks/secure_build_tasks.py:125,274-280` — `str(e)` stored as build error and returned to client.
 
 - [x] 43. **Auth store login/signup missing CSRF header** — `webapp/src/lib/auth.ts:47-57` — `authFetch` sends cookies but no `X-CSRF-Token`.
 
@@ -237,7 +237,7 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 <!-- STATUS
 total: 105
-completed: 19
+completed: 43
 critical_remaining: 0
-high_remaining: 25
+high_remaining: 0
 -->
