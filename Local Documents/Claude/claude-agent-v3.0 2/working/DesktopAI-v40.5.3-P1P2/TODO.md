@@ -169,55 +169,55 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 ## LOW-SEC — Hardening improvements
 
-- [ ] 76. **datetime.utcnow() deprecated in Python 3.12+** — Used throughout `jwt_handler.py`, `models/base.py`, `models/user.py`. Replace with `datetime.now(timezone.utc)`.
+- [x] 76. **datetime.utcnow() deprecated in Python 3.12+** — Used throughout `jwt_handler.py`, `models/base.py`, `models/user.py`. Replace with `datetime.now(timezone.utc)`.
 
-- [ ] 77. **Rate limit decorator missing functools.wraps** — `backend/security/rate_limiter.py:383-418` — Breaks FastAPI OpenAPI schema generation.
+- [x] 77. **Rate limit decorator missing functools.wraps** — `backend/security/rate_limiter.py:383-418` — Breaks FastAPI OpenAPI schema generation.
 
-- [ ] 78. **API tokens with expires_at=0 never expire** — `backend/safety_governance.py:474,531,922` — Leaked tokens live forever.
+- [x] 78. **API tokens with expires_at=0 never expire** — `backend/safety_governance.py:474,531,922` — Leaked tokens live forever.
 
-- [ ] 79. **Audit log persistence is best-effort** — `backend/safety_governance.py:141-146` — Security events silently dropped if disk full.
+- [x] 79. **Audit log persistence is best-effort** — `backend/safety_governance.py:141-146` — Security events silently dropped if disk full.
 
-- [ ] 80. **API key usage tracking commented out** — `backend/middleware/auth.py:340-342` — Cannot detect compromised keys.
+- [x] 80. **API key usage tracking commented out** — `backend/middleware/auth.py:340-342` — Cannot detect compromised keys.
 
-- [ ] 81. **Password reset token/password sent as query params** — `backend/api/v1/auth.py:454-458,382-385` — Appears in server logs and browser history.
+- [x] 81. **Password reset token/password sent as query params** — `backend/api/v1/auth.py:454-458,382-385` — Appears in server logs and browser history.
 
-- [ ] 82. **Import errors silently swallowed for routers** — `backend/api/v1/__init__.py:25-26` — Could silently disable auth router in production.
+- [x] 82. **Import errors silently swallowed for routers** — `backend/api/v1/__init__.py:25-26` — Could silently disable auth router in production.
 
-- [ ] 83. **No validation on trial_days** — `backend/api/v1/billing.py:27-29` — User can set `trial_days=99999`.
+- [x] 83. **No validation on trial_days** — `backend/api/v1/billing.py:27-29` — User can set `trial_days=99999`.
 
-- [ ] 84. **Unbounded event query limit** — `backend/api/v1/swarm.py:285` — `limit=999999999` causes DoS.
+- [x] 84. **Unbounded event query limit** — `backend/api/v1/swarm.py:285` — `limit=999999999` causes DoS.
 
-- [ ] 85. **sort_by field unvalidated in PaginationParams** — `backend/schemas/schemas.py:289` — Arbitrary column names in ORDER BY.
+- [x] 85. **sort_by field unvalidated in PaginationParams** — `backend/schemas/schemas.py:289` — Arbitrary column names in ORDER BY.
 
-- [ ] 86. **Password policy lacks special character requirement** — `backend/schemas/schemas.py:28-35` — Only uppercase + digit enforced.
+- [x] 86. **Password policy lacks special character requirement** — `backend/schemas/schemas.py:28-35` — Only uppercase + digit enforced.
 
-- [ ] 87. **No slug format validation** — `backend/schemas/schemas.py:111` — Spaces, path separators allowed.
+- [x] 87. **No slug format validation** — `backend/schemas/schemas.py:111` — Spaces, path separators allowed.
 
-- [ ] 88. **Predictable username generation** — `backend/api/v1/auth.py:94` — Username = email prefix.
+- [x] 88. **Predictable username generation** — `backend/api/v1/auth.py:94` — Username = email prefix.
 
-- [ ] 89. **__dict__ serialization exposes internals** — `backend/api/v1/swarm.py:389` — Internal attributes leaked.
+- [x] 89. **__dict__ serialization exposes internals** — `backend/api/v1/swarm.py:389` — Internal attributes leaked.
 
-- [ ] 90. **Bare except clause** — `backend/sandbox/docker_runner.py:199` — Catches SystemExit/KeyboardInterrupt.
+- [x] 90. **Bare except clause** — `backend/sandbox/docker_runner.py:199` — Catches SystemExit/KeyboardInterrupt.
 
-- [ ] 91. **Electron DevTools exposed in production builds** — `webapp/electron/main.js:69-70` — Users can inspect network/modify state.
+- [x] 91. **Electron DevTools exposed in production builds** — `webapp/electron/main.js:69-70` — Users can inspect network/modify state.
 
-- [ ] 92. **Electron auto-update lacks visible signature verification** — `webapp/electron/main.js:138-151` — No code signing config.
+- [x] 92. **Electron auto-update lacks visible signature verification** — `webapp/electron/main.js:138-151` — No code signing config.
 
-- [ ] 93. **next@14.0.4 outdated with known CVEs** — `webapp/package.json:33` — Multiple security fixes in 14.1+.
+- [x] 93. **next@14.0.4 outdated with known CVEs** — `webapp/package.json:33` — Multiple security fixes in 14.1+.
 
-- [ ] 94. **Unused axios dependency** — `webapp/package.json:29` — Increases attack surface.
+- [x] 94. **Unused axios dependency** — `webapp/package.json:29` — Increases attack surface.
 
-- [ ] 95. **localStorage used for clipboard/autosave without encryption** — `webapp/src/lib/hooks/useDesigner.ts:539,544` — Exfiltrable via XSS.
+- [x] 95. **localStorage used for clipboard/autosave without encryption** — `webapp/src/lib/hooks/useDesigner.ts:539,544` — Exfiltrable via XSS.
 
-- [ ] 96. **Missing noreferrer on window.open calls** — `webapp/src/components/JSXPreview/PreviewPane.tsx:47`, etc. — Leaks Referer header.
+- [x] 96. **Missing noreferrer on window.open calls** — `webapp/src/components/JSXPreview/PreviewPane.tsx:47`, etc. — Leaks Referer header.
 
-- [ ] 97. **Electron IPC exposes filesystem paths** — `webapp/electron/main.js:99-101` — `get-app-path` returns full path.
+- [x] 97. **Electron IPC exposes filesystem paths** — `webapp/electron/main.js:99-101` — `get-app-path` returns full path.
 
-- [ ] 98. **.env.example defaults to HTTP** — `webapp/.env.example:5-6` — Developers may copy to production.
+- [x] 98. **.env.example defaults to HTTP** — `webapp/.env.example:5-6` — Developers may copy to production.
 
-- [ ] 99. **increment_usage accepts negative amounts** — `backend/models/tenant.py:83` — Can decrement usage counters.
+- [x] 99. **increment_usage accepts negative amounts** — `backend/models/tenant.py:83` — Can decrement usage counters.
 
-- [ ] 100. **No validation of API key scope values** — `backend/schemas/schemas.py:252` — Arbitrary scope strings accepted.
+- [x] 100. **No validation of API key scope values** — `backend/schemas/schemas.py:252` — Arbitrary scope strings accepted.
 
 ---
 
@@ -237,7 +237,7 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 <!-- STATUS
 total: 105
-completed: 75
+completed: 100
 critical_remaining: 0
 high_remaining: 0
 -->
