@@ -16,28 +16,28 @@
 
 ## HIGH
 
-- [ ] [HIGH-SEC] JWT verify without algorithm specification — `jwt.verify(token, secret)` without `{ algorithms: ['HS256'] }` enables algorithm confusion attacks — backend/src/middleware/auth.middleware.ts:30
-- [ ] [HIGH-SEC] Same JWT_SECRET for both access and refresh tokens — `JWT_REFRESH_SECRET` defined in .env but never used in code; compromise of one token type allows forging the other — backend/src/controllers/auth.controller.ts:20,26
-- [ ] [HIGH-SEC] 2FA validateToken endpoint unauthenticated with no rate limiting — accepts userId from request body; attacker can enumerate users and brute-force 6-digit TOTP codes (1M possibilities per 30s window) — backend/src/controllers/auth/two-factor.controller.ts:67-69
-- [ ] [HIGH-SEC] 2FA disable does not verify password — password parameter accepted but never checked; stolen session can disable 2FA without password — backend/src/services/auth/two-factor.service.ts:126-128
-- [ ] [HIGH-SEC] Path traversal in local file deletion — user-supplied `key` from req.body joined via `path.join(__dirname, '../../', key)` without sanitizing `../` sequences; arbitrary file deletion — backend/src/services/upload.service.ts:220
-- [ ] [HIGH-SEC] Path traversal in cloud storage local delete — `path.join(localStoragePath, key)` without containment validation — backend/src/services/cloud-storage.service.ts:290-291
-- [ ] [HIGH-SEC] Social auth creates users with empty string password — if `bcrypt.compare('', hashedEmpty)` succeeds, any social account is accessible via standard email+password login — backend/src/services/auth/social-auth.service.ts:147
-- [ ] [HIGH-SEC] PayMaya webhook has no signature verification — `handleWebhook` processes payload.name and payload.id without any authentication; forged webhooks can mark unpaid orders as paid — backend/src/services/payments/paymaya.service.ts:187-209
-- [ ] [HIGH-SEC] S3 uploads use ACL public-read — all uploaded files (including KYC documents, payment receipts, private user files) are publicly accessible to anyone with the URL — backend/src/services/upload.service.ts:145
-- [ ] [HIGH-SEC] S3 uploads use ACL public-read (duplicate in cloud-storage) — same issue in alternative upload service — backend/src/services/cloud-storage.service.ts:162
-- [ ] [HIGH-SEC] Mock service Express routes mounted without auth or environment guard — payment, email, SMS, weather, and currency mock endpoints accept arbitrary input in production — backend/src/services/mock-services.ts:433
-- [ ] [HIGH-SEC] WebSocket rooms joinable without authorization — any authenticated user can subscribe to any order, chat, auction, product, or market room by ID — backend/src/services/websocket.service.ts:115-154
-- [ ] [HIGH-SEC] Refund amount not validated against original payment — no check that `parsedAmount <= payment.amount`; enables over-refund attacks — backend/src/controllers/payment.controller.ts:296-304
-- [ ] [HIGH-SEC] 2FA TOTP secret stored unencrypted in database — DB breach exposes all secrets, allowing attacker to generate valid TOTP codes for any user — backend/src/services/auth/two-factor.service.ts:20
-- [ ] [HIGH-SEC] Raw TOTP secret exposed in 2FA setup API response — base32 secret returned alongside QR code; can be intercepted, logged, or cached — backend/src/services/auth/two-factor.service.ts:29
+- [x] [HIGH-SEC] JWT verify without algorithm specification — `jwt.verify(token, secret)` without `{ algorithms: ['HS256'] }` enables algorithm confusion attacks — backend/src/middleware/auth.middleware.ts:30 — **FIXED: added { algorithms: ['HS256'] } to all jwt.verify calls**
+- [x] [HIGH-SEC] Same JWT_SECRET for both access and refresh tokens — `JWT_REFRESH_SECRET` defined in .env but never used in code; compromise of one token type allows forging the other — backend/src/controllers/auth.controller.ts:20,26 — **FIXED: separate JWT_REFRESH_SECRET used for refresh tokens**
+- [x] [HIGH-SEC] 2FA validateToken endpoint unauthenticated with no rate limiting — accepts userId from request body; attacker can enumerate users and brute-force 6-digit TOTP codes (1M possibilities per 30s window) — backend/src/controllers/auth/two-factor.controller.ts:67-69 — **FIXED: requires email+password before accepting 2FA token**
+- [x] [HIGH-SEC] 2FA disable does not verify password — password parameter accepted but never checked; stolen session can disable 2FA without password — backend/src/services/auth/two-factor.service.ts:126-128 — **FIXED: bcrypt.compare password verification in controller before disable**
+- [x] [HIGH-SEC] Path traversal in local file deletion — user-supplied `key` from req.body joined via `path.join(__dirname, '../../', key)` without sanitizing `../` sequences; arbitrary file deletion — backend/src/services/upload.service.ts:220 — **FIXED: path.resolve + startsWith containment check**
+- [x] [HIGH-SEC] Path traversal in cloud storage local delete — `path.join(localStoragePath, key)` without containment validation — backend/src/services/cloud-storage.service.ts:290-291 — **FIXED: path.resolve + startsWith containment check**
+- [x] [HIGH-SEC] Social auth creates users with empty string password — if `bcrypt.compare('', hashedEmpty)` succeeds, any social account is accessible via standard email+password login — backend/src/services/auth/social-auth.service.ts:147 — **FIXED: generate random 32-byte hex password for social accounts**
+- [x] [HIGH-SEC] PayMaya webhook has no signature verification — `handleWebhook` processes payload.name and payload.id without any authentication; forged webhooks can mark unpaid orders as paid — backend/src/services/payments/paymaya.service.ts:187-209 — **FIXED: added HMAC-SHA256 signature verification with timingSafeEqual**
+- [x] [HIGH-SEC] S3 uploads use ACL public-read — all uploaded files (including KYC documents, payment receipts, private user files) are publicly accessible to anyone with the URL — backend/src/services/upload.service.ts:145 — **FIXED: changed ACL to private; serve via presigned URLs**
+- [x] [HIGH-SEC] S3 uploads use ACL public-read (duplicate in cloud-storage) — same issue in alternative upload service — backend/src/services/cloud-storage.service.ts:162 — **FIXED: changed ACL to private**
+- [x] [HIGH-SEC] Mock service Express routes mounted without auth or environment guard — payment, email, SMS, weather, and currency mock endpoints accept arbitrary input in production — backend/src/services/mock-services.ts:433 — **FIXED: added production environment guard returning 404**
+- [x] [HIGH-SEC] WebSocket rooms joinable without authorization — any authenticated user can subscribe to any order, chat, auction, product, or market room by ID — backend/src/services/websocket.service.ts:115-154 — **FIXED: order/chat rooms require ownership verification; product/auction/weather/market are public**
+- [x] [HIGH-SEC] Refund amount not validated against original payment — no check that `parsedAmount <= payment.amount`; enables over-refund attacks — backend/src/controllers/payment.controller.ts:296-304 — **FIXED: validate refund amount <= payment.amount**
+- [x] [HIGH-SEC] 2FA TOTP secret stored unencrypted in database — DB breach exposes all secrets, allowing attacker to generate valid TOTP codes for any user — backend/src/services/auth/two-factor.service.ts:20 — **FIXED: AES-256-GCM encryption at rest with TOTP_ENCRYPTION_KEY**
+- [x] [HIGH-SEC] Raw TOTP secret exposed in 2FA setup API response — base32 secret returned alongside QR code; can be intercepted, logged, or cached — backend/src/services/auth/two-factor.service.ts:29 — **FIXED: removed secret and manualEntryKey from API response; only QR code returned**
 - [x] [HIGH-SEC] Open redirect via unvalidated login redirect parameter — `router.push(searchParams.get('redirect') || '/')` with no allowlist; enables phishing via `/login?redirect=https://evil.com` — frontend/src/app/login/page.tsx:35 — **FIXED: redirect validated to be relative path only**
-- [ ] [HIGH-SEC] Rate limiter fails open on any error — `catch { next() }` allows unlimited requests during Redis outages, enabling brute-force of auth endpoints — backend/src/middleware/rateLimiter-enhanced.ts:71-74
-- [ ] [HIGH-SEC] Auction bid race condition — read currentPrice, validate, create bid, update price are separate non-atomic operations; concurrent bids both pass validation — backend/src/services/auction.service.ts:90-161
-- [ ] [HIGH-SEC] Missing Content Security Policy in frontend — next.config.js sets X-Frame-Options and X-Content-Type-Options but no CSP, HSTS, or Referrer-Policy headers — frontend/next.config.js:13-29
+- [x] [HIGH-SEC] Rate limiter fails open on any error — `catch { next() }` allows unlimited requests during Redis outages, enabling brute-force of auth endpoints — backend/src/middleware/rateLimiter-enhanced.ts:71-74 — **FIXED: fail closed with 503 response instead of allowing through**
+- [x] [HIGH-SEC] Auction bid race condition — read currentPrice, validate, create bid, update price are separate non-atomic operations; concurrent bids both pass validation — backend/src/services/auction.service.ts:90-161 — **FIXED: wrapped in prisma.$transaction**
+- [x] [HIGH-SEC] Missing Content Security Policy in frontend — next.config.js sets X-Frame-Options and X-Content-Type-Options but no CSP, HSTS, or Referrer-Policy headers — frontend/next.config.js:13-29 — **FIXED: added CSP, HSTS, Referrer-Policy, Permissions-Policy headers**
 - [x] [HIGH-SEC] Refresh token sent in request body instead of httpOnly cookie — any script that reads localStorage can exfiltrate refresh token and maintain persistent access — frontend/src/lib/api.ts:39-41 — **FIXED: refresh token now sent via httpOnly cookie; API client uses withCredentials**
-- [ ] [HIGH-SEC] Dangerous SQL pattern in analytics — nested template literal in `$queryRaw` bypasses Prisma parameterization intent; startDate/endDate from req.query interpolated into SQL fragment — backend/src/controllers/admin/analytics.controller.ts:303
-- [ ] [HIGH-SEC] `[native-only]` 2FA backup codes generated with Math.random() — predictable PRNG instead of crypto.randomBytes; attacker can predict backup codes — farmconnect-native/backend/src/services/auth/two-factor.service.ts:171
+- [x] [HIGH-SEC] Dangerous SQL pattern in analytics — nested template literal in `$queryRaw` bypasses Prisma parameterization intent; startDate/endDate from req.query interpolated into SQL fragment — backend/src/controllers/admin/analytics.controller.ts:303 — **FIXED: use pre-validated Date objects with Prisma tagged template parameterization**
+- [x] [HIGH-SEC] `[native-only]` 2FA backup codes generated with Math.random() — predictable PRNG instead of crypto.randomBytes; attacker can predict backup codes — farmconnect-native/backend/src/services/auth/two-factor.service.ts:171 — **FIXED: replaced Math.random() with crypto.randomBytes()**
 
 ## MEDIUM
 
@@ -90,7 +90,7 @@
 
 <!-- STATUS
 total: 69
-completed: 10
+completed: 30
 critical_remaining: 0
-high_remaining: 20
+high_remaining: 0
 -->

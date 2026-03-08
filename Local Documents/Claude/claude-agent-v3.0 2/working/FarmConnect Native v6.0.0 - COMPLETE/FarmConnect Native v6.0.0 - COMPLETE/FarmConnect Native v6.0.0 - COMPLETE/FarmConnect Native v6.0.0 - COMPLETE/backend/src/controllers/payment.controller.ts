@@ -268,7 +268,9 @@ export const handleGCashWebhook = async (req: Request, res: Response) => {
 // @desc    Handle PayMaya webhook
 export const handlePayMayaWebhook = async (req: Request, res: Response) => {
   try {
-    const isValid = await paymayaService.handleWebhook(req.body);
+    // SECURITY: Pass signature header for webhook verification
+    const signature = req.headers['x-paymaya-signature'] as string;
+    const isValid = await paymayaService.handleWebhook(req.body, signature);
 
     if (!isValid) {
       return res.status(400).json({
@@ -331,6 +333,17 @@ export const refundPayment = async (req: AuthRequest, res: Response) => {
         success: false,
         message: 'Payment is not in a refundable state',
       });
+    }
+
+    // SECURITY: Validate refund amount does not exceed original payment
+    if (amount !== undefined) {
+      const parsedRefundAmount = parseFloat(amount);
+      if (parsedRefundAmount > Number(payment.amount)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Refund amount cannot exceed original payment amount',
+        });
+      }
     }
 
     // Process refund

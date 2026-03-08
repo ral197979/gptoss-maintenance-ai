@@ -14,18 +14,22 @@ interface AuthRequest extends Request {
   };
 }
 
+// SECURITY: Use separate secrets for access and refresh tokens
+const JWT_ACCESS_SECRET = process.env.JWT_SECRET!;
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET!;
+
 // Generate JWT tokens
 const generateTokens = (userId: string, email: string, role: string) => {
   const accessToken = jwt.sign(
     { userId, email, role },
-    process.env.JWT_SECRET!,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '15m' }
+    JWT_ACCESS_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '15m', algorithm: 'HS256' }
   );
 
   const refreshToken = jwt.sign(
     { userId, type: 'refresh' },
-    process.env.JWT_SECRET!,
-    { expiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || '7d' }
+    JWT_REFRESH_SECRET,
+    { expiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || '7d', algorithm: 'HS256' }
   );
 
   return { accessToken, refreshToken };
@@ -196,7 +200,7 @@ export const refreshToken = async (req: Request, res: Response) => {
   // Verify refresh token
   let decoded: any;
   try {
-    decoded = jwt.verify(refreshToken, process.env.JWT_SECRET!);
+    decoded = jwt.verify(refreshToken, JWT_REFRESH_SECRET, { algorithms: ['HS256'] });
   } catch (error) {
     return res.status(401).json({
       success: false,

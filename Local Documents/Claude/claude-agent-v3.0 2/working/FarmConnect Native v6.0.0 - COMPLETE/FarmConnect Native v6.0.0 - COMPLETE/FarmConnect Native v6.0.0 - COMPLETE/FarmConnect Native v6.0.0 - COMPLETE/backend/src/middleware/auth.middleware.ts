@@ -27,7 +27,8 @@ export const authenticate = (
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
+    // SECURITY: Specify algorithm to prevent algorithm confusion attacks
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!, { algorithms: ['HS256'] }) as {
       userId: string;
       email: string;
       role: string;
