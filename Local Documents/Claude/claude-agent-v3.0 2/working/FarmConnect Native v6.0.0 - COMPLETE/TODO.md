@@ -1,0 +1,96 @@
+# Security Audit Findings
+
+> **Scope:** Full source audit of FarmConnect Native v6.0.0
+> **Note:** `backend/` and `farmconnect-native/backend/` share most code. Findings reference `backend/` unless the issue is unique to `farmconnect-native/` (marked with `[native-only]`). All line references are within `FarmConnect Native v6.0.0 - COMPLETE/FarmConnect Native v6.0.0 - COMPLETE/FarmConnect Native v6.0.0 - COMPLETE/FarmConnect Native v6.0.0 - COMPLETE/`.
+
+## CRITICAL
+
+- [ ] [CRITICAL-SEC] Race condition in token refresh — findUnique/delete/create are non-atomic; concurrent requests reuse the same refresh token to mint multiple valid token pairs, defeating rotation-based theft detection — backend/src/controllers/auth.controller.ts:232-260
+- [ ] [CRITICAL-SEC] Race condition in order creation — stock availability check (`product.stock < quantity`) and stock decrement are separate non-transactional operations; concurrent orders oversell into negative stock — backend/src/controllers/order.controller.ts:83,152
+- [ ] [CRITICAL-SEC] User-controlled role at registration — `role` field from req.body is written directly to DB (`role: role || 'CUSTOMER'`); attacker can POST `role: "ADMIN"` to gain full privileges — backend/src/controllers/auth.controller.ts:57
+- [ ] [CRITICAL-SEC] Credentials committed in project distribution — backend/.env contains `DATABASE_URL` with password `farmconnect123`, JWT secrets, Stripe/GCash/PayMaya keys, SendGrid/Twilio tokens, and session secret — backend/.env:1-58
+- [ ] [CRITICAL-SEC] Access and refresh tokens stored in localStorage — any XSS anywhere in the app exfiltrates both tokens, including the long-lived refresh token — frontend/src/app/login/page.tsx:31-32
+- [ ] [CRITICAL-SEC] Stripe webhook signature verification broken — `req.body` is already parsed by `express.json()` middleware into a JS object; `stripe.webhooks.constructEvent` requires raw Buffer, so signature verification silently fails — backend/src/controllers/payment.controller.ts:188-192
+- [ ] [CRITICAL-SEC] `[native-only]` Fintech admin endpoints missing authorize middleware — monitorTriggers, checkOverdueLoans, getStatistics accessible to any authenticated user (CUSTOMER/FARMER), allowing manipulation of financial operations — farmconnect-native/backend/src/routes/fintech.routes.ts:63-69
+- [ ] [CRITICAL-SEC] `[native-only]` Refund endpoint missing authorize('ADMIN') — comment says "Admin only" but only `authenticate` middleware is applied; any authenticated user can refund any payment — farmconnect-native/backend/src/routes/payment.routes.ts:39
+
+## HIGH
+
+- [ ] [HIGH-SEC] JWT verify without algorithm specification — `jwt.verify(token, secret)` without `{ algorithms: ['HS256'] }` enables algorithm confusion attacks — backend/src/middleware/auth.middleware.ts:30
+- [ ] [HIGH-SEC] Same JWT_SECRET for both access and refresh tokens — `JWT_REFRESH_SECRET` defined in .env but never used in code; compromise of one token type allows forging the other — backend/src/controllers/auth.controller.ts:20,26
+- [ ] [HIGH-SEC] 2FA validateToken endpoint unauthenticated with no rate limiting — accepts userId from request body; attacker can enumerate users and brute-force 6-digit TOTP codes (1M possibilities per 30s window) — backend/src/controllers/auth/two-factor.controller.ts:67-69
+- [ ] [HIGH-SEC] 2FA disable does not verify password — password parameter accepted but never checked; stolen session can disable 2FA without password — backend/src/services/auth/two-factor.service.ts:126-128
+- [ ] [HIGH-SEC] Path traversal in local file deletion — user-supplied `key` from req.body joined via `path.join(__dirname, '../../', key)` without sanitizing `../` sequences; arbitrary file deletion — backend/src/services/upload.service.ts:220
+- [ ] [HIGH-SEC] Path traversal in cloud storage local delete — `path.join(localStoragePath, key)` without containment validation — backend/src/services/cloud-storage.service.ts:290-291
+- [ ] [HIGH-SEC] Social auth creates users with empty string password — if `bcrypt.compare('', hashedEmpty)` succeeds, any social account is accessible via standard email+password login — backend/src/services/auth/social-auth.service.ts:147
+- [ ] [HIGH-SEC] PayMaya webhook has no signature verification — `handleWebhook` processes payload.name and payload.id without any authentication; forged webhooks can mark unpaid orders as paid — backend/src/services/payments/paymaya.service.ts:187-209
+- [ ] [HIGH-SEC] S3 uploads use ACL public-read — all uploaded files (including KYC documents, payment receipts, private user files) are publicly accessible to anyone with the URL — backend/src/services/upload.service.ts:145
+- [ ] [HIGH-SEC] S3 uploads use ACL public-read (duplicate in cloud-storage) — same issue in alternative upload service — backend/src/services/cloud-storage.service.ts:162
+- [ ] [HIGH-SEC] Mock service Express routes mounted without auth or environment guard — payment, email, SMS, weather, and currency mock endpoints accept arbitrary input in production — backend/src/services/mock-services.ts:433
+- [ ] [HIGH-SEC] WebSocket rooms joinable without authorization — any authenticated user can subscribe to any order, chat, auction, product, or market room by ID — backend/src/services/websocket.service.ts:115-154
+- [ ] [HIGH-SEC] Refund amount not validated against original payment — no check that `parsedAmount <= payment.amount`; enables over-refund attacks — backend/src/controllers/payment.controller.ts:296-304
+- [ ] [HIGH-SEC] 2FA TOTP secret stored unencrypted in database — DB breach exposes all secrets, allowing attacker to generate valid TOTP codes for any user — backend/src/services/auth/two-factor.service.ts:20
+- [ ] [HIGH-SEC] Raw TOTP secret exposed in 2FA setup API response — base32 secret returned alongside QR code; can be intercepted, logged, or cached — backend/src/services/auth/two-factor.service.ts:29
+- [ ] [HIGH-SEC] Open redirect via unvalidated login redirect parameter — `router.push(searchParams.get('redirect') || '/')` with no allowlist; enables phishing via `/login?redirect=https://evil.com` — frontend/src/app/login/page.tsx:35
+- [ ] [HIGH-SEC] Rate limiter fails open on any error — `catch { next() }` allows unlimited requests during Redis outages, enabling brute-force of auth endpoints — backend/src/middleware/rateLimiter-enhanced.ts:71-74
+- [ ] [HIGH-SEC] Auction bid race condition — read currentPrice, validate, create bid, update price are separate non-atomic operations; concurrent bids both pass validation — backend/src/services/auction.service.ts:90-161
+- [ ] [HIGH-SEC] Missing Content Security Policy in frontend — next.config.js sets X-Frame-Options and X-Content-Type-Options but no CSP, HSTS, or Referrer-Policy headers — frontend/next.config.js:13-29
+- [ ] [HIGH-SEC] Refresh token sent in request body instead of httpOnly cookie — any script that reads localStorage can exfiltrate refresh token and maintain persistent access — frontend/src/lib/api.ts:39-41
+- [ ] [HIGH-SEC] Dangerous SQL pattern in analytics — nested template literal in `$queryRaw` bypasses Prisma parameterization intent; startDate/endDate from req.query interpolated into SQL fragment — backend/src/controllers/admin/analytics.controller.ts:303
+- [ ] [HIGH-SEC] `[native-only]` 2FA backup codes generated with Math.random() — predictable PRNG instead of crypto.randomBytes; attacker can predict backup codes — farmconnect-native/backend/src/services/auth/two-factor.service.ts:171
+
+## MEDIUM
+
+- [ ] [MEDIUM-SEC] CSP scriptSrc includes 'unsafe-inline' — negates XSS protection that CSP provides — backend/src/middleware/security.middleware.ts:18
+- [ ] [MEDIUM-SEC] CORS allows null origin with credentials:true — sandboxed iframes and data: URIs bypass origin restrictions — backend/src/middleware/security.middleware.ts:128-130
+- [ ] [MEDIUM-SEC] All fintech routes lack role-based authorization — any authenticated user (CUSTOMER, SUPPLIER) can apply for farm loans, purchase crop insurance, and access credit scoring — backend/src/routes/fintech.routes.ts:8
+- [ ] [MEDIUM-SEC] 2FA backup codes stored in plaintext — database breach exposes all backup codes; should be hashed like passwords — backend/src/services/auth/two-factor.service.ts:64-69
+- [ ] [MEDIUM-SEC] Bank account number returned in API response metadata — BANK_ACCOUNT_NUMBER exposed to frontend in bank transfer payment flow — backend/src/services/payments/unified-payment.service.ts:268-271
+- [ ] [MEDIUM-SEC] Error handler leaks stack traces when NODE_ENV=development — .env sets NODE_ENV="development"; if unchanged in deployment, full internal paths and library versions exposed — backend/src/middleware/errorHandler.ts:73-76
+- [ ] [MEDIUM-SEC] GCash webhook signature uses non-constant-time comparison — `!==` operator vulnerable to timing attacks for incremental signature discovery — backend/src/services/payments/gcash.service.ts:119
+- [ ] [MEDIUM-SEC] Admin export allows bulk extraction of 10k user PII records — email, firstName, lastName for all users in single request with no audit logging — backend/src/controllers/admin/analytics.controller.ts:371-386
+- [ ] [MEDIUM-SEC] CSV export values not escaped — data containing `=`, `+`, `-`, `@` enables CSV injection / formula execution in spreadsheet applications — backend/src/controllers/admin/analytics.controller.ts:407-411
+- [ ] [MEDIUM-SEC] WebSocket chat messages saved and broadcast without sanitization — stored XSS via chat message content — backend/src/services/websocket.service.ts:199-206
+- [ ] [MEDIUM-SEC] WebSocket auction bids non-transactional — create bid and update price are separate operations with no concurrency control — backend/src/services/websocket.service.ts:244-270
+- [ ] [MEDIUM-SEC] Auction buyNow race condition — concurrent buy-now requests both read active status before either completes — backend/src/services/auction.service.ts:201-249
+- [ ] [MEDIUM-SEC] Strict auth rate limiter defined but never imported — rateLimiter.ts:15 defines 5 req/15min limiter but server.ts imports from rateLimiter-enhanced.ts instead (dead code) — backend/src/middleware/rateLimiter.ts:15-23
+- [ ] [MEDIUM-SEC] Order shippingAddress and notes stored without validation or size limits — arbitrary objects or extremely large strings persisted to database — backend/src/controllers/order.controller.ts:120-121
+- [ ] [MEDIUM-SEC] Insurance premium not validated against server-calculated quote — user can submit artificially low premium amount — backend/src/controllers/fintech.controller.ts:280-310
+- [ ] [MEDIUM-SEC] Request sanitization only strips null bytes — no protection against XSS payloads, NoSQL injection operators, or other injection patterns — backend/src/middleware/security.middleware.ts:162-163
+- [ ] [MEDIUM-SEC] Client-side-only authorization checks — route protection via useEffect; page renders protected content before redirect — frontend/src/app/dashboard/page.tsx:50-58
+- [ ] [MEDIUM-SEC] OAuth access/refresh tokens stored in plaintext in database — DB breach exposes all social provider tokens — backend/src/services/auth/social-auth.service.ts:121-124
+- [ ] [MEDIUM-SEC] Redis KEYS command used for cache invalidation — O(N) operation blocks single-threaded Redis; DoS under high cardinality — backend/src/services/cache.service.ts:110
+- [ ] [MEDIUM-SEC] Cache key exposed in X-Cache-Key response header — enables cache poisoning reconnaissance by revealing internal key structure — backend/src/middleware/cache.middleware.ts:65,94
+- [ ] [MEDIUM-SEC] Service worker caches all successful responses indiscriminately — authenticated API responses, financial data, and PII persist in browser cache after logout — frontend/public/service-worker.js:22-48
+- [ ] [MEDIUM-SEC] No express-validator middleware on order, harvest routes — items array size, address length, notes content unvalidated at route level — backend/src/routes/order.routes.ts:8
+- [ ] [MEDIUM-SEC] Content-Disposition header interpolates unsanitized type parameter — potential header injection — backend/src/controllers/admin/analytics.controller.ts:413
+- [ ] [MEDIUM-SEC] iOS missing NSAppTransportSecurity and certificate pinning — MITM attacks on compromised networks — farmconnect-native/ios/App/App/Info.plist
+- [ ] [MEDIUM-SEC] Android release build has minifyEnabled false — APK trivially decompiled to extract API endpoints and business logic — farmconnect-native/android/app/build.gradle:21
+
+## LOW
+
+- [ ] [LOW-SEC] Auth middleware trusts JWT claims without DB lookup — deactivated users or users with changed roles remain authorized until token expires — backend/src/middleware/auth.middleware.ts:30-37
+- [ ] [LOW-SEC] No cleanup of old refresh tokens on login — unlimited active tokens per user; no way to enumerate or revoke all sessions — backend/src/controllers/auth.controller.ts:77-83
+- [ ] [LOW-SEC] Password policy lacks special character requirement and max length — allows weak passwords like "Abcdefg1" — backend/src/routes/auth.routes.ts:19-23
+- [ ] [LOW-SEC] File delete endpoint has no ownership verification — any authenticated user can delete any file by key — backend/src/controllers/upload.controller.ts:82-100
+- [ ] [LOW-SEC] No account lockout after failed login attempts — distributed brute-force across IPs bypasses IP-based rate limiting — backend/src/controllers/auth.controller.ts:114-134
+- [ ] [LOW-SEC] SMS content (including verification codes) logged when Twilio not configured — backend/src/services/sms.service.ts:21-23
+- [ ] [LOW-SEC] Android allowBackup=true allows application data extraction via ADB — farmconnect-native/android/app/src/main/AndroidManifest.xml:5
+- [ ] [LOW-SEC] Hardcoded Ethereal SMTP credentials as fallback — normalizes hardcoded credential patterns; misconfigured production silently sends emails to third-party test service — backend/src/services/email.service.ts:34-38
+- [ ] [LOW-SEC] Payment API keys fall back to empty strings when env vars missing — services attempt API calls with empty credentials instead of failing fast — backend/src/services/payments/gcash.service.ts:34-35
+- [ ] [LOW-SEC] Auth state (user PII, role, isAuthenticated) persisted in localStorage via Zustand — survives session end; tamperable — frontend/src/lib/store.ts:21-37
+- [ ] [LOW-SEC] Push notification token logged to console in plaintext — readable via adb logcat — src/hooks/useCapacitor.ts:233
+- [ ] [LOW-SEC] Product images, harvest certifications, insurance photos arrays accepted without content or size validation — backend/src/controllers/product.controller.ts:72
+- [ ] [LOW-SEC] Unvalidated image URLs rendered via raw img tags — bypasses Next.js Image domain allowlist; enables tracking pixels — frontend/src/app/products/[id]/page.tsx:140-143
+- [ ] [LOW-SEC] In-memory rate limiter fallback Map never cleaned up — unbounded memory growth under sustained load — backend/src/middleware/rateLimiter-enhanced.ts:115
+
+---
+
+# General Issues (to be filled in next iteration)
+
+<!-- STATUS
+total: 69
+completed: 0
+critical_remaining: 8
+high_remaining: 22
+-->
