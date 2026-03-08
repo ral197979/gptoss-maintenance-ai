@@ -137,9 +137,9 @@
 - [BLOCKED] react-scripts 5.0.1 webpack CVEs — requires `npm install` to resolve, cannot be fixed without network access
 
 ## Production Readiness Gaps
-- [ ] No automated test suite — smoke tests needed for critical user paths
-- [ ] ON DELETE FK behavior requires Alembic migration (documented in models/__init__.py)
-- [ ] 2FA backup codes require `backup_codes_hash` column migration
+- [x] No automated test suite — 18 smoke tests added (backend/tests/test_smoke.py)
+- [x] ON DELETE FK behavior — migration v7_38_2_add_fk_on_delete.py adds CASCADE/SET NULL
+- [x] 2FA backup codes — migration v7_38_2_add_backup_codes.py adds backup_codes_hash column
 
 <!-- STATUS
 total: 149
