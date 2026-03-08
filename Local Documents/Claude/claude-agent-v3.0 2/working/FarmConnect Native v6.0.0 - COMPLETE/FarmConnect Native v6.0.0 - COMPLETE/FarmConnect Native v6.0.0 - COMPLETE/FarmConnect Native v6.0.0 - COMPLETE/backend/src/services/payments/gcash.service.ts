@@ -33,12 +33,22 @@ export class GCashService {
     this.apiUrl = process.env.GCASH_API_URL || 'https://api.gcash.com/v1';
     this.apiKey = process.env.GCASH_API_KEY || '';
     this.secretKey = process.env.GCASH_SECRET_KEY || '';
+    if (!this.apiKey || !this.secretKey) {
+      logger.warn('GCash API keys not configured — payment operations will fail');
+    }
+  }
+
+  private ensureConfigured(): void {
+    if (!this.apiKey || !this.secretKey) {
+      throw new Error('GCash API keys not configured');
+    }
   }
 
   /**
    * Create GCash payment
    */
   async createPayment(data: GCashPaymentRequest): Promise<GCashPaymentResponse> {
+    this.ensureConfigured();
     try {
       const response = await axios.post(
         `${this.apiUrl}/payments`,
@@ -82,6 +92,7 @@ export class GCashService {
    * Verify GCash payment status
    */
   async verifyPayment(paymentId: string): Promise<GCashPaymentResponse> {
+    this.ensureConfigured();
     try {
       const response = await axios.get(
         `${this.apiUrl}/payments/${paymentId}`,
@@ -138,6 +149,7 @@ export class GCashService {
    * Refund GCash payment
    */
   async refundPayment(paymentId: string, amount?: number): Promise<Record<string, unknown>> {
+    this.ensureConfigured();
     try {
       const response = await axios.post(
         `${this.apiUrl}/refunds`,

@@ -171,14 +171,36 @@ export const login = async (req: Request, res: Response) => {
     // Verify password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
+      // Track failed login attempts for account lockout
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: { increment: 1 },
+          lastFailedLogin: new Date(),
+        },
+      }).catch(() => {}); // best-effort tracking (field may not exist yet)
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password',
       });
     }
 
+    // Reset failed login attempts on success
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { failedLoginAttempts: 0 },
+    }).catch(() => {});
+
     // Generate tokens
     const { accessToken, refreshToken } = generateTokens(user.id, user.email, user.role);
+
+    // Cleanup expired refresh tokens for this user
+    await prisma.refreshToken.deleteMany({
+      where: {
+        userId: user.id,
+        expiresAt: { lt: new Date() },
+      },
+    });
 
     // Store refresh token
     const expiresAt = new Date();

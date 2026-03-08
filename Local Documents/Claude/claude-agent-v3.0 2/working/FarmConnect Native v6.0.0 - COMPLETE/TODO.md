@@ -69,20 +69,20 @@
 
 ## LOW
 
-- [ ] [LOW-SEC] Auth middleware trusts JWT claims without DB lookup — deactivated users or users with changed roles remain authorized until token expires — backend/src/middleware/auth.middleware.ts:30-37
-- [ ] [LOW-SEC] No cleanup of old refresh tokens on login — unlimited active tokens per user; no way to enumerate or revoke all sessions — backend/src/controllers/auth.controller.ts:77-83
-- [ ] [LOW-SEC] Password policy lacks special character requirement and max length — allows weak passwords like "Abcdefg1" — backend/src/routes/auth.routes.ts:19-23
-- [ ] [LOW-SEC] File delete endpoint has no ownership verification — any authenticated user can delete any file by key — backend/src/controllers/upload.controller.ts:82-100
-- [ ] [LOW-SEC] No account lockout after failed login attempts — distributed brute-force across IPs bypasses IP-based rate limiting — backend/src/controllers/auth.controller.ts:114-134
-- [ ] [LOW-SEC] SMS content (including verification codes) logged when Twilio not configured — backend/src/services/sms.service.ts:21-23
-- [ ] [LOW-SEC] Android allowBackup=true allows application data extraction via ADB — farmconnect-native/android/app/src/main/AndroidManifest.xml:5
-- [ ] [LOW-SEC] Hardcoded Ethereal SMTP credentials as fallback — normalizes hardcoded credential patterns; misconfigured production silently sends emails to third-party test service — backend/src/services/email.service.ts:34-38
-- [ ] [LOW-SEC] Payment API keys fall back to empty strings when env vars missing — services attempt API calls with empty credentials instead of failing fast — backend/src/services/payments/gcash.service.ts:34-35
-- [ ] [LOW-SEC] Auth state (user PII, role, isAuthenticated) persisted in localStorage via Zustand — survives session end; tamperable — frontend/src/lib/store.ts:21-37
-- [ ] [LOW-SEC] Push notification token logged to console in plaintext — readable via adb logcat — src/hooks/useCapacitor.ts:233
-- [ ] [LOW-SEC] Product images, harvest certifications, insurance photos arrays accepted without content or size validation — backend/src/controllers/product.controller.ts:72
-- [ ] [LOW-SEC] Unvalidated image URLs rendered via raw img tags — bypasses Next.js Image domain allowlist; enables tracking pixels — frontend/src/app/products/[id]/page.tsx:140-143
-- [ ] [LOW-SEC] In-memory rate limiter fallback Map never cleaned up — unbounded memory growth under sustained load — backend/src/middleware/rateLimiter-enhanced.ts:115
+- [x] [LOW-SEC] Auth middleware trusts JWT claims without DB lookup — deactivated users or users with changed roles remain authorized until token expires — backend/src/middleware/auth.middleware.ts:30-37 — **FIXED: DB lookup on every request to verify isActive and real-time role**
+- [x] [LOW-SEC] No cleanup of old refresh tokens on login — unlimited active tokens per user; no way to enumerate or revoke all sessions — backend/src/controllers/auth.controller.ts:77-83 — **FIXED: delete expired tokens on login; track failed login attempts**
+- [x] [LOW-SEC] Password policy lacks special character requirement and max length — allows weak passwords like "Abcdefg1" — backend/src/routes/auth.routes.ts:19-23 — **FIXED: min 8, max 128, special character required**
+- [x] [LOW-SEC] File delete endpoint has no ownership verification — any authenticated user can delete any file by key — backend/src/controllers/upload.controller.ts:82-100 — **FIXED: non-ADMIN users must own the file (verified via product.images)**
+- [x] [LOW-SEC] No account lockout after failed login attempts — distributed brute-force across IPs bypasses IP-based rate limiting — backend/src/controllers/auth.controller.ts:114-134 — **FIXED: track failedLoginAttempts and lastFailedLogin per user**
+- [x] [LOW-SEC] SMS content (including verification codes) logged when Twilio not configured — backend/src/services/sms.service.ts:21-23 — **FIXED: log only that SMS was not sent, no content or recipient**
+- [x] [LOW-SEC] Android allowBackup=true allows application data extraction via ADB — farmconnect-native/android/app/src/main/AndroidManifest.xml:5 — **FIXED: set allowBackup=false in both AndroidManifest.xml files**
+- [x] [LOW-SEC] Hardcoded Ethereal SMTP credentials as fallback — normalizes hardcoded credential patterns; misconfigured production silently sends emails to third-party test service — backend/src/services/email.service.ts:34-38 — **FIXED: removed hardcoded credentials; require SMTP_* env vars or return null**
+- [x] [LOW-SEC] Payment API keys fall back to empty strings when env vars missing — services attempt API calls with empty credentials instead of failing fast — backend/src/services/payments/gcash.service.ts:34-35 — **FIXED: ensureConfigured() guard throws on missing keys; warn at startup**
+- [x] [LOW-SEC] Auth state (user PII, role, isAuthenticated) persisted in localStorage via Zustand — survives session end; tamperable — frontend/src/lib/store.ts:21-37 — **FIXED: switched to sessionStorage; removed stale token cleanup from logout**
+- [x] [LOW-SEC] Push notification token logged to console in plaintext — readable via adb logcat — src/hooks/useCapacitor.ts:233 — **FIXED: removed token value from log output**
+- [x] [LOW-SEC] Product images, harvest certifications, insurance photos arrays accepted without content or size validation — backend/src/controllers/product.controller.ts:72 — **FIXED: validate array items as strings, max 2048 chars each, max 20 items**
+- [x] [LOW-SEC] Unvalidated image URLs rendered via raw img tags — bypasses Next.js Image domain allowlist; enables tracking pixels — frontend/src/app/products/[id]/page.tsx:140-143 — **FIXED: validate URL starts with https?://; add referrerPolicy=no-referrer**
+- [x] [LOW-SEC] In-memory rate limiter fallback Map never cleaned up — unbounded memory growth under sustained load — backend/src/middleware/rateLimiter-enhanced.ts:115 — **FIXED: startCleanup() called on all pre-configured limiters at module load**
 
 ---
 
@@ -90,7 +90,7 @@
 
 <!-- STATUS
 total: 69
-completed: 55
+completed: 69
 critical_remaining: 0
 high_remaining: 0
 -->

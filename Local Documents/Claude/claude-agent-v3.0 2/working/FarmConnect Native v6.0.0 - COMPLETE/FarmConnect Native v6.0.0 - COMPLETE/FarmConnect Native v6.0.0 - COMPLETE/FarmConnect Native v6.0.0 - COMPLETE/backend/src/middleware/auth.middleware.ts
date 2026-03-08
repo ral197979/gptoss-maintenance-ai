@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import prisma from '../lib/prisma';
 import logger from '../utils/logger';
 
 export interface AuthRequest extends Request {
@@ -10,7 +11,7 @@ export interface AuthRequest extends Request {
   };
 }
 
-export const authenticate = (
+export const authenticate = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
@@ -34,7 +35,21 @@ export const authenticate = (
       role: string;
     };
 
-    req.user = decoded;
+    // Verify user still exists and is active in DB (prevents deactivated users from accessing)
+    const dbUser = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: { id: true, role: true, isActive: true },
+    });
+
+    if (!dbUser || !dbUser.isActive) {
+      return res.status(401).json({
+        success: false,
+        message: 'Account is deactivated or does not exist.',
+      });
+    }
+
+    // Use DB role (not JWT claim) to reflect real-time role changes
+    req.user = { userId: decoded.userId, email: decoded.email, role: dbUser.role };
     next();
   } catch (error) {
     logger.warn('JWT verification failed:', error);
