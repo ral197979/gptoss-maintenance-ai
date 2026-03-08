@@ -118,31 +118,31 @@
 
 ### LOW-SEC
 
-- [ ] [LOW-SEC] **CORS missing X-API-Key in allowedHeaders** — `backend/src/server.js:85-90` — Browser-based API key auth via headers fails CORS preflight.
+- [x] [LOW-SEC] **CORS missing X-API-Key in allowedHeaders** — Fixed: Added `'X-API-Key'` to CORS `allowedHeaders` in server.js.
 
-- [ ] [LOW-SEC] **trust proxy without deployment validation** — `backend/src/server.js:82` — `trust proxy` set to 1; spoofable X-Forwarded-For if deployed without reverse proxy.
+- [x] [LOW-SEC] **trust proxy without deployment validation** — Fixed: `trust proxy` now only set when `TRUST_PROXY` env var is configured. Documented in `.env.example`.
 
-- [ ] [LOW-SEC] **PM auto-trigger job lacks per-org processing** — `backend/src/config/jobs.js:75-87` — `LIMIT 100` across all orgs; one org can starve others.
+- [x] [LOW-SEC] **PM auto-trigger job lacks per-org processing** — Fixed: Replaced `LIMIT 100` with `ROW_NUMBER() OVER (PARTITION BY organization_id)` capped at 50 per org, ensuring fair processing.
 
-- [ ] [LOW-SEC] **Route params not validated as UUID** — All backend route files — `:id` params used without `.isUUID()` validation.
+- [x] [LOW-SEC] **Route params not validated as UUID** — Fixed: Added global middleware in server.js that validates all 36-char dashed path segments as UUID format before routes execute.
 
-- [ ] [LOW-SEC] **Webhook error stored in DB** — `backend/src/routes/billing.js:203-213` — `err.message` persisted in `billing_events` table.
+- [x] [LOW-SEC] **Webhook error stored in DB** — Fixed: Truncated `err.message` to 500 chars before persisting in `billing_events` table.
 
 - [x] [LOW-SEC] **console.error bypasses structured logger** — Fixed: sowrfq.js and vendorvisits.js AI error handlers now use `logger.error` instead of `console.error`.
 
 - [x] [LOW-SEC] **Safety PATCH pushes stray value to params** — `backend/src/routes/safety.js:136` — Fixed: Same fix as HIGH bug above.
 
-- [ ] [LOW-SEC] **Dev nginx config missing security headers** — `frontend/nginx.dev.conf:15-17` — Missing CSP, X-XSS-Protection, Permissions-Policy.
+- [x] [LOW-SEC] **Dev nginx config missing security headers** — Fixed: Added X-XSS-Protection, Permissions-Policy, and dev-permissive CSP to nginx.dev.conf.
 
-- [ ] [LOW-SEC] **Backend .gitignore missing .env exclusion** — `backend/.gitignore` — Only excludes `logs/` and `.rotation-audit.json`.
+- [x] [LOW-SEC] **Backend .gitignore missing .env exclusion** — Fixed: Added `.env`, `.env.local`, `.env.*.local`, `node_modules/`, `dist/`, `coverage/`, `.nyc_output/`.
 
-- [ ] [LOW-SEC] **HSTS missing preload directive** — `frontend/nginx.conf:75` — First-time visitors vulnerable to SSL stripping.
+- [x] [LOW-SEC] **HSTS missing preload directive** — Fixed: Added `preload` to HSTS header in nginx.conf.
 
-- [ ] [LOW-SEC] **Server error messages reflected to UI** — Multiple frontend pages — Raw `err.response.data.error` shown to users.
+- [x] [LOW-SEC] **Server error messages reflected to UI** — Fixed: API client interceptor now strips HTML tags and truncates error strings to 300 chars before they reach UI components.
 
-- [ ] [LOW-SEC] **console.error in production frontend** — `ErrorBoundary.jsx:26`, `main.jsx:26`, `SOWDetail.jsx:112` — Stack traces in browser DevTools.
+- [x] [LOW-SEC] **console.error in production frontend** — Fixed: SOWDetail.jsx now uses `import.meta.env.DEV` guard. ErrorBoundary.jsx and main.jsx already had DEV guards.
 
-- [ ] [LOW-SEC] **CSV import lacks MIME type validation** — `frontend/src/components/shared/CsvImportModal.jsx:36-37` — Only checks file extension, not content type.
+- [x] [LOW-SEC] **CSV import lacks MIME type validation** — Fixed: Added MIME type allowlist check (`text/csv`, `text/plain`, `application/vnd.ms-excel`, `application/csv`) alongside extension check.
 
 ---
 
@@ -168,7 +168,7 @@
 
 <!-- STATUS
 total: 63
-completed: 54
+completed: 61
 critical_remaining: 0
 high_remaining: 0
 -->
