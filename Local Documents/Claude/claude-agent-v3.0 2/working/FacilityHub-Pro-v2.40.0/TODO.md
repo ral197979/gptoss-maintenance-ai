@@ -6,19 +6,19 @@
 
 ### CRITICAL-SEC
 
-- [ ] [CRITICAL-SEC] **SQL injection via cross-tenant API key access** — `apikeys.js:22-41,104-131` — Admin users can list/revoke API keys across organizations; GET and DELETE endpoints lack `organization_id` filter for admin branch. Direct cross-tenant data breach path.
+- [x] [CRITICAL-SEC] **SQL injection via cross-tenant API key access** — `apikeys.js` — Fixed: Added `organization_id` filter via JOIN users for both GET and DELETE admin paths.
 
-- [ ] [CRITICAL-SEC] **Cross-tenant database metadata leak** — `admin.js:110-137` — `/admin/db-stats` queries `table_sizes`, `pg_stat_activity`, `pg_stat_user_tables` with no org_id filter. Any org admin sees system-wide database stats.
+- [x] [CRITICAL-SEC] **Cross-tenant database metadata leak** — `admin.js` — Fixed: Disabled db-stats by default; requires `ADMIN_DB_STATS_ENABLED=true`. Removed table_sizes and pg_stat_user_tables queries.
 
-- [ ] [CRITICAL-SEC] **Vestigial localStorage refresh token read** — `frontend/src/components/layout/AppShell.jsx:335-340` — Session extend reads `localStorage.getItem('fh_refresh_token')` and sends it in the request body, contradicting the HttpOnly cookie migration (SEC-01). XSS can steal this token.
+- [x] [CRITICAL-SEC] **Vestigial localStorage refresh token read** — `AppShell.jsx` — Fixed: Removed localStorage read; session extend now uses cookie-based `/auth/refresh` endpoint.
 
-- [ ] [CRITICAL-SEC] **Hardcoded trivially-guessable passwords in seed data** — `backend/src/seed/seed.js:16-22` — Passwords like `admin123`, `tech123`, `mgr123` hardcoded in source; printed to console. If seed runs against staging/production, system is immediately compromised.
+- [x] [CRITICAL-SEC] **Hardcoded trivially-guessable passwords in seed data** — `seed.js` — Fixed: Uses `SEED_PASSWORD` env var or generates random password per run. Added production guard.
 
-- [ ] [CRITICAL-SEC] **Hardcoded DB password fallback** — `backend/src/scripts/seed-demo.js:22` — `password: process.env.DB_PASSWORD || 'facilityhub_dev'` creates own Pool bypassing startup guards; hardcoded credential in source control.
+- [x] [CRITICAL-SEC] **Hardcoded DB password fallback** — `seed-demo.js` — Fixed: Removed `facilityhub_dev` fallback; requires `DB_PASSWORD` env var. Added production guard. Uses `SEED_PASSWORD` env var or random.
 
-- [ ] [CRITICAL-SEC] **Docker compose silent empty secrets** — `docker-compose.yml:30,66-67` — `JWT_SECRET` and `DB_PASSWORD` use `${VAR}` with no `:?` guard. If unset, Docker silently substitutes empty strings: empty JWT secret = trivially forgeable tokens, empty DB password = passwordless database.
+- [x] [CRITICAL-SEC] **Docker compose silent empty secrets** — `docker-compose.yml` — Fixed: `DB_PASSWORD` and `JWT_SECRET` now use `:?` guard — Docker fails with error message if unset.
 
-- [ ] [CRITICAL-SEC] **Grafana default password "changeme"** — `docker-compose.yml:241` — `GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-changeme}` uses insecure default. Exposes dashboards with sensitive metrics.
+- [x] [CRITICAL-SEC] **Grafana default password "changeme"** — `docker-compose.yml` — Fixed: `GRAFANA_PASSWORD` now uses `:?` guard — no insecure default.
 
 ---
 
@@ -40,7 +40,7 @@
 
 - [ ] [HIGH-SEC] **Deterministic all-zeros MFA encryption key** — `backend/src/config/crypto.js:29-32` — Dev/test fallback uses `Buffer.from('0'.repeat(64), 'hex')`. Any MFA secrets encrypted with this are trivially decryptable.
 
-- [ ] [HIGH-SEC] **Shared demo password** — `backend/src/scripts/seed-demo.js:61` — Single password `Demo1234!` for all 6 demo users across all roles. Committed to source control.
+- [x] [HIGH-SEC] **Shared demo password** — Fixed: seed-demo.js now uses `SEED_PASSWORD` env var or generates random password. No hardcoded password in source.
 
 - [ ] [HIGH-SEC] **Redis has no authentication** — `docker-compose.yml:152` — No `--requirepass` flag. Any container on internal network gets unrestricted Redis access; enables rate-limit bypass.
 
@@ -86,7 +86,7 @@
 
 - [ ] [MEDIUM-SEC] **PATCH endpoints missing body validation** — `changeorders.js`, `fieldreports.js`, `safety.js`, `timelabor.js`, `vendorvisits.js`, `sowrfq.js`, `sx_combined.js` — No express-validator on PATCH handlers; rely solely on allowed-field filtering.
 
-- [ ] [MEDIUM-SEC] **No production guard on seed scripts** — `seed.js`, `seed-demo.js` — Neither checks `NODE_ENV`. `seed-demo.js --wipe` runs `TRUNCATE CASCADE` on all tables with no env guard.
+- [x] [MEDIUM-SEC] **No production guard on seed scripts** — Fixed: Both `seed.js` and `seed-demo.js` now refuse to run when `NODE_ENV=production`.
 
 - [ ] [MEDIUM-SEC] **Password reset token logged in staging** — `backend/src/routes/auth.js:324-328` — Full reset URL (with raw token) logged in non-production.
 
@@ -168,7 +168,7 @@
 
 <!-- STATUS
 total: 63
-completed: 0
-critical_remaining: 7
-high_remaining: 17
+completed: 9
+critical_remaining: 0
+high_remaining: 16
 -->
