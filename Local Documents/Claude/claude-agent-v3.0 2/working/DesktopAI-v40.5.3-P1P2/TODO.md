@@ -7,41 +7,41 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 ## CRITICAL-SEC — Direct path to data breach, RCE, or auth bypass
 
-- [ ] 1. **Command injection in sandbox tool_adapter.py (shell=True)** — `backend/sandbox/tool_adapter.py:339` — `ShellAdapter.execute()` passes user-supplied `params.get('command')` directly to `subprocess.run(command, shell=True)` in LIVE mode. Full RCE via any authenticated user with sandbox access.
+- [x] 1. **Command injection in sandbox tool_adapter.py (shell=True)** — `backend/sandbox/tool_adapter.py:339` — `ShellAdapter.execute()` passes user-supplied `params.get('command')` directly to `subprocess.run(command, shell=True)` in LIVE mode. Full RCE via any authenticated user with sandbox access.
 
-- [ ] 2. **SQL injection in sandbox tool_adapter.py (raw query execution)** — `backend/sandbox/tool_adapter.py:273` — `DatabaseAdapter.execute()` passes user-supplied `params.get('query')` directly to `db.execute(query)` in LIVE mode. Full SQL injection — DROP tables, exfiltrate data.
+- [x] 2. **SQL injection in sandbox tool_adapter.py (raw query execution)** — `backend/sandbox/tool_adapter.py:273` — `DatabaseAdapter.execute()` passes user-supplied `params.get('query')` directly to `db.execute(query)` in LIVE mode. Full SQL injection — DROP tables, exfiltrate data.
 
-- [ ] 3. **Path traversal in sandbox tool_adapter.py (file read)** — `backend/sandbox/tool_adapter.py:96` — `FileReadAdapter.execute()` uses `open(path, 'r')` with user-supplied path in LIVE mode. Can read `/etc/passwd`, env files, etc.
+- [x] 3. **Path traversal in sandbox tool_adapter.py (file read)** — `backend/sandbox/tool_adapter.py:96` — `FileReadAdapter.execute()` uses `open(path, 'r')` with user-supplied path in LIVE mode. Can read `/etc/passwd`, env files, etc.
 
-- [ ] 4. **Path traversal in sandbox tool_adapter.py (file write)** — `backend/sandbox/tool_adapter.py:146` — `FileWriteAdapter.execute()` uses `open(path, 'w')` with user-supplied path in LIVE mode. Can overwrite any file on the server.
+- [x] 4. **Path traversal in sandbox tool_adapter.py (file write)** — `backend/sandbox/tool_adapter.py:146` — `FileWriteAdapter.execute()` uses `open(path, 'w')` with user-supplied path in LIVE mode. Can overwrite any file on the server.
 
-- [ ] 5. **Command injection in agent.py (3 locations, shell=True)** — `agent/agent.py:377,422,458` — `subprocess.Popen(build_command, shell=True)`, `subprocess.run(test_command, shell=True)`, `subprocess.run(command, shell=True)` with server-controlled commands. RCE via compromised server or MITM.
+- [x] 5. **Command injection in agent.py (3 locations, shell=True)** — `agent/agent.py:377,422,458` — `subprocess.Popen(build_command, shell=True)`, `subprocess.run(test_command, shell=True)`, `subprocess.run(command, shell=True)` with server-controlled commands. RCE via compromised server or MITM.
 
-- [ ] 6. **Insecure pickle deserialization in pattern_database.py** — `backend/self_learning/learning/pattern_database.py:340,395` — `pickle.load(f)` on files that may be user-influenced. Pickle deserialization enables arbitrary code execution.
+- [x] 6. **Insecure pickle deserialization in pattern_database.py** — `backend/self_learning/learning/pattern_database.py:340,395` — `pickle.load(f)` on files that may be user-influenced. Pickle deserialization enables arbitrary code execution.
 
-- [ ] 7. **Hardcoded default JWT secret in source code** — `backend/auth/jwt_handler.py:19-20` — Fallback `"CHANGE_THIS_IN_PRODUCTION_IMMEDIATELY"` is publicly known. Any env that forgets `JWT_SECRET_KEY` runs with a forgeable secret.
+- [x] 7. **Hardcoded default JWT secret in source code** — `backend/auth/jwt_handler.py:19-20` — Fallback `"CHANGE_THIS_IN_PRODUCTION_IMMEDIATELY"` is publicly known. Any env that forgets `JWT_SECRET_KEY` runs with a forgeable secret.
 
-- [ ] 8. **Hardcoded default SECRET_KEY in config** — `backend/config.py:72-74` — Fallback `"change-me-in-production-use-secrets-manager"` is publicly known. Second independent default secret.
+- [x] 8. **Hardcoded default SECRET_KEY in config** — `backend/config.py:72-74` — Fallback `"change-me-in-production-use-secrets-manager"` is publicly known. Second independent default secret.
 
-- [ ] 9. **JWT claim injection via additional_claims** — `backend/auth/jwt_handler.py:82-83` — `to_encode.update(additional_claims)` with no validation allows overwriting `sub`, `tenant_id`, `role`, `type`, `exp` claims. Privilege escalation.
+- [x] 9. **JWT claim injection via additional_claims** — `backend/auth/jwt_handler.py:82-83` — `to_encode.update(additional_claims)` with no validation allows overwriting `sub`, `tenant_id`, `role`, `type`, `exp` claims. Privilege escalation.
 
-- [ ] 10. **Inconsistent cookie names across auth subsystems** — `backend/middleware/auth.py:104` reads `"access_token"`, `backend/security_hardening.py:49` sets `"desktopai_access"`, `backend/middleware/csrf.py:37` checks `"access_token"`. Tokens set by one module are not read by another — auth bypass.
+- [x] 10. **Inconsistent cookie names across auth subsystems** — `backend/middleware/auth.py:104` reads `"access_token"`, `backend/security_hardening.py:49` sets `"desktopai_access"`, `backend/middleware/csrf.py:37` checks `"access_token"`. Tokens set by one module are not read by another — auth bypass.
 
-- [ ] 11. **Hardcoded fallback Stripe secret keys** — `backend/billing/stripe_service.py:17-18` — Fallback `"sk_test_..."` and `"whsec_..."` values. Missing env vars silently degrade to insecure defaults instead of failing fast.
+- [x] 11. **Hardcoded fallback Stripe secret keys** — `backend/billing/stripe_service.py:17-18` — Fallback `"sk_test_..."` and `"whsec_..."` values. Missing env vars silently degrade to insecure defaults instead of failing fast.
 
-- [ ] 12. **Hardcoded default S3/MinIO credentials** — `backend/storage/s3_storage.py:21-22` — Fallback `"minioadmin"/"minioadmin"`. Missing env vars expose a wide-open object store.
+- [x] 12. **Hardcoded default S3/MinIO credentials** — `backend/storage/s3_storage.py:21-22` — Fallback `"minioadmin"/"minioadmin"`. Missing env vars expose a wide-open object store.
 
-- [ ] 13. **Path traversal in workspace creation** — `backend/build_system/workspace.py:43-71` — `tenant_id` and `build_id` concatenated into paths via `os.path.join()` without validation. `"../../etc"` creates dirs anywhere.
+- [x] 13. **Path traversal in workspace creation** — `backend/build_system/workspace.py:43-71` — `tenant_id` and `build_id` concatenated into paths via `os.path.join()` without validation. `"../../etc"` creates dirs anywhere.
 
-- [ ] 14. **Path traversal in S3 storage paths** — `backend/storage/s3_storage.py:381-393` — `get_storage_path` builds keys from unsanitized `tenant_id`/`build_id`/`filename`. Cross-tenant data access possible.
+- [x] 14. **Path traversal in S3 storage paths** — `backend/storage/s3_storage.py:381-393` — `get_storage_path` builds keys from unsanitized `tenant_id`/`build_id`/`filename`. Cross-tenant data access possible.
 
-- [ ] 15. **Generated backend code has wildcard CORS** — `backend/agents/codegen_agent.py:67-76` — All AI-generated apps ship with `allow_origins=["*"]`, completely disabling CORS protection.
+- [x] 15. **Generated backend code has wildcard CORS** — `backend/agents/codegen_agent.py:67-76` — All AI-generated apps ship with `allow_origins=["*"]`, completely disabling CORS protection.
 
-- [ ] 16. **CSRF protection disabled in dev mode** — `backend/middleware/csrf.py:85-89` — CSRF checks are logged but not enforced when `ENVIRONMENT != "production"`. Dev/staging envs are CSRF-vulnerable.
+- [x] 16. **CSRF protection disabled in dev mode** — `backend/middleware/csrf.py:85-89` — CSRF checks are logged but not enforced when `ENVIRONMENT != "production"`. Dev/staging envs are CSRF-vulnerable.
 
-- [ ] 17. **Frontend: most API calls bypass centralized auth client** — ~20+ service files/components use raw `fetch()` without `credentials: 'include'` or CSRF headers. All mutations from designerAPI, MessagingInterface, ConvergentOptimizer, SelfLearningDashboard, sandbox, etc. lack auth cookies and CSRF.
+- [x] 17. **Frontend: most API calls bypass centralized auth client** — ~20+ service files/components use raw `fetch()` without `credentials: 'include'` or CSRF headers. All mutations from designerAPI, MessagingInterface, ConvergentOptimizer, SelfLearningDashboard, sandbox, etc. lack auth cookies and CSRF.
 
-- [ ] 18. **SQL injection via connector_hub database action** — `backend/cowork/connector_hub.py:257-258` — Database connector accepts raw SQL strings via `"query"` and `"execute"` actions. If execution path reaches real DB, full SQL injection.
+- [x] 18. **SQL injection via connector_hub database action** — `backend/cowork/connector_hub.py:257-258` — Database connector accepts raw SQL strings via `"query"` and `"execute"` actions. If execution path reaches real DB, full SQL injection.
 
 ---
 
@@ -95,7 +95,7 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 - [ ] 42. **Exception messages leaked in build tasks** — `backend/tasks/secure_build_tasks.py:125,274-280` — `str(e)` stored as build error and returned to client.
 
-- [ ] 43. **Auth store login/signup missing CSRF header** — `webapp/src/lib/auth.ts:47-57` — `authFetch` sends cookies but no `X-CSRF-Token`.
+- [x] 43. **Auth store login/signup missing CSRF header** — `webapp/src/lib/auth.ts:47-57` — `authFetch` sends cookies but no `X-CSRF-Token`.
 
 ---
 
@@ -237,7 +237,7 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 <!-- STATUS
 total: 105
-completed: 0
-critical_remaining: 18
+completed: 19
+critical_remaining: 0
 high_remaining: 25
 -->
