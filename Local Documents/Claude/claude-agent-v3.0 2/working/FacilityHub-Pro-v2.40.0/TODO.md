@@ -130,7 +130,7 @@
 
 - [ ] [LOW-SEC] **console.error bypasses structured logger** — `sowrfq.js:666`, `vendorvisits.js:474` — Errors not captured by log aggregation.
 
-- [ ] [LOW-SEC] **Safety PATCH pushes stray value to params** — `backend/src/routes/safety.js:136` — Code bug: `params.push('updated_at = NOW()')` adds unused parameter.
+- [x] [LOW-SEC] **Safety PATCH pushes stray value to params** — `backend/src/routes/safety.js:136` — Fixed: Same fix as HIGH bug above.
 
 - [ ] [LOW-SEC] **Dev nginx config missing security headers** — `frontend/nginx.dev.conf:15-17` — Missing CSP, X-XSS-Protection, Permissions-Policy.
 
@@ -150,7 +150,7 @@
 
 ### Bugs
 
-- [ ] [HIGH] **Safety PATCH code bug** — `safety.js:136` — `params.push('updated_at = NOW()')` pushes SQL fragment as a parameter value instead of adding to SET clause only. Produces incorrect query.
+- [x] [HIGH] **Safety PATCH code bug** — `safety.js:136` — Fixed: Removed stray `params.push('updated_at = NOW()')` that pushed a SQL fragment as a parameter value. Only `sets.push(...)` is needed.
 
 ### Architecture / Code Quality
 
@@ -168,7 +168,7 @@
 
 <!-- STATUS
 total: 63
-completed: 28
+completed: 30
 critical_remaining: 0
 high_remaining: 0
 -->
