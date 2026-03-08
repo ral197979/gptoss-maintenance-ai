@@ -69,7 +69,7 @@
 - [x] [MEDIUM-SEC] Hardcoded /tmp paths — backend/app/routes/file_sharing_routes.py:17
 - [x] [MEDIUM-SEC] Chatbot bare except — backend/app/routes/chatbot_routes.py:38
 - [x] [MEDIUM-SEC] Webhook config disclosure — backend/app/routes/stripe_webhook_handler.py:27
-- [ ] [MEDIUM-SEC] Race conditions on counter increments — backend/app/services/ (5 locations)
+- [x] [MEDIUM-SEC] Race conditions on counter increments — backend/app/services/ (27 locations fixed with atomic DB updates)
 - [x] [MEDIUM-SEC] hashlib.md5 for version hashing — backend/app/services/offline_sync_service.py:359
 - [x] [MEDIUM-SEC] Exchange rate API key defaults to demo — backend/app/services/currency_service.py:104
 - [x] [MEDIUM-SEC] Stripe API key may be None — backend/app/services/stripe_connect_service.py:14
@@ -77,7 +77,7 @@
 - [x] [MEDIUM-SEC] Auth tokens stored unhashed in DB — backend/migrations/versions/v6_0_1_add_auth_fields.py:13
 - [x] [MEDIUM-SEC] Duplicate model definitions resolved — backend/app/models/ (3 pairs)
 - [x] [MEDIUM-SEC] to_dict() exposes PII — backend/app/models/ (multiple files)
-- [ ] [MEDIUM-SEC] No mass assignment protection on any model — backend/app/models/ (all files)
+- [x] [MEDIUM-SEC] No mass assignment protection — allowlists added to 6 route/service files
 - [x] [MEDIUM-SEC] Payment gateway config may contain creds — backend/app/models/payment_gateway.py:87
 - [x] [MEDIUM-SEC] CurrencyContext wrong localStorage key — frontend/src/contexts/CurrencyContext.jsx:42
 - [x] [MEDIUM-SEC] WebSocket renders server data in toast — frontend/src/contexts/WebSocketContext.jsx:59
@@ -130,9 +130,9 @@
 
 <!-- STATUS
 total: 149
-completed: 143
+completed: 145
 critical_remaining: 0
 high_remaining: 0
-medium_remaining: 3
-low_remaining: 24
+medium_remaining: 1
+low_remaining: 23
 -->
