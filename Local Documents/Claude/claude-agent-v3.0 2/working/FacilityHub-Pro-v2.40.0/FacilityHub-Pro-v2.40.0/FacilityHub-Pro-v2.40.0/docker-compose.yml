@@ -1,0 +1,286 @@
+version: '3.9'
+
+# ============================================================
+# FacilityHub Pro — Production Docker Compose
+# See docker-compose.dev.yml for development overrides
+#
+# SEC-03 FIX:
+#   - Backend port 4000 is NO LONGER exposed to the host/internet.
+#     It is only reachable via the internal Docker network from nginx.
+#   - nginx proxies /api/ to backend:4000 (see frontend/nginx.conf).
+#   - TLS termination is handled by nginx (certbot/Let's Encrypt) or
+#     an upstream load balancer. See DEPLOYMENT.md for TLS setup.
+# ============================================================
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 15s
+  timeout:  10s
+  retries:  5
+  start_period: 30s
+
+services:
+  # ── PostgreSQL ────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: facilityhub_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       facilityhub
+      POSTGRES_USER:     facilityhub
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    # Port NOT exposed to host — backend reaches DB via internal network only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "pg_isready -U facilityhub -d facilityhub"]
+      interval: 10s
+      timeout:   5s
+      retries:   5
+      start_period: 20s
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Backend API ───────────────────────────────────────────
+  backend:
+    build:
+      context:    ./backend
+      dockerfile: Dockerfile
+      args:
+        NODE_ENV: production
+    container_name: facilityhub_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV:                  ${NODE_ENV:-production}
+      PORT:                      4000
+      DB_HOST:                   postgres
+      DB_PORT:                   5432
+      DB_NAME:                   facilityhub
+      DB_USER:                   facilityhub
+      DB_PASSWORD:               ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      JWT_SECRET:                ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      JWT_EXPIRES_IN:            ${JWT_EXPIRES_IN:-30m}
+      JWT_REFRESH_EXPIRES_IN:    ${JWT_REFRESH_EXPIRES_IN:-7d}
+      CORS_ORIGIN:               ${CORS_ORIGIN}
+      LOG_LEVEL:                 ${LOG_LEVEL:-info}
+      LOG_DIR:                   /var/log/facilityhub
+      METRICS_TOKEN:             ${METRICS_TOKEN}
+      MFA_ENCRYPTION_KEY:        ${MFA_ENCRYPTION_KEY}
+      EMAIL_PROVIDER:            ${EMAIL_PROVIDER:-log}
+      EMAIL_FROM:                ${EMAIL_FROM:-noreply@facilityhubpro.com}
+      SENDGRID_API_KEY:          ${SENDGRID_API_KEY:-}
+      SMTP_HOST:                 ${SMTP_HOST:-}
+      SMTP_PORT:                 ${SMTP_PORT:-587}
+      SMTP_USER:                 ${SMTP_USER:-}
+      SMTP_PASS:                 ${SMTP_PASS:-}
+      # HIGH-04 FIX: Default to co-deployed Redis service (was empty, causing in-memory fallback)
+      REDIS_URL:                 ${REDIS_URL:-redis://redis:6379}
+      OTEL_ENABLED:              ${OTEL_ENABLED:-true}
+      OTEL_SERVICE_NAME:         facilityhub-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      AUDIT_RETAIN_DAYS:         ${AUDIT_RETAIN_DAYS:-365}
+      IOT_RETAIN_DAYS:           ${IOT_RETAIN_DAYS:-90}
+    # SEC-03: NO ports exposed — backend only reachable from nginx via internal network
+    # ports:
+    #   - "4000:4000"   ← REMOVED: was exposing raw HTTP to the internet
+    volumes:
+      - backend_logs:/var/log/facilityhub
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: >
+        CMD-SHELL wget -qO- --header="Accept: application/json"
+        http://localhost:4000/health | grep -q '"status":"ok"'
+        || exit 1
+      start_period: 45s
+    command: node src/server.js
+    networks:
+      - internal    # postgres <-> backend
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # ── Frontend + nginx reverse proxy ────────────────────────
+  frontend:
+    build:
+      context:    ./frontend
+      dockerfile: Dockerfile
+    container_name: facilityhub_frontend
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    # Health check: nginx serves index.html
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/health.txt || exit 1"]
+      start_period: 15s
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      # TLS certificates (managed by certbot or external LB)
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - internal    # nginx -> backend
+      - public      # internet-facing
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  # ── Redis (rate limiting — multi-instance safe) ───────────
+  # SEC / ARCH: Shared rate limiter store for multi-replica deployments.
+  # Required when running >1 backend container.
+  redis:
+    image: redis:7-alpine
+    container_name: facilityhub_redis
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      start_period: 10s
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  # ── OpenTelemetry Collector ───────────────────────────────
+  # CRIT-01 FIX: Moved from networks: block to services: block
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: facilityhub_otel
+    restart: unless-stopped
+    volumes:
+      - ./observability/otel-collector/config.yaml:/etc/otel/config.yaml:ro
+    command: ["--config=/etc/otel/config.yaml"]
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options: { max-size: "5m", max-file: "2" }
+
+  # ── Jaeger (distributed tracing UI) ──────────────────────
+  # MED-03 FIX: Removed from public network. Access via SSH tunnel or VPN.
+  # To access: ssh -L 16686:localhost:16686 your-server
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    container_name: facilityhub_jaeger
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    # MED-03: Port NOT exposed to host — access via SSH tunnel or internal network
+    # ports:
+    #   - "16686:16686"
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options: { max-size: "5m", max-file: "2" }
+
+  # ── Prometheus ────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.2
+    container_name: facilityhub_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./observability/prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options: { max-size: "5m", max-file: "2" }
+
+  # ── Alertmanager ──────────────────────────────────────────
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: facilityhub_alertmanager
+    restart: unless-stopped
+    volumes:
+      - ./observability/alertmanager:/etc/alertmanager:ro
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options: { max-size: "5m", max-file: "2" }
+
+  # ── Grafana ───────────────────────────────────────────────
+  # MED-03 FIX: Removed from public network. Access via SSH tunnel or VPN.
+  # To access: ssh -L 3000:localhost:3000 your-server
+  grafana:
+    image: grafana/grafana:10.4.1
+    container_name: facilityhub_grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER:     admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?GRAFANA_PASSWORD must be set in .env}
+      GF_USERS_ALLOW_SIGN_UP:     "false"
+      GF_SERVER_ROOT_URL:         "${GRAFANA_URL:-http://localhost:3000}"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    # MED-03: Port NOT exposed to host — access via SSH tunnel or internal network
+    # ports:
+    #   - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options: { max-size: "5m", max-file: "2" }
+
+  # ── Fluent Bit (log aggregation) ──────────────────────────
+  fluent-bit:
+    image: fluent/fluent-bit:3.0
+    container_name: facilityhub_fluentbit
+    restart: unless-stopped
+    volumes:
+      - ./observability/fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - backend_logs:/var/log/facilityhub:ro
+      - fluent_bit_db:/var/log
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options: { max-size: "5m", max-file: "2" }
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  fluent_bit_db:
+  postgres_data:
+  backend_logs:
+
+networks:
+  internal:
+    internal: true  # backend <-> DB <-> redis <-> observability; not reachable from outside Docker
+  public:           # nginx internet-facing
+

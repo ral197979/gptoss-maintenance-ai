@@ -2,45 +2,45 @@
 
 ## CRITICAL-SEC
 
-- [ ] [CRITICAL-SEC] RBAC `has_permission()` always returns `True` — every authorization check in the entire application is bypassed — backend/app/services/rbac_service.py:11
-- [ ] [CRITICAL-SEC] Rate limiter decorator is a no-op (returns function unmodified) — all rate limiting is non-functional — backend/app/services/rate_limiter.py:4
-- [ ] [CRITICAL-SEC] User registration allows arbitrary role assignment via `data.get('role', 'user')` — attacker can register as admin — backend/app/routes/auth_routes.py:38
-- [ ] [CRITICAL-SEC] Token revocation fails open when Redis unavailable — `is_token_revoked()` returns `False` when `redis_client is None`, revoked tokens remain valid — backend/app/services/jwt_refresh.py:174
-- [ ] [CRITICAL-SEC] Tenant ID resolved from unauthenticated `X-Tenant-ID` header — any client can impersonate any tenant — backend/app/middleware/tenant_middleware.py:12
-- [ ] [CRITICAL-SEC] JWT token passed via URL query string in WebSocket auth — tokens leak to logs, browser history, referer headers — backend/app/websocket_handlers.py:24
-- [ ] [CRITICAL-SEC] Hardcoded fallback database credentials `postgresql://marketplace:marketplace@localhost:5432/marketplace_db` — backend/app/__init__.py:63
-- [ ] [CRITICAL-SEC] WebAuthn signature verification stub always returns `True` — complete biometric authentication bypass — backend/app/services/biometric_media_service.py:151
-- [ ] [CRITICAL-SEC] Hardcoded VAPID private key placeholder `"VAPID_PRIVATE_KEY"` used as actual key — allows forged push notifications — backend/app/services/mobile_device_service.py:337
-- [ ] [CRITICAL-SEC] `eval()` called on untrusted video metadata from FFprobe output — arbitrary code execution via crafted video — backend/app/services/video_service.py:69
-- [ ] [CRITICAL-SEC] Webhook signature verification stub always returns `True` — forged webhook payloads accepted — backend/app/services/video_conferencing_service.py:254
-- [ ] [CRITICAL-SEC] Meeting token validation stub always returns `True` — unauthorized users can join any meeting — backend/app/services/video_conferencing_service.py:279
-- [ ] [CRITICAL-SEC] Chatbot `send_message()` endpoint has NO `@jwt_required()` — unauthenticated access to AI backend — backend/app/routes/chatbot_routes.py:16
-- [ ] [CRITICAL-SEC] IDOR: biometric `revoke_credential()` has no ownership check — any user can revoke any credential — backend/app/routes/biometric_routes.py:120
-- [ ] [CRITICAL-SEC] IDOR: `send_notification()` has no admin check — any authenticated user can push-notify any user — backend/app/routes/push_notification_routes.py:55
-- [ ] [CRITICAL-SEC] IDOR: `get_gateway_analytics()` has no admin check — any user can see all transaction statistics — backend/app/routes/payment_gateway_routes.py:545
-- [ ] [CRITICAL-SEC] IDOR: goal_tracking endpoints (get_goal_board, add_goal, create_milestone, get_progress) have zero ownership checks — backend/app/routes/goal_tracking_routes.py:44
-- [ ] [CRITICAL-SEC] IDOR: habit endpoints (log_habit, get_calendar, get_statistics, get_insights) have zero ownership checks — backend/app/routes/habit_routes.py:48
-- [ ] [CRITICAL-SEC] IDOR: `update_goal_progress()` has no ownership check — any user can update any goal — backend/app/routes/progress_assessment_routes.py:270
-- [ ] [CRITICAL-SEC] Missing tenant isolation on Listing access — cross-tenant listing reads via `Listing.query.get()` — backend/app/routes/listing_routes.py:106
-- [ ] [CRITICAL-SEC] Missing tenant isolation on Transaction creation — cross-tenant booking via unscoped `Listing.query.get()` — backend/app/routes/transaction_routes.py:62
-- [ ] [CRITICAL-SEC] Jinja2 Environment created without `autoescape=True` — all email template variables render as raw HTML (stored XSS) — backend/app/email/email_service.py:42
-- [ ] [CRITICAL-SEC] Admin notification builds HTML via f-string `f"<p>{message}</p>"` without escaping — HTML injection — backend/app/email/email_service.py:125
-- [ ] [CRITICAL-SEC] API key stored in plaintext (not hashed) in database — backend/app/models/api_key.py:13
-- [ ] [CRITICAL-SEC] OAuth access_token and refresh_token stored in plaintext (comment says "encrypted in production" but no encryption exists) — backend/app/models/calendar_connection.py:28
-- [ ] [CRITICAL-SEC] Zoom meeting password stored in plaintext — backend/app/models/zoom_meeting.py:22
-- [ ] [CRITICAL-SEC] OAuth client_secret stored in plaintext (comment says "Encrypted" but no encryption) — backend/app/models/enterprise_sso_models.py:34
-- [ ] [CRITICAL-SEC] LDAP bind password stored in plaintext (comment says "Encrypted" but no encryption) — backend/app/models/enterprise_sso_models.py:43
-- [ ] [CRITICAL-SEC] DirectorySync API key and secret stored in plaintext — backend/app/models/enterprise_sso_models.py:180
-- [ ] [CRITICAL-SEC] Webhook HMAC secret stored in plaintext — backend/app/models/enterprise_billing_api_models.py:338
-- [ ] [CRITICAL-SEC] SSL certificate stored in plaintext (comment says "Encrypted" but no encryption) — backend/app/models/enterprise_organization_models.py:315
-- [ ] [CRITICAL-SEC] Video room password stored in plaintext — backend/app/models/coach_models_v4_2.py:317
+- [x] [CRITICAL-SEC] RBAC `has_permission()` always returns `True` — every authorization check in the entire application is bypassed — backend/app/services/rbac_service.py:11
+- [x] [CRITICAL-SEC] Rate limiter decorator is a no-op (returns function unmodified) — all rate limiting is non-functional — backend/app/services/rate_limiter.py:4
+- [x] [CRITICAL-SEC] User registration allows arbitrary role assignment via `data.get('role', 'user')` — attacker can register as admin — backend/app/routes/auth_routes.py:38
+- [x] [CRITICAL-SEC] Token revocation fails open when Redis unavailable — `is_token_revoked()` returns `False` when `redis_client is None`, revoked tokens remain valid — backend/app/services/jwt_refresh.py:174
+- [x] [CRITICAL-SEC] Tenant ID resolved from unauthenticated `X-Tenant-ID` header — any client can impersonate any tenant — backend/app/middleware/tenant_middleware.py:12
+- [x] [CRITICAL-SEC] JWT token passed via URL query string in WebSocket auth — tokens leak to logs, browser history, referer headers — backend/app/websocket_handlers.py:24
+- [x] [CRITICAL-SEC] Hardcoded fallback database credentials `postgresql://marketplace:marketplace@localhost:5432/marketplace_db` — backend/app/__init__.py:63
+- [x] [CRITICAL-SEC] WebAuthn signature verification stub always returns `True` — complete biometric authentication bypass — backend/app/services/biometric_media_service.py:151
+- [x] [CRITICAL-SEC] Hardcoded VAPID private key placeholder `"VAPID_PRIVATE_KEY"` used as actual key — allows forged push notifications — backend/app/services/mobile_device_service.py:337
+- [x] [CRITICAL-SEC] `eval()` called on untrusted video metadata from FFprobe output — arbitrary code execution via crafted video — backend/app/services/video_service.py:69
+- [x] [CRITICAL-SEC] Webhook signature verification stub always returns `True` — forged webhook payloads accepted — backend/app/services/video_conferencing_service.py:254
+- [x] [CRITICAL-SEC] Meeting token validation stub always returns `True` — unauthorized users can join any meeting — backend/app/services/video_conferencing_service.py:279
+- [x] [CRITICAL-SEC] Chatbot `send_message()` endpoint has NO `@jwt_required()` — unauthenticated access to AI backend — backend/app/routes/chatbot_routes.py:16
+- [x] [CRITICAL-SEC] IDOR: biometric `revoke_credential()` has no ownership check — any user can revoke any credential — backend/app/routes/biometric_routes.py:120
+- [x] [CRITICAL-SEC] IDOR: `send_notification()` has no admin check — any authenticated user can push-notify any user — backend/app/routes/push_notification_routes.py:55
+- [x] [CRITICAL-SEC] IDOR: `get_gateway_analytics()` has no admin check — any user can see all transaction statistics — backend/app/routes/payment_gateway_routes.py:545
+- [x] [CRITICAL-SEC] IDOR: goal_tracking endpoints (get_goal_board, add_goal, create_milestone, get_progress) have zero ownership checks — backend/app/routes/goal_tracking_routes.py:44
+- [x] [CRITICAL-SEC] IDOR: habit endpoints (log_habit, get_calendar, get_statistics, get_insights) have zero ownership checks — backend/app/routes/habit_routes.py:48
+- [x] [CRITICAL-SEC] IDOR: `update_goal_progress()` has no ownership check — any user can update any goal — backend/app/routes/progress_assessment_routes.py:270
+- [x] [CRITICAL-SEC] Missing tenant isolation on Listing access — cross-tenant listing reads via `Listing.query.get()` — backend/app/routes/listing_routes.py:106
+- [x] [CRITICAL-SEC] Missing tenant isolation on Transaction creation — cross-tenant booking via unscoped `Listing.query.get()` — backend/app/routes/transaction_routes.py:62
+- [x] [CRITICAL-SEC] Jinja2 Environment created without `autoescape=True` — all email template variables render as raw HTML (stored XSS) — backend/app/email/email_service.py:42
+- [x] [CRITICAL-SEC] Admin notification builds HTML via f-string `f"<p>{message}</p>"` without escaping — HTML injection — backend/app/email/email_service.py:125
+- [x] [CRITICAL-SEC] API key stored in plaintext (not hashed) in database — backend/app/models/api_key.py:13
+- [x] [CRITICAL-SEC] OAuth access_token and refresh_token stored in plaintext (comment says "encrypted in production" but no encryption exists) — backend/app/models/calendar_connection.py:28
+- [x] [CRITICAL-SEC] Zoom meeting password stored in plaintext — backend/app/models/zoom_meeting.py:22
+- [x] [CRITICAL-SEC] OAuth client_secret stored in plaintext (comment says "Encrypted" but no encryption) — backend/app/models/enterprise_sso_models.py:34
+- [x] [CRITICAL-SEC] LDAP bind password stored in plaintext (comment says "Encrypted" but no encryption) — backend/app/models/enterprise_sso_models.py:43
+- [x] [CRITICAL-SEC] DirectorySync API key and secret stored in plaintext — backend/app/models/enterprise_sso_models.py:180
+- [x] [CRITICAL-SEC] Webhook HMAC secret stored in plaintext — backend/app/models/enterprise_billing_api_models.py:338
+- [x] [CRITICAL-SEC] SSL certificate stored in plaintext (comment says "Encrypted" but no encryption) — backend/app/models/enterprise_organization_models.py:315
+- [x] [CRITICAL-SEC] Video room password stored in plaintext — backend/app/models/coach_models_v4_2.py:317
 - [ ] [CRITICAL-SEC] 26 models missing `tenant_id` column — cross-tenant data leakage across Notification, PushSubscription, AuditLog, PaymentPlan, Installment, PaymentMethod, DiscountCode, DiscountRedemption, SubscriptionPlan, Subscription, SubscriptionInvoice, SubscriptionEvent, Refund, Dispute, TaxRate, TaxTransaction, TaxExemption, SharedFile, FileDownload, FileComment, MobileDevice, CalendarEvent, PaymentGateway, GatewayTransaction, UserPaymentPreference — backend/app/models/ (multiple files)
-- [ ] [CRITICAL-SEC] Firebase API key hardcoded in publicly-served service worker file — frontend/public/firebase-messaging-sw.js:12
-- [ ] [CRITICAL-SEC] Auth tokens (access_token, refresh_token) stored in localStorage — any XSS = full account takeover — frontend/src/contexts/AuthContext.jsx:82
-- [ ] [CRITICAL-SEC] Refresh token stored identically to access token with no additional protection — frontend/src/services/api.js:41
-- [ ] [CRITICAL-SEC] Google API key exposed in client bundle via `REACT_APP_GOOGLE_API_KEY` — frontend/src/utils/googleCalendar.js:10
-- [ ] [CRITICAL-SEC] Hardcoded password `'stored_securely'` used as biometric credential — trivially guessable — frontend/src/pages/SettingsPage.jsx:149
-- [ ] [CRITICAL-SEC] API key stubs for 14 services embedded in JSX with "View full key" button — frontend/src/pages/admin/AdminAPIManagementPage.jsx:81
+- [x] [CRITICAL-SEC] Firebase API key hardcoded in publicly-served service worker file — frontend/public/firebase-messaging-sw.js:12
+- [x] [CRITICAL-SEC] Auth tokens (access_token, refresh_token) stored in localStorage — any XSS = full account takeover — frontend/src/contexts/AuthContext.jsx:82
+- [x] [CRITICAL-SEC] Refresh token stored identically to access token with no additional protection — frontend/src/services/api.js:41
+- [x] [CRITICAL-SEC] Google API key exposed in client bundle via `REACT_APP_GOOGLE_API_KEY` — frontend/src/utils/googleCalendar.js:10
+- [x] [CRITICAL-SEC] Hardcoded password `'stored_securely'` used as biometric credential — trivially guessable — frontend/src/pages/SettingsPage.jsx:149
+- [x] [CRITICAL-SEC] API key stubs for 14 services embedded in JSX with "View full key" button — frontend/src/pages/admin/AdminAPIManagementPage.jsx:81
 
 ## HIGH-SEC
 
@@ -52,7 +52,7 @@
 - [ ] [HIGH-SEC] Forgot-password endpoint has no rate limiting — email-bombing — backend/app/routes/auth_routes.py:117
 - [ ] [HIGH-SEC] Registration endpoint has no rate limiting — mass account creation — backend/app/routes/auth_routes.py:18
 - [ ] [HIGH-SEC] No password complexity validation at registration or password reset — backend/app/routes/auth_routes.py:40
-- [ ] [HIGH-SEC] `revoke_all_user_tokens()` does not actually revoke tokens — checks JTI set but `is_token_revoked()` never queries the user-level set — backend/app/services/jwt_refresh.py:183
+- [x] [HIGH-SEC] `revoke_all_user_tokens()` does not actually revoke tokens — checks JTI set but `is_token_revoked()` never queries the user-level set — backend/app/services/jwt_refresh.py:183
 - [ ] [HIGH-SEC] 2FA codes stored in-memory dict — lost on restart, invisible across workers — backend/app/services/two_factor_service.py:28
 - [ ] [HIGH-SEC] `validate_backup_code()` is a stub that always returns `False` — no 2FA recovery path — backend/app/services/two_factor_service.py:211
 - [ ] [HIGH-SEC] Security middleware only sets 2 headers — missing CSP, HSTS, X-XSS-Protection, Referrer-Policy, Permissions-Policy — backend/app/middleware/security_middleware.py:2
@@ -91,8 +91,8 @@
 - [ ] [HIGH-SEC] User email sent to Firebase Analytics and Sentry as user property — PII leakage to third parties — frontend/src/contexts/AnalyticsContext.jsx:79
 - [ ] [HIGH-SEC] Service worker caches authenticated API responses without encryption — persists after logout — frontend/public/service-worker.js:49
 - [ ] [HIGH-SEC] Sensitive data in IndexedDB (messages, transactions, users) without encryption — frontend/src/utils/indexedDB.js:12
-- [ ] [HIGH-SEC] Logout function references undefined `setToken`/`setRefreshToken` — logout silently fails, tokens persist — frontend/src/contexts/AuthContext.jsx:122
-- [ ] [HIGH-SEC] Login writes to `access_token`/`refresh_token` keys but logout clears `token`/`refreshToken` keys — tokens never actually cleared — frontend/src/contexts/AuthContext.jsx:34
+- [x] [HIGH-SEC] Logout function references undefined `setToken`/`setRefreshToken` — logout silently fails, tokens persist — frontend/src/contexts/AuthContext.jsx:122
+- [x] [HIGH-SEC] Login writes to `access_token`/`refresh_token` keys but logout clears `token`/`refreshToken` keys — tokens never actually cleared — frontend/src/contexts/AuthContext.jsx:34
 - [ ] [HIGH-SEC] Zoom API key exposed via `REACT_APP_ZOOM_API_KEY` — embedded in client bundle — frontend/.env.example:11
 - [ ] [HIGH-SEC] Promo code generation uses `Math.random()` — not cryptographically secure, codes predictable — frontend/src/utils/promoCodeEngine.js:281
 - [ ] [HIGH-SEC] Referral code generation uses `Math.random()` — codes predictable and enumerable — frontend/src/utils/referralSystem.js:20
@@ -111,7 +111,7 @@
 - [ ] [MEDIUM-SEC] `TenantScopedQuery.get()` uses `Query.get()` which bypasses tenant filters — backend/app/utils/tenant_utils.py:82
 - [ ] [MEDIUM-SEC] `inject_tenant_context()` catches all exceptions silently — request continues without tenant context — backend/app/middleware/tenant_isolation.py:131
 - [ ] [MEDIUM-SEC] Tenant middleware falls back to `'default'` tenant — unauthenticated requests get valid tenant context — backend/app/middleware/tenant_middleware.py:35
-- [ ] [MEDIUM-SEC] API key comparison not constant-time — timing attack for key enumeration — backend/app/middleware/api_auth_middleware.py:18
+- [x] [MEDIUM-SEC] API key comparison not constant-time — timing attack for key enumeration — backend/app/middleware/api_auth_middleware.py:18
 - [ ] [MEDIUM-SEC] Login response returns `user.to_dict()` which may include password hash, 2FA secrets, internal IDs — backend/app/routes/auth_routes.py:203
 - [ ] [MEDIUM-SEC] Registration returns access_token before email verification — unverified accounts get full API access — backend/app/routes/auth_routes.py:56
 - [ ] [MEDIUM-SEC] Login does not check `email_verified` or `is_active` flags — backend/app/routes/auth_routes.py:194
@@ -171,7 +171,7 @@
 - [ ] [LOW-SEC] Recording `verify_share_access` stub always returns `valid: True` — bypasses share link validation — backend/app/services/recording_service.py:287
 - [ ] [LOW-SEC] Search fallback uses ilike with unescaped `%` and `_` wildcards from user input — LIKE pattern injection — backend/app/services/search_service.py:244
 - [ ] [LOW-SEC] Stripe API key set globally on module — persists across requests — backend/app/models/api_overage.py:236
-- [ ] [LOW-SEC] CalendarConnection `to_dict` can expose OAuth tokens when `include_tokens=True` — backend/app/models/calendar_connection.py:93
+- [x] [LOW-SEC] CalendarConnection `to_dict` can expose OAuth tokens when `include_tokens=True` — backend/app/models/calendar_connection.py:93
 - [ ] [LOW-SEC] No explicit ON DELETE behavior for most foreign keys — orphaned records risk — backend/app/models/ (multiple files)
 - [ ] [LOW-SEC] `console.log` statements in service workers leak info in production — frontend/public/service-worker.js:22
 - [ ] [LOW-SEC] Sentry DSN embedded in client bundle — can be abused to flood project with fake events — frontend/src/contexts/AnalyticsContext.jsx:41
@@ -189,7 +189,7 @@
 
 <!-- STATUS
 total: 149
-completed: 0
-critical_remaining: 39
-high_remaining: 58
+completed: 42
+critical_remaining: 1
+high_remaining: 55
 -->
