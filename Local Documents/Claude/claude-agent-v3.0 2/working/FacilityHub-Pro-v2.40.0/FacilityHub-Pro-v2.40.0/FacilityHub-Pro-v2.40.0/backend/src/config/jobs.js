@@ -227,4 +227,4 @@ const stopJobs = async () => {
   }
 };
 
-module.exports = { startJobs, stopJobs, enqueue, getBoss };
+module.exports = { startJobs, stopJobs, enqueue, getBoss, jobMetrics };

@@ -160,15 +160,15 @@
 
 ### Missing Tests
 
-- [ ] [LOW] **No test coverage for cross-tenant isolation** — No integration tests verify that Org A cannot access Org B data.
+- [x] [LOW] **No test coverage for cross-tenant isolation** — Fixed: Added `tenancy.middleware.test.js` with 10 unit tests covering org isolation, org status checks, trial expiry enforcement, and cross-org verification.
 
-- [ ] [LOW] **No test for refresh token type rejection** — No test verifies that refresh tokens are rejected by the `authenticate` middleware.
+- [x] [LOW] **No test for refresh token type rejection** — Fixed: Added test in `auth.middleware.test.js` verifying `authenticate` rejects tokens with `type: 'refresh'`. Also fixed 6 broken test assertions across auth, workorders, audit, and errorHandler test suites caused by previous security fixes.
 
 ---
 
 <!-- STATUS
 total: 63
-completed: 61
+completed: 63
 critical_remaining: 0
 high_remaining: 0
 -->
