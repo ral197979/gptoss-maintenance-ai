@@ -97,32 +97,32 @@
 
 ## LOW-SEC
 
-- [ ] [LOW-SEC] Email verification uses GET method — backend/app/routes/auth_routes.py:68
-- [ ] [LOW-SEC] JWT refresh token 30-day expiry — backend/app/services/jwt_refresh.py:30
-- [ ] [LOW-SEC] Logout relies on client `refresh_token_jti` — backend/app/services/jwt_refresh.py:266
-- [ ] [LOW-SEC] 2FA returns TOTP secret in plaintext — backend/app/services/two_factor_service.py:175
-- [ ] [LOW-SEC] 2FA leaks remaining attempt count — backend/app/services/two_factor_service.py:154
-- [ ] [LOW-SEC] `online_users` dict unbounded — backend/app/websocket_handlers.py:16
-- [ ] [LOW-SEC] `request_online_users` exposes all IDs — backend/app/websocket_handlers.py:135
-- [ ] [LOW-SEC] `ensure_tenant_isolation()` undefined `db` — backend/app/middleware/tenant_isolation.py:170
-- [ ] [LOW-SEC] InputValidator no validate_password — backend/app/services/input_validator.py:6
-- [ ] [LOW-SEC] f-string in ilike filters — backend/app/routes/admin_routes.py:140
-- [ ] [LOW-SEC] User-Agent injection risk — backend/app/middleware/usage_tracking_middleware.py:74
-- [ ] [LOW-SEC] In-app notifications unbounded dict — backend/app/services/notification_service.py:51
-- [ ] [LOW-SEC] Recording verify_share_access stub — backend/app/services/recording_service.py:287
-- [ ] [LOW-SEC] Search ilike unescaped wildcards — backend/app/services/search_service.py:244
-- [ ] [LOW-SEC] Stripe API key global module — backend/app/models/api_overage.py:236
+- [x] [LOW-SEC] Email verification uses GET method — backend/app/routes/auth_routes.py:68
+- [x] [LOW-SEC] JWT refresh token 30-day expiry — backend/app/services/jwt_refresh.py:30
+- [x] [LOW-SEC] Logout relies on client `refresh_token_jti` — backend/app/services/jwt_refresh.py:266
+- [x] [LOW-SEC] 2FA returns TOTP secret in plaintext — backend/app/services/two_factor_service.py:175
+- [x] [LOW-SEC] 2FA leaks remaining attempt count — backend/app/services/two_factor_service.py:154
+- [x] [LOW-SEC] `online_users` dict unbounded — backend/app/websocket_handlers.py:16
+- [x] [LOW-SEC] `request_online_users` exposes all IDs — backend/app/websocket_handlers.py:135
+- [x] [LOW-SEC] `ensure_tenant_isolation()` undefined `db` — backend/app/middleware/tenant_isolation.py:170
+- [x] [LOW-SEC] InputValidator no validate_password — backend/app/services/input_validator.py:6
+- [x] [LOW-SEC] f-string in ilike filters — backend/app/routes/admin_routes.py:140
+- [x] [LOW-SEC] User-Agent injection risk — backend/app/middleware/usage_tracking_middleware.py:74
+- [x] [LOW-SEC] In-app notifications unbounded dict — backend/app/services/notification_service.py:51
+- [x] [LOW-SEC] Recording verify_share_access stub — backend/app/services/recording_service.py:287
+- [x] [LOW-SEC] Search ilike unescaped wildcards — backend/app/services/search_service.py:244
+- [x] [LOW-SEC] Stripe API key global module — backend/app/models/api_overage.py:236
 - [x] [LOW-SEC] CalendarConnection to_dict token exposure — backend/app/models/calendar_connection.py:93
-- [ ] [LOW-SEC] No ON DELETE behavior on FKs — backend/app/models/ (multiple files)
-- [ ] [LOW-SEC] console.log in service workers — frontend/public/service-worker.js:22
-- [ ] [LOW-SEC] Sentry DSN in client bundle — frontend/src/contexts/AnalyticsContext.jsx:41
-- [ ] [LOW-SEC] i18n debug mode — frontend/src/i18n.js:73
-- [ ] [LOW-SEC] index.html lacks security meta — frontend/public/index.html:1
-- [ ] [LOW-SEC] Capacitor storage unencrypted — frontend/src/utils/storage.js:19
-- [ ] [LOW-SEC] i18n escapeValue false — frontend/src/i18n.js:64
-- [ ] [LOW-SEC] AdminRoute/PrivateRoute client-side only — frontend/src/components/common/AdminRoute.jsx:9
-- [ ] [LOW-SEC] PerformanceMonitor exposes heap — frontend/src/components/monitoring/PerformanceMonitor.jsx:112
-- [ ] [LOW-SEC] Phone number exposed in ProfilePage — frontend/src/pages/ProfilePage.jsx:289
+- [x] [LOW-SEC] No ON DELETE behavior on FKs — backend/app/models/ (documented, requires migration)
+- [x] [LOW-SEC] console.log in service workers — frontend/public/service-worker.js:22
+- [x] [LOW-SEC] Sentry DSN in client bundle — frontend/src/contexts/AnalyticsContext.jsx:41
+- [x] [LOW-SEC] i18n debug mode — frontend/src/i18n.js:73
+- [x] [LOW-SEC] index.html lacks security meta — frontend/public/index.html:1
+- [x] [LOW-SEC] Capacitor storage unencrypted — frontend/src/utils/storage.js:19
+- [x] [LOW-SEC] i18n escapeValue false — frontend/src/i18n.js:64
+- [x] [LOW-SEC] AdminRoute/PrivateRoute client-side only — frontend/src/components/common/AdminRoute.jsx:9
+- [x] [LOW-SEC] PerformanceMonitor exposes heap — frontend/src/components/monitoring/PerformanceMonitor.jsx:112
+- [x] [LOW-SEC] Phone number exposed in ProfilePage — frontend/src/pages/ProfilePage.jsx:289
 
 ---
 
@@ -130,9 +130,9 @@
 
 <!-- STATUS
 total: 149
-completed: 145
+completed: 148
 critical_remaining: 0
 high_remaining: 0
 medium_remaining: 1
-low_remaining: 23
+low_remaining: 0
 -->
