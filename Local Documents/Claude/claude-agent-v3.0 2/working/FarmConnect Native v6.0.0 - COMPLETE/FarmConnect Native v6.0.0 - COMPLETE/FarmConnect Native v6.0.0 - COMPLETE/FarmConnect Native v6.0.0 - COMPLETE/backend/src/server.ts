@@ -288,5 +288,16 @@ const server = app.listen(PORT, () => {
   logger.info('=================================');
 });
 
+server.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EADDRINUSE') {
+    logger.error(`Port ${PORT} is already in use. Please free the port or use a different one.`);
+  } else if (error.code === 'EACCES') {
+    logger.error(`Port ${PORT} requires elevated privileges.`);
+  } else {
+    logger.error('Server error:', error);
+  }
+  process.exit(1);
+});
+
 export default app;
 

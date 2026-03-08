@@ -97,11 +97,11 @@
 
 ## HIGH
 
-- [ ] [HIGH] Profile page renders protected content before auth redirect — no authChecked guard like dashboard has — frontend/src/app/profile/page.tsx:31-35
-- [ ] [HIGH] console.log debug statement in production insurance service — `console.log('📧 Notifying...')` — farmconnect-native/backend/src/services/fintech/parametric-insurance.service.ts:360
-- [ ] [HIGH] Missing server.on('error') handler — port binding failures not caught — backend/src/server.ts:277
-- [ ] [HIGH] No timeout on external API calls — axios calls to Open-Meteo, Frankfurter hang indefinitely if service down — backend/src/services/weather/free-weather.service.ts, backend/src/services/currency/free-currency.service.ts
-- [ ] [HIGH] Frontend password validation weaker than backend — frontend only requires uppercase+lowercase+digit; backend now requires special char — frontend/src/app/register/page.tsx:32-40
+- [x] [HIGH] Profile page renders protected content before auth redirect — no authChecked guard like dashboard has — frontend/src/app/profile/page.tsx:31-35 — **FIXED: added authChecked guard; render null until hydrated; use router.replace**
+- [x] [HIGH] console.log debug statement in production insurance service — `console.log('📧 Notifying...')` — farmconnect-native/backend/src/services/fintech/parametric-insurance.service.ts:360 — **FIXED: already resolved in CRITICAL iteration (replaced with console.warn, no PII)**
+- [x] [HIGH] Missing server.on('error') handler — port binding failures not caught — backend/src/server.ts:277 — **FIXED: added server.on('error') with EADDRINUSE/EACCES handling in both server.ts**
+- [x] [HIGH] No timeout on external API calls — axios calls to Open-Meteo, Frankfurter hang indefinitely if service down — backend/src/services/weather/free-weather.service.ts, backend/src/services/currency/free-currency.service.ts — **FIXED: already has timeout: 5000 on all axios calls**
+- [x] [HIGH] Frontend password validation weaker than backend — frontend only requires uppercase+lowercase+digit; backend now requires special char — frontend/src/app/register/page.tsx:32-40 — **FIXED: added special char requirement + strength indicator**
 
 ## MEDIUM
 
@@ -123,7 +123,7 @@
 
 <!-- STATUS
 total: 90
-completed: 73
+completed: 78
 critical_remaining: 0
-high_remaining: 5
+high_remaining: 0
 -->
