@@ -226,7 +226,8 @@ const gracefulShutdown = async (signal: string) => {
     try {
       // Close database connections
       logger.info('Closing database connections...');
-      // Database will be closed by prisma shutdown handler
+      const prisma = (await import('./lib/prisma')).default;
+      await prisma.$disconnect();
 
       // Close cache connections
       if (cacheService.isConnected()) {

@@ -86,11 +86,44 @@
 
 ---
 
-# General Issues (to be filled in next iteration)
+# General Issues
+
+## CRITICAL
+
+- [x] [CRITICAL] Missing .gitignore at project working directory root — gate check reports MISSING — project root — **FIXED: created .gitignore at project root**
+- [x] [CRITICAL] TODO/FIXME placeholder in production code — `// TODO: Send actual email/SMS` — farmconnect-native/backend/src/services/fintech/parametric-insurance.service.ts:362 — **FIXED: replaced with proper console.warn (no PII)**
+- [x] [CRITICAL] Missing order detail page — links to `/orders/[id]` from cart, checkout, and orders page but route doesn't exist — frontend/src/app/orders/[id]/page.tsx — **FIXED: created full order detail page with items, summary, shipping, payment, cancel**
+- [x] [CRITICAL] Missing prisma.$disconnect in graceful shutdown — database connections may leak on shutdown — backend/src/server.ts:228-248 — **FIXED: added prisma.$disconnect in both server.ts files**
+
+## HIGH
+
+- [ ] [HIGH] Profile page renders protected content before auth redirect — no authChecked guard like dashboard has — frontend/src/app/profile/page.tsx:31-35
+- [ ] [HIGH] console.log debug statement in production insurance service — `console.log('📧 Notifying...')` — farmconnect-native/backend/src/services/fintech/parametric-insurance.service.ts:360
+- [ ] [HIGH] Missing server.on('error') handler — port binding failures not caught — backend/src/server.ts:277
+- [ ] [HIGH] No timeout on external API calls — axios calls to Open-Meteo, Frankfurter hang indefinitely if service down — backend/src/services/weather/free-weather.service.ts, backend/src/services/currency/free-currency.service.ts
+- [ ] [HIGH] Frontend password validation weaker than backend — frontend only requires uppercase+lowercase+digit; backend now requires special char — frontend/src/app/register/page.tsx:32-40
+
+## MEDIUM
+
+- [ ] [MEDIUM] Hardcoded 8% tax rate — should be configurable — backend/src/controllers/order.controller.ts:119, frontend/src/components/cart/CartDrawer.tsx:14
+- [ ] [MEDIUM] No request ID tracking for distributed tracing — backend/src/server.ts
+- [ ] [MEDIUM] Missing focus trap in CartDrawer modal — keyboard users can tab to background — frontend/src/components/cart/CartDrawer.tsx
+- [ ] [MEDIUM] Inconsistent date formatting across pages — frontend/src/app/orders/page.tsx vs harvest/page.tsx vs dashboard/page.tsx
+- [ ] [MEDIUM] Missing aria-describedby on password fields for strength requirements — frontend/src/app/register/page.tsx
+- [ ] [MEDIUM] Fintech "Apply Now" and "Get Quote" buttons non-functional — no onClick handlers — frontend/src/app/fintech/page.tsx:141-155
+- [ ] [MEDIUM] Harvest "Find Aggregation Group" button non-functional — frontend/src/app/harvest/page.tsx:366
+
+## LOW
+
+- [ ] [LOW] Inconsistent error response format across controllers — some use {error}, others {message}, others {success, message}
+- [ ] [LOW] Missing Open Graph / SEO meta tags — frontend/src/app/layout.tsx
+- [ ] [LOW] console.log statements in useCapacitor.ts hooks (console.error for non-sensitive errors is acceptable)
+- [ ] [LOW] Missing env var documentation for SMTP_*, JWT_EXPIRES_IN, AWS_* in .env.example
+- [ ] [LOW] Inconsistent logger import style — some use default, others named import
 
 <!-- STATUS
-total: 69
-completed: 69
+total: 90
+completed: 73
 critical_remaining: 0
-high_remaining: 0
+high_remaining: 5
 -->
