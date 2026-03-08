@@ -80,7 +80,8 @@ services:
       SMTP_USER:                 ${SMTP_USER:-}
       SMTP_PASS:                 ${SMTP_PASS:-}
       # HIGH-04 FIX: Default to co-deployed Redis service (was empty, causing in-memory fallback)
-      REDIS_URL:                 ${REDIS_URL:-redis://redis:6379}
+      # HIGH-SEC FIX: Redis requires password authentication
+      REDIS_URL:                 ${REDIS_URL:-redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}@redis:6379}
       OTEL_ENABLED:              ${OTEL_ENABLED:-true}
       OTEL_SERVICE_NAME:         facilityhub-api
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
@@ -149,7 +150,8 @@ services:
     image: redis:7-alpine
     container_name: facilityhub_redis
     restart: unless-stopped
-    command: redis-server --save 60 1 --loglevel warning
+    # HIGH-SEC FIX: Require password authentication for Redis
+    command: redis-server --save 60 1 --loglevel warning --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
     healthcheck:
       <<: *healthcheck-defaults
       test: ["CMD", "redis-cli", "ping"]

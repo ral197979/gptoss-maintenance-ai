@@ -1,0 +1,252 @@
+##############################################################
+# FacilityHub Pro — CD Pipeline
+#
+# Triggers:
+#   - Push to main → deploy to STAGING
+#   - Push of tag v*.*.* → deploy to PRODUCTION (requires manual approval)
+#
+# Deployment strategy: Docker Compose via SSH to target server
+# Secrets required (set in GitHub → Settings → Secrets):
+#   STAGING_SSH_HOST, STAGING_SSH_USER, STAGING_SSH_KEY
+#   PROD_SSH_HOST,    PROD_SSH_USER,    PROD_SSH_KEY
+#   DOCKER_USERNAME,  DOCKER_PASSWORD
+#   SLACK_WEBHOOK_URL (optional, for notifications)
+##############################################################
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags:     ['v[0-9]+.[0-9]+.[0-9]+']
+
+env:
+  REGISTRY:    docker.io
+  IMAGE_NAME:  facilityhubpro
+  NODE_VERSION: '20'
+
+jobs:
+  # ────────────────────────────────────────────────────────────
+  # Build & push Docker images
+  # ────────────────────────────────────────────────────────────
+  docker-build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-,format=short
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v5
+        with:
+          context:    ./backend
+          file:       ./backend/Dockerfile
+          push:       true
+          tags:       ${{ steps.meta.outputs.tags }}
+          labels:     ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to:   type=gha,mode=max
+          build-args: |
+            NODE_ENV=production
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v5
+        with:
+          context:    ./frontend
+          file:       ./frontend/Dockerfile
+          push:       true
+          tags: |
+            ${{ env.REGISTRY }}/${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}-frontend:${{ steps.meta.outputs.version }}
+          labels:     ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to:   type=gha,mode=max
+
+  # ────────────────────────────────────────────────────────────
+  # Deploy to STAGING (on main branch push)
+  # ────────────────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy → Staging
+    runs-on: ubuntu-latest
+    needs: docker-build
+    if: github.ref == 'refs/heads/main'
+
+    environment:
+      name: staging
+      url: https://staging.facilityhub.io
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # HIGH-SEC FIX: Pass image_tag and username as env vars (not interpolated
+      # into the shell script) to prevent command injection via crafted tag names.
+      - name: Deploy to staging via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host:     ${{ secrets.STAGING_SSH_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key:      ${{ secrets.STAGING_SSH_KEY }}
+          envs:     IMAGE_TAG,DOCKER_USERNAME
+          script: |
+            set -e
+            cd /opt/facilityhub
+
+            # Pull latest compose file from repo
+            git pull origin main
+
+            # IMAGE_TAG and DOCKER_USERNAME are passed via envs (safe from injection)
+            export IMAGE_TAG
+            export DOCKER_USERNAME
+
+            # Pull new images
+            docker compose pull
+
+            # Run database migrations
+            docker compose run --rm backend npm run migrate
+
+            # Rolling restart (zero-downtime with healthcheck)
+            docker compose up -d --remove-orphans
+
+            # Verify health
+            sleep 10
+            curl -fsS http://localhost:4000/health || exit 1
+            echo "Staging deploy OK — image: $IMAGE_TAG"
+        env:
+          IMAGE_TAG: ${{ needs.docker-build.outputs.image_tag }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+
+      - name: Run smoke test
+        run: |
+          sleep 5
+          curl -fsS https://staging.facilityhub.io/health \
+            -H "Accept: application/json" | grep '"status":"ok"'
+
+      - name: Notify Slack on success
+        if: success() && secrets.SLACK_WEBHOOK_URL != ''
+        uses: slackapi/slack-github-action@v1
+        with:
+          payload: |
+            {
+              "text": "✅ *FacilityHub Pro* deployed to *staging*",
+              "blocks": [{
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "✅ *FacilityHub Pro staging deploy* — <${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}|${{ github.sha }}>"
+                }
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL:  ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK
+
+      - name: Notify Slack on failure
+        if: failure() && secrets.SLACK_WEBHOOK_URL != ''
+        uses: slackapi/slack-github-action@v1
+        with:
+          payload: |
+            {"text": "🚨 *FacilityHub Pro staging deploy FAILED* — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View run>"}
+        env:
+          SLACK_WEBHOOK_URL:  ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK
+
+  # ────────────────────────────────────────────────────────────
+  # Deploy to PRODUCTION (on version tag, requires manual approval)
+  # ────────────────────────────────────────────────────────────
+  deploy-production:
+    name: Deploy → Production
+    runs-on: ubuntu-latest
+    needs: docker-build
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    environment:
+      name: production
+      url: https://app.facilityhub.io
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Confirm tag version matches package.json
+        run: |
+          TAG="${GITHUB_REF#refs/tags/v}"
+          PKG_VER=$(node -p "require('./backend/package.json').version")
+          if [ "$TAG" != "$PKG_VER" ]; then
+            echo "ERROR: Tag $TAG does not match package.json version $PKG_VER"
+            exit 1
+          fi
+          echo "Version match confirmed: $TAG"
+
+      # HIGH-SEC FIX: Pass all dynamic values via envs to prevent shell injection
+      - name: Deploy to production via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host:     ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          key:      ${{ secrets.PROD_SSH_KEY }}
+          envs:     IMAGE_TAG,DOCKER_USERNAME,GIT_REF_NAME
+          script: |
+            set -e
+            cd /opt/facilityhub
+
+            # Backup current database before deploy
+            ./scripts/backup-db.sh || echo "WARNING: DB backup skipped"
+
+            export IMAGE_TAG
+            export DOCKER_USERNAME
+
+            git fetch --tags
+            git checkout "$GIT_REF_NAME"
+
+            docker compose -f docker-compose.yml pull
+            docker compose -f docker-compose.yml run --rm backend npm run migrate
+            docker compose -f docker-compose.yml up -d --remove-orphans
+
+            sleep 15
+            curl -fsS http://localhost:4000/health || exit 1
+            echo "Production deploy OK — $GIT_REF_NAME"
+        env:
+          IMAGE_TAG: ${{ needs.docker-build.outputs.image_tag }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          GIT_REF_NAME: ${{ github.ref_name }}
+
+      - name: Production smoke test
+        run: |
+          sleep 10
+          curl -fsS https://app.facilityhub.io/health \
+            -H "Accept: application/json" | grep '"status":"ok"'
+
+      - name: Notify Slack — production deploy
+        if: always() && secrets.SLACK_WEBHOOK_URL != ''
+        uses: slackapi/slack-github-action@v1
+        with:
+          payload: |
+            {
+              "text": "${{ job.status == 'success' && '🚀' || '🚨' }} *FacilityHub Pro ${{ github.ref_name }}* → *production* — ${{ job.status }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL:  ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK

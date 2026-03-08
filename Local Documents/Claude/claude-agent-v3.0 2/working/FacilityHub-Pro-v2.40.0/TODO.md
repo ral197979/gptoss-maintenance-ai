@@ -24,39 +24,39 @@
 
 ### HIGH-SEC
 
-- [ ] [HIGH-SEC] **Refresh token usable as access token** — `backend/src/middleware/auth.js:41-69,97-107` — Same `JWT_SECRET` for access and refresh tokens; `authenticate()` does not check `decoded.type !== 'refresh'`. Refresh token (7-day) can be used as access token, defeating 30-min expiry.
+- [x] [HIGH-SEC] **Refresh token usable as access token** — `backend/src/middleware/auth.js` — Fixed: `authenticate()` now rejects tokens with `type: 'refresh'`, preventing 7-day refresh tokens from being used as 30-min access tokens.
 
-- [ ] [HIGH-SEC] **Import routes leak raw database errors** — `backend/src/routes/import.js:171-174,277-279,307` — `dbErr.message` returned directly to client in CSV import responses. Exposes table names, column names, constraint names, internal schema.
+- [x] [HIGH-SEC] **Import routes leak raw database errors** — `backend/src/routes/import.js` — Fixed: Replaced `dbErr.message` with generic messages in CSV import responses. Raw errors logged server-side only.
 
-- [ ] [HIGH-SEC] **Client portal tokens stored as plaintext** — `backend/src/routes/sx_combined.js:348-353,385-388` — Portal tokens stored/compared as plaintext in DB. DB compromise exposes all tokens. Should be hashed like API keys (SHA-256).
+- [x] [HIGH-SEC] **Client portal tokens stored as plaintext** — `backend/src/routes/sx_combined.js` — Fixed: Portal tokens now stored as SHA-256 hashes. Raw token returned once at creation. Portal view hashes incoming token before DB lookup.
 
-- [ ] [HIGH-SEC] **Error handler leaks internal details for 4xx** — `backend/src/middleware/errorHandler.js:9,20-23` — For 4xx errors, raw `err.message` is always returned regardless of environment. Can leak table/column names, SQL fragments.
+- [x] [HIGH-SEC] **Error handler leaks internal details for 4xx** — `backend/src/middleware/errorHandler.js` — Fixed: All status codes now use safe generic messages. Raw `err.message` only included as `detail` in non-production.
 
-- [ ] [HIGH-SEC] **404 handler path disclosure** — `backend/src/middleware/errorHandler.js:65-67` — Full `req.originalUrl` reflected in 404 response, enabling path enumeration and leaking query params.
+- [x] [HIGH-SEC] **404 handler path disclosure** — `backend/src/middleware/errorHandler.js` — Fixed: Removed `req.originalUrl` from 404 response. URL logged server-side for debugging.
 
-- [ ] [HIGH-SEC] **API key accepted via query parameter** — `backend/src/middleware/apiKeyAuth.js:35-37` — API keys in query params logged by morgan, proxies, CDNs, browser history. Plaintext key exposure in access logs.
+- [x] [HIGH-SEC] **API key accepted via query parameter** — `backend/src/middleware/apiKeyAuth.js` — Fixed: Removed query param (`?api_key=`) support. API keys now accepted only via `X-API-Key` header.
 
-- [ ] [HIGH-SEC] **Empty DB password fallback** — `backend/src/config/db.js:15` — `password: process.env.DB_PASSWORD || ''` allows passwordless connection in non-production environments.
+- [x] [HIGH-SEC] **Empty DB password fallback** — `backend/src/config/db.js` — Fixed: Removed `|| ''` fallback. `DB_PASSWORD` must be set explicitly in all environments.
 
-- [ ] [HIGH-SEC] **Deterministic all-zeros MFA encryption key** — `backend/src/config/crypto.js:29-32` — Dev/test fallback uses `Buffer.from('0'.repeat(64), 'hex')`. Any MFA secrets encrypted with this are trivially decryptable.
+- [x] [HIGH-SEC] **Deterministic all-zeros MFA encryption key** — `backend/src/config/crypto.js` — Fixed: Dev/test fallback now uses `crypto.randomBytes(32)` instead of all-zeros. MFA secrets not recoverable across restarts in dev (acceptable).
 
 - [x] [HIGH-SEC] **Shared demo password** — Fixed: seed-demo.js now uses `SEED_PASSWORD` env var or generates random password. No hardcoded password in source.
 
-- [ ] [HIGH-SEC] **Redis has no authentication** — `docker-compose.yml:152` — No `--requirepass` flag. Any container on internal network gets unrestricted Redis access; enables rate-limit bypass.
+- [x] [HIGH-SEC] **Redis has no authentication** — `docker-compose.yml` — Fixed: Added `--requirepass` flag with `REDIS_PASSWORD` env var (`:?` guard). `REDIS_URL` includes password.
 
-- [ ] [HIGH-SEC] **CSP allows 'unsafe-inline' for script-src** — `frontend/nginx.conf:87-88` — Completely negates XSS protection from CSP.
+- [x] [HIGH-SEC] **CSP allows 'unsafe-inline' for script-src** — `frontend/nginx.conf` — Fixed: Removed `'unsafe-inline'` from `script-src`. Vite builds produce only external script tags.
 
-- [ ] [HIGH-SEC] **Security headers dropped in static/health locations** — `frontend/nginx.conf:116-127` — nginx `add_header` inheritance: static asset and health locations lose all security headers (HSTS, CSP, X-Frame-Options, etc.).
+- [x] [HIGH-SEC] **Security headers dropped in static/health locations** — `frontend/nginx.conf` — Fixed: Re-declared HSTS, X-Frame-Options, X-Content-Type-Options in static asset and health check location blocks.
 
-- [ ] [HIGH-SEC] **Backup dumps not encrypted** — `scripts/backup-db.sh:21,23-28` — Database backups contain PII, credentials, MFA secrets; stored unencrypted.
+- [x] [HIGH-SEC] **Backup dumps not encrypted** — `scripts/backup-db.sh` — Fixed: Backups encrypted with GPG AES-256 symmetric encryption when `BACKUP_ENCRYPTION_KEY` is set.
 
-- [ ] [HIGH-SEC] **Backup script exposes password via PGPASSWORD** — `scripts/backup-db.sh:23` — Visible via `/proc/<pid>/environ`.
+- [x] [HIGH-SEC] **Backup script exposes password via PGPASSWORD** — `scripts/backup-db.sh` — Fixed: Uses temporary `.pgpass` file (chmod 600, cleaned up on exit) instead of PGPASSWORD env var.
 
-- [ ] [HIGH-SEC] **CD pipeline shell injection** — `.github/workflows/cd.yml:118-119,210-211` — `${{ needs.docker-build.outputs.image_tag }}` injected unquoted into SSH shell script; crafted tag/branch name enables command injection on deploy target.
+- [x] [HIGH-SEC] **CD pipeline shell injection** — `.github/workflows/cd.yml` — Fixed: Dynamic values (`image_tag`, `DOCKER_USERNAME`, `ref_name`) passed via `envs` parameter instead of shell interpolation.
 
-- [ ] [HIGH-SEC] **Frontend vestigial localStorage read (revoke sessions)** — `frontend/src/pages/Settings/SettingsPage.jsx:383` — `localStorage.getItem('fh_refresh_token')` passed to `revokeAll()` (ignored arg, but signals old pattern).
+- [x] [HIGH-SEC] **Frontend vestigial localStorage read (revoke sessions)** — `frontend/src/pages/Settings/SettingsPage.jsx` — Fixed: Removed `localStorage.getItem('fh_refresh_token')`. `revokeAll()` now uses cookie-based auth.
 
-- [ ] [HIGH-SEC] **Open redirect via billing URLs** — `frontend/src/pages/Settings/SettingsPage.jsx:296,306` — `window.location.href = data.url` without validating domain. Server compromise or MITM redirects user to malicious site.
+- [x] [HIGH-SEC] **Open redirect via billing URLs** — `frontend/src/pages/Settings/SettingsPage.jsx` — Fixed: Added `isSafeBillingUrl()` validation — only allows HTTPS URLs from `*.stripe.com` domains.
 
 ---
 
@@ -64,11 +64,11 @@
 
 - [ ] [MEDIUM-SEC] **No CSRF protection** — No CSRF token mechanism anywhere in the stack. `SameSite=Lax` in dev; no explicit token validation for state-changing operations.
 
-- [ ] [MEDIUM-SEC] **JWT payload contains PII** — `backend/src/middleware/auth.js:97-101` — Access token includes `name` and `email` in base64-encoded (not encrypted) payload.
+- [x] [MEDIUM-SEC] **JWT payload contains PII** — `backend/src/middleware/auth.js` — Fixed: Access token now contains only `sub` (user ID) and `role`. Removed `name` and `email` from JWT payload.
 
-- [ ] [MEDIUM-SEC] **Role/permission info leaked in 403 responses** — `backend/src/middleware/auth.js:78-82,90` — Returns `module`, `role`, `required` roles. Aids privilege escalation.
+- [x] [MEDIUM-SEC] **Role/permission info leaked in 403 responses** — `backend/src/middleware/auth.js` — Fixed: `requirePermission` returns only `{ error: 'Access denied' }`. `requireRole` returns only `{ error: 'Insufficient privileges' }`. No module/role/required details.
 
-- [ ] [MEDIUM-SEC] **API key scope info leaked in 403** — `backend/src/middleware/apiKeyAuth.js:119-123` — Returns `required` and `granted` scopes.
+- [x] [MEDIUM-SEC] **API key scope info leaked in 403** — `backend/src/middleware/apiKeyAuth.js` — Fixed: Returns only `{ error: 'Insufficient API key scope' }`. No `required`/`granted` details.
 
 - [ ] [MEDIUM-SEC] **SOW/RFQ AI endpoints return err.message** — `backend/src/routes/sowrfq.js:665-673`, `vendorvisits.js:472-486` — Internal error details in `ai_error` response field.
 
@@ -168,7 +168,7 @@
 
 <!-- STATUS
 total: 63
-completed: 9
+completed: 28
 critical_remaining: 0
-high_remaining: 16
+high_remaining: 0
 -->
