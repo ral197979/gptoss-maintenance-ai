@@ -41,31 +41,31 @@
 
 ## MEDIUM
 
-- [ ] [MEDIUM-SEC] CSP scriptSrc includes 'unsafe-inline' — negates XSS protection that CSP provides — backend/src/middleware/security.middleware.ts:18
-- [ ] [MEDIUM-SEC] CORS allows null origin with credentials:true — sandboxed iframes and data: URIs bypass origin restrictions — backend/src/middleware/security.middleware.ts:128-130
-- [ ] [MEDIUM-SEC] All fintech routes lack role-based authorization — any authenticated user (CUSTOMER, SUPPLIER) can apply for farm loans, purchase crop insurance, and access credit scoring — backend/src/routes/fintech.routes.ts:8
-- [ ] [MEDIUM-SEC] 2FA backup codes stored in plaintext — database breach exposes all backup codes; should be hashed like passwords — backend/src/services/auth/two-factor.service.ts:64-69
-- [ ] [MEDIUM-SEC] Bank account number returned in API response metadata — BANK_ACCOUNT_NUMBER exposed to frontend in bank transfer payment flow — backend/src/services/payments/unified-payment.service.ts:268-271
-- [ ] [MEDIUM-SEC] Error handler leaks stack traces when NODE_ENV=development — .env sets NODE_ENV="development"; if unchanged in deployment, full internal paths and library versions exposed — backend/src/middleware/errorHandler.ts:73-76
-- [ ] [MEDIUM-SEC] GCash webhook signature uses non-constant-time comparison — `!==` operator vulnerable to timing attacks for incremental signature discovery — backend/src/services/payments/gcash.service.ts:119
-- [ ] [MEDIUM-SEC] Admin export allows bulk extraction of 10k user PII records — email, firstName, lastName for all users in single request with no audit logging — backend/src/controllers/admin/analytics.controller.ts:371-386
-- [ ] [MEDIUM-SEC] CSV export values not escaped — data containing `=`, `+`, `-`, `@` enables CSV injection / formula execution in spreadsheet applications — backend/src/controllers/admin/analytics.controller.ts:407-411
-- [ ] [MEDIUM-SEC] WebSocket chat messages saved and broadcast without sanitization — stored XSS via chat message content — backend/src/services/websocket.service.ts:199-206
-- [ ] [MEDIUM-SEC] WebSocket auction bids non-transactional — create bid and update price are separate operations with no concurrency control — backend/src/services/websocket.service.ts:244-270
-- [ ] [MEDIUM-SEC] Auction buyNow race condition — concurrent buy-now requests both read active status before either completes — backend/src/services/auction.service.ts:201-249
-- [ ] [MEDIUM-SEC] Strict auth rate limiter defined but never imported — rateLimiter.ts:15 defines 5 req/15min limiter but server.ts imports from rateLimiter-enhanced.ts instead (dead code) — backend/src/middleware/rateLimiter.ts:15-23
-- [ ] [MEDIUM-SEC] Order shippingAddress and notes stored without validation or size limits — arbitrary objects or extremely large strings persisted to database — backend/src/controllers/order.controller.ts:120-121
-- [ ] [MEDIUM-SEC] Insurance premium not validated against server-calculated quote — user can submit artificially low premium amount — backend/src/controllers/fintech.controller.ts:280-310
-- [ ] [MEDIUM-SEC] Request sanitization only strips null bytes — no protection against XSS payloads, NoSQL injection operators, or other injection patterns — backend/src/middleware/security.middleware.ts:162-163
-- [ ] [MEDIUM-SEC] Client-side-only authorization checks — route protection via useEffect; page renders protected content before redirect — frontend/src/app/dashboard/page.tsx:50-58
-- [ ] [MEDIUM-SEC] OAuth access/refresh tokens stored in plaintext in database — DB breach exposes all social provider tokens — backend/src/services/auth/social-auth.service.ts:121-124
-- [ ] [MEDIUM-SEC] Redis KEYS command used for cache invalidation — O(N) operation blocks single-threaded Redis; DoS under high cardinality — backend/src/services/cache.service.ts:110
-- [ ] [MEDIUM-SEC] Cache key exposed in X-Cache-Key response header — enables cache poisoning reconnaissance by revealing internal key structure — backend/src/middleware/cache.middleware.ts:65,94
-- [ ] [MEDIUM-SEC] Service worker caches all successful responses indiscriminately — authenticated API responses, financial data, and PII persist in browser cache after logout — frontend/public/service-worker.js:22-48
-- [ ] [MEDIUM-SEC] No express-validator middleware on order, harvest routes — items array size, address length, notes content unvalidated at route level — backend/src/routes/order.routes.ts:8
-- [ ] [MEDIUM-SEC] Content-Disposition header interpolates unsanitized type parameter — potential header injection — backend/src/controllers/admin/analytics.controller.ts:413
-- [ ] [MEDIUM-SEC] iOS missing NSAppTransportSecurity and certificate pinning — MITM attacks on compromised networks — farmconnect-native/ios/App/App/Info.plist
-- [ ] [MEDIUM-SEC] Android release build has minifyEnabled false — APK trivially decompiled to extract API endpoints and business logic — farmconnect-native/android/app/build.gradle:21
+- [x] [MEDIUM-SEC] CSP scriptSrc includes 'unsafe-inline' — negates XSS protection that CSP provides — backend/src/middleware/security.middleware.ts:18 — **FIXED: removed 'unsafe-inline' from scriptSrc**
+- [x] [MEDIUM-SEC] CORS allows null origin with credentials:true — sandboxed iframes and data: URIs bypass origin restrictions — backend/src/middleware/security.middleware.ts:128-130 — **FIXED: reject literal 'null' origin**
+- [x] [MEDIUM-SEC] All fintech routes lack role-based authorization — any authenticated user (CUSTOMER, SUPPLIER) can apply for farm loans, purchase crop insurance, and access credit scoring — backend/src/routes/fintech.routes.ts:8 — **FIXED: added authorize('FARMER', 'ADMIN') to all fintech routes**
+- [x] [MEDIUM-SEC] 2FA backup codes stored in plaintext — database breach exposes all backup codes; should be hashed like passwords — backend/src/services/auth/two-factor.service.ts:64-69 — **FIXED: SHA-256 hashed before storage (done in HIGH-SEC iteration)**
+- [x] [MEDIUM-SEC] Bank account number returned in API response metadata — BANK_ACCOUNT_NUMBER exposed to frontend in bank transfer payment flow — backend/src/services/payments/unified-payment.service.ts:268-271 — **FIXED: mask all but last 4 digits**
+- [x] [MEDIUM-SEC] Error handler leaks stack traces when NODE_ENV=development — .env sets NODE_ENV="development"; if unchanged in deployment, full internal paths and library versions exposed — backend/src/middleware/errorHandler.ts:73-76 — **FIXED: never send stack/error details to client**
+- [x] [MEDIUM-SEC] GCash webhook signature uses non-constant-time comparison — `!==` operator vulnerable to timing attacks for incremental signature discovery — backend/src/services/payments/gcash.service.ts:119 — **FIXED: use crypto.timingSafeEqual**
+- [x] [MEDIUM-SEC] Admin export allows bulk extraction of 10k user PII records — email, firstName, lastName for all users in single request with no audit logging — backend/src/controllers/admin/analytics.controller.ts:371-386 — **FIXED: added audit logging for all PII exports**
+- [x] [MEDIUM-SEC] CSV export values not escaped — data containing `=`, `+`, `-`, `@` enables CSV injection / formula execution in spreadsheet applications — backend/src/controllers/admin/analytics.controller.ts:407-411 — **FIXED: escapeCSVValue already prefixes formula chars (verified)**
+- [x] [MEDIUM-SEC] WebSocket chat messages saved and broadcast without sanitization — stored XSS via chat message content — backend/src/services/websocket.service.ts:199-206 — **FIXED: HTML-escape + max length enforcement**
+- [x] [MEDIUM-SEC] WebSocket auction bids non-transactional — create bid and update price are separate operations with no concurrency control — backend/src/services/websocket.service.ts:244-270 — **FIXED: wrapped in prisma.$transaction**
+- [x] [MEDIUM-SEC] Auction buyNow race condition — concurrent buy-now requests both read active status before either completes — backend/src/services/auction.service.ts:201-249 — **FIXED: wrapped in prisma.$transaction with atomic status check**
+- [x] [MEDIUM-SEC] Strict auth rate limiter defined but never imported — rateLimiter.ts:15 defines 5 req/15min limiter but server.ts imports from rateLimiter-enhanced.ts instead (dead code) — backend/src/middleware/rateLimiter.ts:15-23 — **FIXED: wired authRateLimiter to login and register routes**
+- [x] [MEDIUM-SEC] Order shippingAddress and notes stored without validation or size limits — arbitrary objects or extremely large strings persisted to database — backend/src/controllers/order.controller.ts:120-121 — **FIXED: validate type + max 2000 char address, 1000 char notes**
+- [x] [MEDIUM-SEC] Insurance premium not validated against server-calculated quote — user can submit artificially low premium amount — backend/src/controllers/fintech.controller.ts:280-310 — **FIXED: recalculate quote server-side and reject if premium < 95% of quote**
+- [x] [MEDIUM-SEC] Request sanitization only strips null bytes — no protection against XSS payloads, NoSQL injection operators, or other injection patterns — backend/src/middleware/security.middleware.ts:162-163 — **FIXED: strip HTML tags, control chars, reject $-prefixed keys**
+- [x] [MEDIUM-SEC] Client-side-only authorization checks — route protection via useEffect; page renders protected content before redirect — frontend/src/app/dashboard/page.tsx:50-58 — **FIXED: render null until auth confirmed; use router.replace**
+- [x] [MEDIUM-SEC] OAuth access/refresh tokens stored in plaintext in database — DB breach exposes all social provider tokens — backend/src/services/auth/social-auth.service.ts:121-124 — **FIXED: AES-256-GCM encryption before storage**
+- [x] [MEDIUM-SEC] Redis KEYS command used for cache invalidation — O(N) operation blocks single-threaded Redis; DoS under high cardinality — backend/src/services/cache.service.ts:110 — **FIXED: replaced with SCAN cursor-based iteration**
+- [x] [MEDIUM-SEC] Cache key exposed in X-Cache-Key response header — enables cache poisoning reconnaissance by revealing internal key structure — backend/src/middleware/cache.middleware.ts:65,94 — **FIXED: removed X-Cache-Key header**
+- [x] [MEDIUM-SEC] Service worker caches all successful responses indiscriminately — authenticated API responses, financial data, and PII persist in browser cache after logout — frontend/public/service-worker.js:22-48 — **FIXED: skip /api/ and /auth/ paths; only cache static assets**
+- [x] [MEDIUM-SEC] No express-validator middleware on order, harvest routes — items array size, address length, notes content unvalidated at route level — backend/src/routes/order.routes.ts:8 — **FIXED: added express-validator middleware for createOrder**
+- [x] [MEDIUM-SEC] Content-Disposition header interpolates unsanitized type parameter — potential header injection — backend/src/controllers/admin/analytics.controller.ts:413 — **FIXED: sanitize type to alphanumeric/hyphen/underscore only**
+- [x] [MEDIUM-SEC] iOS missing NSAppTransportSecurity and certificate pinning — MITM attacks on compromised networks — farmconnect-native/ios/App/App/Info.plist — **FIXED: added NSAppTransportSecurity with localhost exception only**
+- [x] [MEDIUM-SEC] Android release build has minifyEnabled false — APK trivially decompiled to extract API endpoints and business logic — farmconnect-native/android/app/build.gradle:21 — **FIXED: enabled minifyEnabled + shrinkResources for release**
 
 ## LOW
 
@@ -90,7 +90,7 @@
 
 <!-- STATUS
 total: 69
-completed: 30
+completed: 55
 critical_remaining: 0
 high_remaining: 0
 -->

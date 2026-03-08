@@ -35,11 +35,30 @@ export class OrderController {
         });
       }
 
-      if (!shippingAddress) {
+      if (!shippingAddress || typeof shippingAddress !== 'object') {
         return res.status(400).json({
           success: false,
-          error: 'Shipping address is required'
+          error: 'Shipping address is required and must be an object'
         });
+      }
+
+      // Validate shippingAddress size to prevent oversized payloads
+      const addressStr = JSON.stringify(shippingAddress);
+      if (addressStr.length > 2000) {
+        return res.status(400).json({
+          success: false,
+          error: 'Shipping address is too large (max 2000 characters)'
+        });
+      }
+
+      // Validate notes size
+      if (notes !== undefined && notes !== null) {
+        if (typeof notes !== 'string' || notes.length > 1000) {
+          return res.status(400).json({
+            success: false,
+            error: 'Notes must be a string of max 1000 characters'
+          });
+        }
       }
 
       // Validate items before transaction
