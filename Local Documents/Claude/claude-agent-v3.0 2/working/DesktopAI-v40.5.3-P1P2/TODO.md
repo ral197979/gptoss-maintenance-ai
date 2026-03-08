@@ -223,21 +223,21 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 ## GENERAL ISSUES — Bugs, architecture, code quality
 
-- [ ] 101. **Version mismatch** — `package.json` says `40.4.0`, `pyproject.toml` says `21.2.0`, CHANGELOG says `40.5.13`. Versions should be consistent.
+- [x] 101. **Version mismatch** — `package.json` says `40.4.0`, `pyproject.toml` says `21.2.0`, CHANGELOG says `40.5.13`. Versions should be consistent.
 
-- [ ] 102. **Exception detail printing to stdout** — `backend/agents/spec_agent.py:64-65` — `print(f'Warning: AI generation failed...')` in production code.
+- [x] 102. **Exception detail printing to stdout** — `backend/agents/spec_agent.py:64-65` — `print(f'Warning: AI generation failed...')` in production code.
 
-- [ ] 103. **Default SQLite path uses cwd** — `backend/build_store.py:41-57` — Data files in unpredictable locations.
+- [x] 103. **Default SQLite path uses cwd** — `backend/build_store.py:41-57` — Data files in unpredictable locations.
 
-- [ ] 104. **Hardcoded lockout threshold/duration** — `backend/models/user.py:89-92` — Should be configurable.
+- [x] 104. **Hardcoded lockout threshold/duration** — `backend/models/user.py:89-92` — Should be configurable.
 
-- [ ] 105. **UserCreate schema lacks password complexity validation** — `backend/schemas/schemas.py:77` — Inconsistent with UserRegister.
+- [x] 105. **UserCreate schema lacks password complexity validation** — `backend/schemas/schemas.py:77` — Inconsistent with UserRegister.
 
 ---
 
 <!-- STATUS
 total: 105
-completed: 100
+completed: 105
 critical_remaining: 0
 high_remaining: 0
 -->
