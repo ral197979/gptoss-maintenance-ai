@@ -130,9 +130,9 @@ jobs:
             # Rolling restart (zero-downtime with healthcheck)
             docker compose up -d --remove-orphans
 
-            # Verify health
+            # MEDIUM-SEC FIX: Verify health through nginx proxy (port 80), not direct backend (port 4000)
             sleep 10
-            curl -fsS http://localhost:4000/health || exit 1
+            curl -fsS http://localhost/health || exit 1
             echo "Staging deploy OK — image: $IMAGE_TAG"
         env:
           IMAGE_TAG: ${{ needs.docker-build.outputs.image_tag }}
@@ -225,8 +225,9 @@ jobs:
             docker compose -f docker-compose.yml run --rm backend npm run migrate
             docker compose -f docker-compose.yml up -d --remove-orphans
 
+            # MEDIUM-SEC FIX: Health check through nginx proxy, not direct backend
             sleep 15
-            curl -fsS http://localhost:4000/health || exit 1
+            curl -fsS http://localhost/health || exit 1
             echo "Production deploy OK — $GIT_REF_NAME"
         env:
           IMAGE_TAG: ${{ needs.docker-build.outputs.image_tag }}

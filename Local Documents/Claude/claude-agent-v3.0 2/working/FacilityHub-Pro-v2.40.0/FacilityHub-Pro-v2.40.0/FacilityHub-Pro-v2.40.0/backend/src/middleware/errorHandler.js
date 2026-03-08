@@ -39,12 +39,12 @@ const errorHandler = (err, req, res, _next) => {
 /**
  * Write an entry to the persistent audit_log table
  */
-const writeAuditLog = async ({ userId, userName, userRole, action, module, entityId, details, ipAddress }) => {
+const writeAuditLog = async ({ userId, userName, userRole, action, module, entityId, details, ipAddress, organizationId }) => {
   try {
     await query(
-      `INSERT INTO audit_log (user_id, user_name, user_role, action, module, entity_id, details, ip_address)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-      [userId, userName, userRole, action, module, entityId || null, details || null, ipAddress || null]
+      `INSERT INTO audit_log (user_id, user_name, user_role, action, module, entity_id, details, ip_address, organization_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [userId, userName, userRole, action, module, entityId || null, details || null, ipAddress || null, organizationId || null]
     );
   } catch (err) {
     logger.warn('Failed to write audit log', { err: err.message });
@@ -66,9 +66,29 @@ const auditMiddleware = (action, module) => async (req, res, next) => {
         entityId:  req.params.id || res.locals.entityId,
         details:   res.locals.auditDetails,
         ipAddress: req.ip,
+        organizationId: req.orgId,
       }).catch(() => {});
     }
   });
+  next();
+};
+
+/**
+ * MEDIUM-SEC FIX: Sanitize PATCH/PUT request bodies.
+ * Rejects non-primitive field values (objects, arrays) to prevent type confusion.
+ * Trims and truncates string values.
+ * Skip this middleware on routes that legitimately accept complex types.
+ */
+const sanitizePatchBody = (req, res, next) => {
+  if (!req.body || typeof req.body !== 'object') return next();
+  for (const [key, val] of Object.entries(req.body)) {
+    if (val !== null && typeof val === 'object') {
+      return res.status(400).json({ error: `Field '${key}' must be a primitive value` });
+    }
+    if (typeof val === 'string') {
+      req.body[key] = val.trim().slice(0, 10000);
+    }
+  }
   next();
 };
 
@@ -82,4 +102,4 @@ const notFound = (req, res) => {
   res.status(404).json({ error: 'Not found' });
 };
 
-module.exports = { errorHandler, notFound, writeAuditLog, auditMiddleware };
+module.exports = { errorHandler, notFound, writeAuditLog, auditMiddleware, sanitizePatchBody };

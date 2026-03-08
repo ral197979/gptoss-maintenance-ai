@@ -381,10 +381,14 @@ portalRouter.delete('/tokens/:id', use, requirePermission('settings'), mgr, asyn
 });
 
 // Public portal view (token-authenticated)
+// MEDIUM-SEC FIX: Accept token via Authorization header (preferred) or query param (deprecated).
+// Tokens in URLs are logged by servers, proxies, and browser history.
 portalRouter.get('/view', async (req, res, next) => {
   try {
-    const { token } = req.query;
-    if (!token) return res.status(401).json({ error: 'Token required' });
+    const authHeader = req.headers.authorization;
+    const token = (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null)
+      || (typeof req.query.token === 'string' ? req.query.token : null);
+    if (!token) return res.status(401).json({ error: 'Token required — pass via Authorization: Bearer header' });
     // HIGH-SEC FIX: Hash incoming token before DB lookup (tokens stored as SHA-256 hashes)
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
     const { rows: tokenRows } = await query(

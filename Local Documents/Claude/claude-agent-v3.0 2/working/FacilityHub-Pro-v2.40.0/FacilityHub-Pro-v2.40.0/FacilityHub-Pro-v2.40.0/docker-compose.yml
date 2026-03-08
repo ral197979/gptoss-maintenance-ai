@@ -209,7 +209,8 @@ services:
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.retention.time=30d'
-      - '--web.enable-lifecycle'
+      # MEDIUM-SEC FIX: Removed --web.enable-lifecycle (allows unauthenticated
+      # reload/shutdown from any container on the network). Use docker compose restart instead.
     networks:
       - internal
     logging:
