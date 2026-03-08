@@ -101,69 +101,69 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 ## MEDIUM-SEC — Violates security best practices
 
-- [ ] 44. **Tokens returned in registration response body (not cookies)** — `backend/api/v1/auth.py:131-136` — XSS can steal tokens from registration flow.
+- [x] 44. **Tokens returned in registration response body (not cookies)** — `backend/api/v1/auth.py:131-136` — XSS can steal tokens from registration flow.
 
-- [ ] 45. **IP address from X-Real-IP trusted without validation** — `backend/api/v1/auth.py:157` — Spoofable header used for brute-force detection.
+- [x] 45. **IP address from X-Real-IP trusted without validation** — `backend/api/v1/auth.py:157` — Spoofable header used for brute-force detection.
 
-- [ ] 46. **No role validation on team invite** — `backend/api/v1/team.py:17` — `role` field accepts arbitrary strings including `"owner"`.
+- [x] 46. **No role validation on team invite** — `backend/api/v1/team.py:17` — `role` field accepts arbitrary strings including `"owner"`.
 
-- [ ] 47. **Mass assignment via unconstrained setattr** — `backend/api/v1/projects.py:193-195` — `setattr` loop doesn't enforce field allowlist.
+- [x] 47. **Mass assignment via unconstrained setattr** — `backend/api/v1/projects.py:193-195` — `setattr` loop doesn't enforce field allowlist.
 
-- [ ] 48. **Missing permission check on archive/restore** — `backend/api/v1/projects.py:247-272` — Any tenant member can archive/restore any project.
+- [x] 48. **Missing permission check on archive/restore** — `backend/api/v1/projects.py:247-272` — Any tenant member can archive/restore any project.
 
-- [ ] 49. **Singleton sandbox shared across all users** — `backend/api/v1/sandbox.py:66-83` — All users share one sandbox; `reset=True` destroys others' sessions.
+- [x] 49. **Singleton sandbox shared across all users** — `backend/api/v1/sandbox.py:66-83` — All users share one sandbox; `reset=True` destroys others' sessions.
 
-- [ ] 50. **Idempotency cache key not scoped to user/tenant** — `backend/middleware/idempotency.py:198` — Cross-tenant cache poisoning possible.
+- [x] 50. **Idempotency cache key not scoped to user/tenant** — `backend/middleware/idempotency.py:198` — Cross-tenant cache poisoning possible.
 
-- [ ] 51. **Error messages leak permission/role names** — `backend/middleware/auth.py:70-71,78` — Exposes authorization model to attackers.
+- [x] 51. **Error messages leak permission/role names** — `backend/middleware/auth.py:70-71,78` — Exposes authorization model to attackers.
 
-- [ ] 52. **User state oracle via differentiated error messages** — `backend/middleware/auth.py:135-141` — "not found" vs "inactive" vs "locked" enables user enumeration.
+- [x] 52. **User state oracle via differentiated error messages** — `backend/middleware/auth.py:135-141` — "not found" vs "inactive" vs "locked" enables user enumeration.
 
-- [ ] 53. **MD5 used in rate limiter** — `backend/security/rate_limiter.py:242` — MD5 is cryptographically broken; may fail compliance audits.
+- [x] 53. **MD5 used in rate limiter** — `backend/security/rate_limiter.py:242` — MD5 is cryptographically broken; may fail compliance audits.
 
-- [ ] 54. **Sandbox blocked_commands uses trivially bypassable substring matching** — `backend/safety_governance.py:600-669` — Blocklist approach, easily bypassed with arg rearrangement.
+- [x] 54. **Sandbox blocked_commands uses trivially bypassable substring matching** — `backend/safety_governance.py:600-669` — Blocklist approach, easily bypassed with arg rearrangement.
 
-- [ ] 55. **Secret key length logged** — `backend/auth/jwt_handler.py:39,42` — Narrows brute-force search space.
+- [x] 55. **Secret key length logged** — `backend/auth/jwt_handler.py:39,42` — Narrows brute-force search space.
 
-- [ ] 56. **JWT algorithm hardcoded to HS256** — `backend/auth/jwt_handler.py:21` — Symmetric algorithm; compromised verifier can forge tokens.
+- [x] 56. **JWT algorithm hardcoded to HS256** — `backend/auth/jwt_handler.py:21` — Symmetric algorithm; compromised verifier can forge tokens.
 
-- [ ] 57. **Token lifetime mismatch** — Access JWT = 60 min, cookie max-age = 30 min in `security_hardening.py`.
+- [x] 57. **Token lifetime mismatch** — Access JWT = 60 min, cookie max-age = 30 min in `security_hardening.py`.
 
-- [ ] 58. **No validation of success_url/cancel_url in billing** — `backend/billing/stripe_service.py:177-222` — Open redirect via Stripe Checkout.
+- [x] 58. **No validation of success_url/cancel_url in billing** — `backend/billing/stripe_service.py:177-222` — Open redirect via Stripe Checkout.
 
-- [ ] 59. **No upper bound on presigned URL expiration** — `backend/storage/s3_storage.py:317` — URLs valid for years possible.
+- [x] 59. **No upper bound on presigned URL expiration** — `backend/storage/s3_storage.py:317` — URLs valid for years possible.
 
-- [ ] 60. **No validation of presigned URL method parameter** — `backend/storage/s3_storage.py:316` — Could generate destructive presigned URLs.
+- [x] 60. **No validation of presigned URL method parameter** — `backend/storage/s3_storage.py:316` — Could generate destructive presigned URLs.
 
-- [ ] 61. **Stored XSS in generated build HTML** — `backend/tasks/secure_build_tasks.py:328-340,362-375` — `project.name`/`description` interpolated into HTML/JSX without escaping.
+- [x] 61. **Stored XSS in generated build HTML** — `backend/tasks/secure_build_tasks.py:328-340,362-375` — `project.name`/`description` interpolated into HTML/JSX without escaping.
 
-- [ ] 62. **SwarmProject repo_path stored without validation** — `backend/models/swarm.py:38`, `backend/api/v1/swarm.py:353,386` — Path traversal for patch application and indexing.
+- [x] 62. **SwarmProject repo_path stored without validation** — `backend/models/swarm.py:38`, `backend/api/v1/swarm.py:353,386` — Path traversal for patch application and indexing.
 
-- [ ] 63. **SwarmProject test_commands stored unsanitized** — `backend/models/swarm.py:50` — Shell commands stored in DB, later executed.
+- [x] 63. **SwarmProject test_commands stored unsanitized** — `backend/models/swarm.py:50` — Shell commands stored in DB, later executed.
 
-- [ ] 64. **WebSocket authentication bypass in non-production** — `backend/api/v1/jsx_preview.py:320-326` — Anonymous WS connections accepted if `ENVIRONMENT != "production"`.
+- [x] 64. **WebSocket authentication bypass in non-production** — `backend/api/v1/jsx_preview.py:320-326` — Anonymous WS connections accepted if `ENVIRONMENT != "production"`.
 
-- [ ] 65. **Docker container has SETUID/SETGID capabilities** — `backend/sandbox/docker_runner.py:138` — Enables privilege escalation within container.
+- [x] 65. **Docker container has SETUID/SETGID capabilities** — `backend/sandbox/docker_runner.py:138` — Enables privilege escalation within container.
 
-- [ ] 66. **No Content Security Policy (CSP) defined** — `webapp/next.config.js`, `webapp/src/app/layout.tsx` — No CSP headers, clickjacking possible.
+- [x] 66. **No Content Security Policy (CSP) defined** — `webapp/next.config.js`, `webapp/src/app/layout.tsx` — No CSP headers, clickjacking possible.
 
-- [ ] 67. **Electron missing sandbox: true and other hardening** — `webapp/electron/main.js:8-17` — Missing `sandbox: true`, explicit `webSecurity: true`.
+- [x] 67. **Electron missing sandbox: true and other hardening** — `webapp/electron/main.js:8-17` — Missing `sandbox: true`, explicit `webSecurity: true`.
 
-- [ ] 68. **Electron preload exposes process.platform and isDev** — `webapp/electron/preload.js:25-28` — Reveals OS and debug mode to renderer.
+- [x] 68. **Electron preload exposes process.platform and isDev** — `webapp/electron/preload.js:25-28` — Reveals OS and debug mode to renderer.
 
-- [ ] 69. **Static CSRF token value '1'** — `webapp/src/lib/apiClient.ts:27` — Not a real CSRF token; relies solely on custom-header approach.
+- [x] 69. **Static CSRF token value '1'** — `webapp/src/lib/apiClient.ts:27` — Not a real CSRF token; relies solely on custom-header approach.
 
-- [ ] 70. **Multiple inconsistent API base URLs** — Some files use `:8001`, others `:8000`. Missing env var falls back to localhost.
+- [x] 70. **Multiple inconsistent API base URLs** — Some files use `:8001`, others `:8000`. Missing env var falls back to localhost.
 
-- [ ] 71. **PII (email) logged in auth events** — `backend/api/v1/auth.py:119,266,342,364,414,446,494` — Violates GDPR/privacy requirements.
+- [x] 71. **PII (email) logged in auth events** — `backend/api/v1/auth.py:119,266,342,364,414,446,494` — Violates GDPR/privacy requirements.
 
-- [ ] 72. **User email in __repr__** — `backend/models/user.py:69-70` — Exposed in logs and tracebacks.
+- [x] 72. **User email in __repr__** — `backend/models/user.py:69-70` — Exposed in logs and tracebacks.
 
-- [ ] 73. **Unvalidated ProjectCreate build_config/design_data** — `backend/schemas/schemas.py:162-165` — No size limits or schema enforcement.
+- [x] 73. **Unvalidated ProjectCreate build_config/design_data** — `backend/schemas/schemas.py:162-165` — No size limits or schema enforcement.
 
-- [ ] 74. **API key stored as plaintext instance attribute** — `backend/agents/spec_agent.py:22-23` — Key exposed via serialization/debugging.
+- [x] 74. **API key stored as plaintext instance attribute** — `backend/agents/spec_agent.py:22-23` — Key exposed via serialization/debugging.
 
-- [ ] 75. **Sandbox state update endpoint with no granular authorization** — `backend/api/v1/sandbox.py:255-272` — Arbitrary key-value updates to runtime state.
+- [x] 75. **Sandbox state update endpoint with no granular authorization** — `backend/api/v1/sandbox.py:255-272` — Arbitrary key-value updates to runtime state.
 
 ---
 
@@ -237,7 +237,7 @@ Audited files: ~130 Python/TypeScript/JS source files across backend, frontend, 
 
 <!-- STATUS
 total: 105
-completed: 43
+completed: 75
 critical_remaining: 0
 high_remaining: 0
 -->
