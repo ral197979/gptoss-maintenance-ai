@@ -5,14 +5,14 @@
 
 ## CRITICAL
 
-- [ ] [CRITICAL-SEC] Race condition in token refresh — findUnique/delete/create are non-atomic; concurrent requests reuse the same refresh token to mint multiple valid token pairs, defeating rotation-based theft detection — backend/src/controllers/auth.controller.ts:232-260
-- [ ] [CRITICAL-SEC] Race condition in order creation — stock availability check (`product.stock < quantity`) and stock decrement are separate non-transactional operations; concurrent orders oversell into negative stock — backend/src/controllers/order.controller.ts:83,152
-- [ ] [CRITICAL-SEC] User-controlled role at registration — `role` field from req.body is written directly to DB (`role: role || 'CUSTOMER'`); attacker can POST `role: "ADMIN"` to gain full privileges — backend/src/controllers/auth.controller.ts:57
-- [ ] [CRITICAL-SEC] Credentials committed in project distribution — backend/.env contains `DATABASE_URL` with password `farmconnect123`, JWT secrets, Stripe/GCash/PayMaya keys, SendGrid/Twilio tokens, and session secret — backend/.env:1-58
-- [ ] [CRITICAL-SEC] Access and refresh tokens stored in localStorage — any XSS anywhere in the app exfiltrates both tokens, including the long-lived refresh token — frontend/src/app/login/page.tsx:31-32
-- [ ] [CRITICAL-SEC] Stripe webhook signature verification broken — `req.body` is already parsed by `express.json()` middleware into a JS object; `stripe.webhooks.constructEvent` requires raw Buffer, so signature verification silently fails — backend/src/controllers/payment.controller.ts:188-192
-- [ ] [CRITICAL-SEC] `[native-only]` Fintech admin endpoints missing authorize middleware — monitorTriggers, checkOverdueLoans, getStatistics accessible to any authenticated user (CUSTOMER/FARMER), allowing manipulation of financial operations — farmconnect-native/backend/src/routes/fintech.routes.ts:63-69
-- [ ] [CRITICAL-SEC] `[native-only]` Refund endpoint missing authorize('ADMIN') — comment says "Admin only" but only `authenticate` middleware is applied; any authenticated user can refund any payment — farmconnect-native/backend/src/routes/payment.routes.ts:39
+- [x] [CRITICAL-SEC] Race condition in token refresh — findUnique/delete/create are non-atomic; concurrent requests reuse the same refresh token to mint multiple valid token pairs, defeating rotation-based theft detection — backend/src/controllers/auth.controller.ts:232-260 — **FIXED: wrapped in $transaction**
+- [x] [CRITICAL-SEC] Race condition in order creation — stock availability check (`product.stock < quantity`) and stock decrement are separate non-transactional operations; concurrent orders oversell into negative stock — backend/src/controllers/order.controller.ts:83,152 — **FIXED: wrapped stock check + order + decrement in $transaction**
+- [x] [CRITICAL-SEC] User-controlled role at registration — `role` field from req.body is written directly to DB (`role: role || 'CUSTOMER'`); attacker can POST `role: "ADMIN"` to gain full privileges — backend/src/controllers/auth.controller.ts:57 — **FIXED: role ignored from input, hardcoded to CUSTOMER**
+- [x] [CRITICAL-SEC] Credentials committed in project distribution — backend/.env contains `DATABASE_URL` with password `farmconnect123`, JWT secrets, Stripe/GCash/PayMaya keys, SendGrid/Twilio tokens, and session secret — backend/.env:1-58 — **FIXED: .env files deleted, .env.example retained**
+- [x] [CRITICAL-SEC] Access and refresh tokens stored in localStorage — any XSS anywhere in the app exfiltrates both tokens, including the long-lived refresh token — frontend/src/app/login/page.tsx:31-32 — **FIXED: tokens now set as httpOnly secure cookies from server; localStorage removed**
+- [x] [CRITICAL-SEC] Stripe webhook signature verification broken — `req.body` is already parsed by `express.json()` middleware into a JS object; `stripe.webhooks.constructEvent` requires raw Buffer, so signature verification silently fails — backend/src/controllers/payment.controller.ts:188-192 — **FIXED: raw body preserved via verify callback; webhook uses rawBody buffer**
+- [x] [CRITICAL-SEC] `[native-only]` Fintech admin endpoints missing authorize middleware — monitorTriggers, checkOverdueLoans, getStatistics accessible to any authenticated user (CUSTOMER/FARMER), allowing manipulation of financial operations — farmconnect-native/backend/src/routes/fintech.routes.ts:63-69 — **FIXED: added authorize('ADMIN') to all 3 admin endpoints**
+- [x] [CRITICAL-SEC] `[native-only]` Refund endpoint missing authorize('ADMIN') — comment says "Admin only" but only `authenticate` middleware is applied; any authenticated user can refund any payment — farmconnect-native/backend/src/routes/payment.routes.ts:39 — **FIXED: added authorize('ADMIN') middleware**
 
 ## HIGH
 
@@ -31,11 +31,11 @@
 - [ ] [HIGH-SEC] Refund amount not validated against original payment — no check that `parsedAmount <= payment.amount`; enables over-refund attacks — backend/src/controllers/payment.controller.ts:296-304
 - [ ] [HIGH-SEC] 2FA TOTP secret stored unencrypted in database — DB breach exposes all secrets, allowing attacker to generate valid TOTP codes for any user — backend/src/services/auth/two-factor.service.ts:20
 - [ ] [HIGH-SEC] Raw TOTP secret exposed in 2FA setup API response — base32 secret returned alongside QR code; can be intercepted, logged, or cached — backend/src/services/auth/two-factor.service.ts:29
-- [ ] [HIGH-SEC] Open redirect via unvalidated login redirect parameter — `router.push(searchParams.get('redirect') || '/')` with no allowlist; enables phishing via `/login?redirect=https://evil.com` — frontend/src/app/login/page.tsx:35
+- [x] [HIGH-SEC] Open redirect via unvalidated login redirect parameter — `router.push(searchParams.get('redirect') || '/')` with no allowlist; enables phishing via `/login?redirect=https://evil.com` — frontend/src/app/login/page.tsx:35 — **FIXED: redirect validated to be relative path only**
 - [ ] [HIGH-SEC] Rate limiter fails open on any error — `catch { next() }` allows unlimited requests during Redis outages, enabling brute-force of auth endpoints — backend/src/middleware/rateLimiter-enhanced.ts:71-74
 - [ ] [HIGH-SEC] Auction bid race condition — read currentPrice, validate, create bid, update price are separate non-atomic operations; concurrent bids both pass validation — backend/src/services/auction.service.ts:90-161
 - [ ] [HIGH-SEC] Missing Content Security Policy in frontend — next.config.js sets X-Frame-Options and X-Content-Type-Options but no CSP, HSTS, or Referrer-Policy headers — frontend/next.config.js:13-29
-- [ ] [HIGH-SEC] Refresh token sent in request body instead of httpOnly cookie — any script that reads localStorage can exfiltrate refresh token and maintain persistent access — frontend/src/lib/api.ts:39-41
+- [x] [HIGH-SEC] Refresh token sent in request body instead of httpOnly cookie — any script that reads localStorage can exfiltrate refresh token and maintain persistent access — frontend/src/lib/api.ts:39-41 — **FIXED: refresh token now sent via httpOnly cookie; API client uses withCredentials**
 - [ ] [HIGH-SEC] Dangerous SQL pattern in analytics — nested template literal in `$queryRaw` bypasses Prisma parameterization intent; startDate/endDate from req.query interpolated into SQL fragment — backend/src/controllers/admin/analytics.controller.ts:303
 - [ ] [HIGH-SEC] `[native-only]` 2FA backup codes generated with Math.random() — predictable PRNG instead of crypto.randomBytes; attacker can predict backup codes — farmconnect-native/backend/src/services/auth/two-factor.service.ts:171
 
@@ -90,7 +90,7 @@
 
 <!-- STATUS
 total: 69
-completed: 0
-critical_remaining: 8
-high_remaining: 22
+completed: 10
+critical_remaining: 0
+high_remaining: 20
 -->
