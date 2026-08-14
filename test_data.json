@@ -1,10 +1,10 @@
 [
   {
-    "prompt": "Sensor reading: Temp=85\u00b0C, Vibration=0.8g\n\nWhat is the maintenance risk?",
-    "response": "High \u2013 Potential bearing failure. Schedule inspection immediately."
+    "prompt": "Sensor data: Temp=72\u00b0C, Vibration=0.4g, RPM=1800\n\nAssess equipment condition.",
+    "response": "Normal \u2013 All readings within safe range. Continue routine monitoring."
   },
   {
-    "prompt": "Sensor: Temp=60\u00b0C, Vibration=0.2g\n\nRisk level?",
-    "response": "Low \u2013 Normal operation. No immediate maintenance required."
+    "prompt": "Sensor report: Temp=110\u00b0C, Vibration=2.1g, Pressure=45psi\n\nWhat action is needed?",
+    "response": "Critical \u2013 Overheating and excessive vibration detected. Immediate shutdown and inspection required."
   }
 ]

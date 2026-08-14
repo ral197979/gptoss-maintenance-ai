@@ -1,0 +1,24 @@
+.git
+.gitignore
+.env
+config.ini
+*.pem
+*.key
+__pycache__
+*.pyc
+*.zip
+*.pdf
+*.h5
+*.pkl
+*.pt
+*.bin
+*.safetensors
+lora_gptoss_maintenance/
+Local Documents/
+.claude/
+.vscode/
+.idea/
+*.md
+train_data.json
+test_data.json
+cloud_launch_gptoss_train.sh
